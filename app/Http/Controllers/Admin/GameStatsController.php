@@ -35,4 +35,14 @@ class GameStatsController extends Controller
 
         return back();
     }
+
+    public function visibility(Request $request, Game $game): RedirectResponse
+    {
+        $data = $request->validate(['show_stats' => ['required', 'boolean']]);
+
+        $game->update(['show_stats' => $data['show_stats']]);
+        $game->broadcastChange();
+
+        return back();
+    }
 }

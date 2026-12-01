@@ -31,6 +31,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('jogos/{game}/status', [GameLiveController::class, 'status'])->name('games.status');
         Route::put('jogos/{game}/escalacao', [GameLineupController::class, 'update'])->name('games.lineup');
         Route::put('jogos/{game}/estatisticas', [GameStatsController::class, 'update'])->name('games.stats');
+        Route::put('jogos/{game}/estatisticas/exibir', [GameStatsController::class, 'visibility'])->name('games.statsVisibility');
 
         Route::post('jogos/{game}/lances', [GameEventController::class, 'store'])->name('games.events.store');
         Route::put('jogos/{game}/lances/{event}', [GameEventController::class, 'update'])->name('games.events.update');

@@ -180,6 +180,35 @@ class GameFlowTest extends TestCase
         $this->assertSame(9, $stats['away']['shots']);
     }
 
+    public function test_stats_are_shown_by_default_and_can_be_hidden_from_the_public(): void
+    {
+        $game = Game::factory()->live()->create();
+
+        $this->get(route('games.show', $game))
+            ->assertInertia(fn (Assert $page) => $page->where('game.show_stats', true));
+
+        $this->put(route('admin.games.statsVisibility', $game), ['show_stats' => false])
+            ->assertRedirect(route('login'));
+
+        $this->actingAs(User::factory()->create());
+
+        $this->put(route('admin.games.statsVisibility', $game), ['show_stats' => 'talvez'])
+            ->assertSessionHasErrors('show_stats');
+        $this->put(route('admin.games.statsVisibility', $game), [])
+            ->assertSessionHasErrors('show_stats');
+
+        $this->put(route('admin.games.statsVisibility', $game), ['show_stats' => false])
+            ->assertSessionHasNoErrors();
+        $this->assertFalse($game->fresh()->show_stats);
+
+        $this->get(route('games.show', $game))
+            ->assertInertia(fn (Assert $page) => $page->where('game.show_stats', false));
+
+        $this->put(route('admin.games.statsVisibility', $game), ['show_stats' => true])
+            ->assertSessionHasNoErrors();
+        $this->assertTrue($game->fresh()->show_stats);
+    }
+
     public function test_lineup_needs_eleven_starters_and_a_captain_among_them(): void
     {
         $game = Game::factory()->create();

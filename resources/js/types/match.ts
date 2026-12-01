@@ -99,6 +99,7 @@ export type GamePayload = GameSummary & {
     home_formation: string;
     away_formation: string;
     stats: { home: SideStats; away: SideStats };
+    show_stats: boolean;
     lineups: { home: Lineup; away: Lineup };
     events: GameEvent[];
 };

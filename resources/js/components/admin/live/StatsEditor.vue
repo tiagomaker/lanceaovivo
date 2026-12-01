@@ -2,7 +2,9 @@
 import { router } from '@inertiajs/vue3';
 import { Minus, Plus } from '@lucide/vue';
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
+import { visibility } from '@/actions/App/Http/Controllers/Admin/GameStatsController';
 import TeamCrest from '@/components/match/TeamCrest.vue';
+import { Checkbox } from '@/components/ui/checkbox';
 import { STAT_KEYS, STAT_LABELS } from '@/lib/match';
 import { stats as statsRoute } from '@/routes/admin/games';
 import type { GamePayload, Side, SideStats, StatKey } from '@/types';
@@ -77,6 +79,41 @@ function set(side: Side, key: StatKey, value: number) {
     schedule();
 }
 
+// Visibility on the public page is saved right away, apart from the debounced numbers.
+const shown = ref(props.game.show_stats);
+const visibilityState = ref<'idle' | 'saving' | 'error'>('idle');
+
+watch(
+    () => props.game.show_stats,
+    (value) => {
+        if (visibilityState.value !== 'saving') {
+            shown.value = value;
+        }
+    },
+);
+
+function toggleShown(value: boolean | 'indeterminate') {
+    const next = value === true;
+    const previous = shown.value;
+
+    shown.value = next;
+    router.put(
+        visibility(props.game.id).url,
+        { show_stats: next },
+        {
+            preserveScroll: true,
+            preserveState: true,
+            only: ['game'],
+            onStart: () => (visibilityState.value = 'saving'),
+            onError: () => {
+                shown.value = previous;
+                visibilityState.value = 'error';
+            },
+            onSuccess: () => (visibilityState.value = 'idle'),
+        },
+    );
+}
+
 onBeforeUnmount(() => {
     if (timer) {
         clearTimeout(timer);
@@ -102,6 +139,30 @@ const status = computed(
             <h2 id="stats-title" class="font-semibold">Estatísticas</h2>
             <p class="text-xs" :class="state === 'error' ? 'text-destructive' : 'text-muted-foreground'" aria-live="polite">{{ status }}</p>
         </header>
+
+        <div class="border-b px-4 py-3">
+            <label class="flex cursor-pointer items-start gap-2.5">
+                <Checkbox
+                    :model-value="shown"
+                    :disabled="visibilityState === 'saving'"
+                    class="mt-0.5"
+                    data-test="show-stats"
+                    @update:model-value="toggleShown"
+                />
+                <span class="text-sm">
+                    <span class="font-medium">Exibir estatísticas no site</span>
+                    <span class="block text-xs" :class="visibilityState === 'error' ? 'text-destructive' : 'text-muted-foreground'" aria-live="polite">
+                        {{
+                            visibilityState === 'error'
+                                ? 'Não foi possível salvar. Tente de novo.'
+                                : shown
+                                  ? 'O público vê os números abaixo na página do jogo.'
+                                  : 'Escondidas do público. Você pode seguir preenchendo.'
+                        }}
+                    </span>
+                </span>
+            </label>
+        </div>
 
         <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-x-2 gap-y-1 px-4 pt-3 pb-1 text-xs text-muted-foreground">
             <span class="flex items-center gap-1.5"><TeamCrest :team="game.home_team" class="h-4 w-3.5" />{{ game.home_team.short_name }}</span>

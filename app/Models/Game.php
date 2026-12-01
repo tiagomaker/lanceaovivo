@@ -23,7 +23,7 @@ class Game extends Model
     protected $fillable = [
         'home_team_id', 'away_team_id', 'competition', 'round', 'venue', 'referee',
         'kickoff_at', 'status', 'period_started_at', 'home_score', 'away_score',
-        'home_formation', 'away_formation', 'stats',
+        'home_formation', 'away_formation', 'stats', 'show_stats',
     ];
 
     protected function casts(): array
@@ -35,6 +35,7 @@ class Game extends Model
             'home_score' => 'integer',
             'away_score' => 'integer',
             'stats' => 'array',
+            'show_stats' => 'boolean',
         ];
     }
 
@@ -208,6 +209,7 @@ class Game extends Model
             'home_formation' => $this->home_formation,
             'away_formation' => $this->away_formation,
             'stats' => $this->statsWithDefaults(),
+            'show_stats' => $this->show_stats ?? true,
             'lineups' => [
                 'home' => $lineup($this->home_team_id),
                 'away' => $lineup($this->away_team_id),

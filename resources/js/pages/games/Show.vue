@@ -66,19 +66,32 @@ watch(
 onBeforeUnmount(() => clearTimeout(celebrationTimer));
 
 /* Mobile tabs; on large screens every panel is visible. */
-const tabs = [
+const allTabs = [
     { id: 'narracao', label: 'Narração' },
     { id: 'escalacoes', label: 'Escalações' },
     { id: 'estatisticas', label: 'Estatísticas' },
 ] as const;
 
-type TabId = (typeof tabs)[number]['id'];
+type TabId = (typeof allTabs)[number]['id'];
+
+// The narrator can hide the stats from the public at any moment.
+const tabs = computed(() => allTabs.filter((t) => t.id !== 'estatisticas' || game.value.show_stats));
 
 const tab = ref<TabId>('narracao');
 
+watch(
+    () => game.value.show_stats,
+    (shown) => {
+        if (!shown && tab.value === 'estatisticas') {
+            tab.value = 'narracao';
+        }
+    },
+);
+
 function moveTab(step: number) {
-    const index = tabs.findIndex((t) => t.id === tab.value);
-    const next = tabs[(index + step + tabs.length) % tabs.length];
+    const list = tabs.value;
+    const index = list.findIndex((t) => t.id === tab.value);
+    const next = list[(index + step + list.length) % list.length];
 
     tab.value = next.id;
     document.getElementById(`tab-${next.id}`)?.focus();
@@ -228,6 +241,7 @@ function moveTab(step: number) {
                     <PitchLineup :game="game" />
                 </div>
                 <div
+                    v-if="game.show_stats"
                     id="panel-estatisticas"
                     role="tabpanel"
                     aria-labelledby="tab-estatisticas"
