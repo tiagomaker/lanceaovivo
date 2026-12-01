@@ -36,7 +36,16 @@ import { eventMinute, formatKickoff, isGoal } from '@/lib/match';
 import { index, live, status as statusRoute } from '@/routes/admin/games';
 import { destroy as destroyEvent } from '@/routes/admin/games/events';
 import { show } from '@/routes/games';
-import type { EventTypeCode, GameEvent, GamePayload, GameStatus, Option, Player, PositionCode, Side } from '@/types';
+import type {
+    EventTypeCode,
+    GameEvent,
+    GamePayload,
+    GameStatus,
+    Option,
+    Player,
+    PositionCode,
+    Side,
+} from '@/types';
 
 const props = defineProps<{
     game: GamePayload;
@@ -63,11 +72,19 @@ watch(
 );
 
 // Every change (ours or another narrator's) comes back over the socket.
-useEchoPublic<{ game: GamePayload }>(`games.${props.game.id}`, '.game.updated', (e) => (game.value = e.game));
+useEchoPublic<{ game: GamePayload }>(
+    `games.${props.game.id}`,
+    '.game.updated',
+    (e) => (game.value = e.game),
+);
 useLiveFallback(['game']);
 
 const clock = useMatchClock(game);
-const running = computed(() => game.value.status === 'first_half' || game.value.status === 'second_half');
+const running = computed(
+    () =>
+        game.value.status === 'first_half' ||
+        game.value.status === 'second_half',
+);
 
 const STATUS_LABELS: Record<GameStatus, string> = {
     scheduled: 'Pré-jogo',
@@ -109,13 +126,16 @@ const clockError = ref('');
 
 watch(clockOpen, (open) => {
     if (open) {
-        clockMinute.value = clock.minute.value[0] + (clock.minute.value[1] ?? 0);
+        clockMinute.value =
+            clock.minute.value[0] + (clock.minute.value[1] ?? 0);
         clockError.value = '';
     }
 });
 
 const clockBounds = computed(() =>
-    game.value.status === 'second_half' ? { min: 46, max: 130 } : { min: 1, max: 130 },
+    game.value.status === 'second_half'
+        ? { min: 46, max: 130 }
+        : { min: 1, max: 130 },
 );
 
 // Composer wiring.
@@ -125,12 +145,18 @@ const editing = ref<GameEvent | null>(null);
 
 function quick(type: EventTypeCode, side: Side) {
     composer.value?.preset(type, side);
-    composerAnchor.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    composerAnchor.value?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+    });
 }
 
 function startEdit(event: GameEvent) {
     editing.value = event;
-    composerAnchor.value?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    composerAnchor.value?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+    });
 }
 
 watch(
@@ -150,7 +176,11 @@ const QUICK: { type: EventTypeCode; label: string; dot: string }[] = [
 ];
 
 const sideOf = (event: GameEvent): Side | null =>
-    event.team_id === game.value.home_team.id ? 'home' : event.team_id === game.value.away_team.id ? 'away' : null;
+    event.team_id === game.value.home_team.id
+        ? 'home'
+        : event.team_id === game.value.away_team.id
+          ? 'away'
+          : null;
 
 const TYPE_DOT: Partial<Record<EventTypeCode, string>> = {
     goal: 'bg-turf',
@@ -164,15 +194,25 @@ const TYPE_DOT: Partial<Record<EventTypeCode, string>> = {
 </script>
 
 <template>
-    <Head :title="`Narração: ${game.home_team.short_name} x ${game.away_team.short_name}`" />
+    <Head
+        :title="`Narração: ${game.home_team.short_name} x ${game.away_team.short_name}`"
+    />
 
     <div class="mx-auto w-full max-w-7xl space-y-6 p-4 md:p-6">
         <!-- Scoreboard: the one place the narrator looks before every lance. -->
-        <section class="overflow-hidden rounded-2xl bg-pitch-deep text-chalk shadow-lg" aria-label="Placar e relógio">
+        <section
+            class="overflow-hidden rounded-2xl bg-pitch-deep text-chalk shadow-lg"
+            aria-label="Placar e relógio"
+        >
             <div class="pitch-stripes px-4 pt-4 pb-5 sm:px-6">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-sm text-chalk/70">
+                <div
+                    class="flex flex-wrap items-center justify-between gap-2 text-sm text-chalk/70"
+                >
                     <span class="truncate">
-                        {{ game.competition }}<template v-if="game.round">, {{ game.round }}</template>
+                        {{ game.competition
+                        }}<template v-if="game.round"
+                            >, {{ game.round }}</template
+                        >
                     </span>
                     <div class="flex items-center gap-2">
                         <ConnectionPill />
@@ -188,48 +228,95 @@ const TYPE_DOT: Partial<Record<EventTypeCode, string>> = {
                     </div>
                 </div>
 
-                <div class="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:gap-6">
+                <div
+                    class="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 sm:gap-6"
+                >
                     <div class="flex min-w-0 items-center justify-end gap-3">
-                        <span class="truncate text-right font-display text-xl font-extrabold sm:text-3xl">
-                            <span class="sm:hidden">{{ game.home_team.short_name }}</span>
-                            <span class="hidden sm:inline">{{ game.home_team.name }}</span>
+                        <span
+                            class="truncate text-right font-display text-xl font-extrabold sm:text-3xl"
+                        >
+                            <span class="sm:hidden">{{
+                                game.home_team.short_name
+                            }}</span>
+                            <span class="hidden sm:inline">{{
+                                game.home_team.name
+                            }}</span>
                         </span>
-                        <TeamCrest :team="game.home_team" class="h-12 w-10 shrink-0 sm:h-16 sm:w-14" />
+                        <TeamCrest
+                            :team="game.home_team"
+                            class="h-12 w-10 shrink-0 sm:h-16 sm:w-14"
+                        />
                     </div>
 
                     <div class="text-center">
-                        <p class="font-display text-5xl leading-none font-black tabular-nums sm:text-7xl" aria-live="polite">
-                            <span :key="`h${game.home_score}`" class="score-tick inline-block">{{ game.home_score }}</span>
+                        <p
+                            class="font-display text-5xl leading-none font-black tabular-nums sm:text-7xl"
+                            aria-live="polite"
+                        >
+                            <span
+                                :key="`h${game.home_score}`"
+                                class="score-tick inline-block"
+                                >{{ game.home_score }}</span
+                            >
                             <span class="mx-1 text-chalk/40 sm:mx-2">–</span>
-                            <span :key="`a${game.away_score}`" class="score-tick inline-block">{{ game.away_score }}</span>
+                            <span
+                                :key="`a${game.away_score}`"
+                                class="score-tick inline-block"
+                                >{{ game.away_score }}</span
+                            >
                         </p>
                     </div>
 
                     <div class="flex min-w-0 items-center gap-3">
-                        <TeamCrest :team="game.away_team" class="h-12 w-10 shrink-0 sm:h-16 sm:w-14" />
-                        <span class="truncate font-display text-xl font-extrabold sm:text-3xl">
-                            <span class="sm:hidden">{{ game.away_team.short_name }}</span>
-                            <span class="hidden sm:inline">{{ game.away_team.name }}</span>
+                        <TeamCrest
+                            :team="game.away_team"
+                            class="h-12 w-10 shrink-0 sm:h-16 sm:w-14"
+                        />
+                        <span
+                            class="truncate font-display text-xl font-extrabold sm:text-3xl"
+                        >
+                            <span class="sm:hidden">{{
+                                game.away_team.short_name
+                            }}</span>
+                            <span class="hidden sm:inline">{{
+                                game.away_team.name
+                            }}</span>
                         </span>
                     </div>
                 </div>
 
                 <div class="mt-4 flex flex-col items-center gap-1">
-                    <p class="flex items-baseline gap-2 font-display text-3xl font-bold tabular-nums">
-                        <span v-if="running" class="live-dot size-2.5 self-center rounded-full bg-card-red" aria-hidden="true" />
+                    <p
+                        class="flex items-baseline gap-2 font-display text-3xl font-bold tabular-nums"
+                    >
+                        <span
+                            v-if="running"
+                            class="live-dot size-2.5 self-center rounded-full bg-card-red"
+                            aria-hidden="true"
+                        />
                         {{ clock.label.value }}
-                        <span v-if="running" class="text-base font-semibold text-chalk/50">
+                        <span
+                            v-if="running"
+                            class="text-base font-semibold text-chalk/50"
+                        >
                             :{{ String(clock.seconds.value).padStart(2, '0') }}
                         </span>
                     </p>
                     <p class="text-sm text-chalk/70">
-                        <template v-if="game.status === 'scheduled'">Início previsto: {{ formatKickoff(game.kickoff_at) }}</template>
-                        <template v-else>{{ STATUS_LABELS[game.status] }}</template>
+                        <template v-if="game.status === 'scheduled'"
+                            >Início previsto:
+                            {{ formatKickoff(game.kickoff_at) }}</template
+                        >
+                        <template v-else>{{
+                            STATUS_LABELS[game.status]
+                        }}</template>
                     </p>
                 </div>
             </div>
 
-            <div class="flex flex-wrap items-center justify-center gap-2 border-t border-white/10 bg-black/20 px-4 py-3">
+            <div
+                class="flex flex-wrap items-center justify-center gap-2 border-t border-white/10 bg-black/20 px-4 py-3"
+            >
                 <Button
                     v-if="next"
                     size="lg"
@@ -239,7 +326,10 @@ const TYPE_DOT: Partial<Record<EventTypeCode, string>> = {
                 >
                     {{ next.label }}
                 </Button>
-                <p v-else class="px-2 text-sm text-chalk/70">Partida encerrada. Ainda dá para corrigir lances e estatísticas.</p>
+                <p v-else class="px-2 text-sm text-chalk/70">
+                    Partida encerrada. Ainda dá para corrigir lances e
+                    estatísticas.
+                </p>
 
                 <Button
                     v-if="running"
@@ -253,7 +343,10 @@ const TYPE_DOT: Partial<Record<EventTypeCode, string>> = {
 
                 <DropdownMenu>
                     <DropdownMenuTrigger as-child>
-                        <Button variant="ghost" class="text-chalk/80 hover:bg-white/10 hover:text-chalk">
+                        <Button
+                            variant="ghost"
+                            class="text-chalk/80 hover:bg-white/10 hover:text-chalk"
+                        >
                             Corrigir período
                             <ChevronDown class="size-4" />
                         </Button>
@@ -276,11 +369,30 @@ const TYPE_DOT: Partial<Record<EventTypeCode, string>> = {
 
         <!-- Quick lances: one tap sets type and team in the composer. -->
         <div class="grid gap-3 sm:grid-cols-2">
-            <div v-for="side in ['home', 'away'] as const" :key="side" class="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-3">
-                <TeamCrest :team="game[`${side}_team`]" class="h-6 w-5 shrink-0" />
-                <span class="mr-auto text-sm font-semibold">{{ game[`${side}_team`].short_name }}</span>
-                <Button v-for="q in QUICK" :key="q.type" variant="outline" size="sm" @click="quick(q.type, side)">
-                    <span class="size-2 rounded-full" :class="q.dot" aria-hidden="true" />
+            <div
+                v-for="side in ['home', 'away'] as const"
+                :key="side"
+                class="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-3"
+            >
+                <TeamCrest
+                    :team="game[`${side}_team`]"
+                    class="h-6 w-5 shrink-0"
+                />
+                <span class="mr-auto text-sm font-semibold">{{
+                    game[`${side}_team`].short_name
+                }}</span>
+                <Button
+                    v-for="q in QUICK"
+                    :key="q.type"
+                    variant="outline"
+                    size="sm"
+                    @click="quick(q.type, side)"
+                >
+                    <span
+                        class="size-2 rounded-full"
+                        :class="q.dot"
+                        aria-hidden="true"
+                    />
                     {{ q.label }}
                 </Button>
             </div>
@@ -301,34 +413,78 @@ const TYPE_DOT: Partial<Record<EventTypeCode, string>> = {
 
                 <section aria-labelledby="events-title">
                     <h2 id="events-title" class="mb-3 font-semibold">
-                        Lances publicados <span class="font-normal text-muted-foreground">({{ game.events.length }})</span>
+                        Lances publicados
+                        <span class="font-normal text-muted-foreground"
+                            >({{ game.events.length }})</span
+                        >
                     </h2>
-                    <p v-if="game.events.length === 0" class="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
-                        Nada narrado ainda. O primeiro lance aparece aqui e no site ao mesmo tempo.
+                    <p
+                        v-if="game.events.length === 0"
+                        class="rounded-xl border border-dashed p-6 text-sm text-muted-foreground"
+                    >
+                        Nada narrado ainda. O primeiro lance aparece aqui e no
+                        site ao mesmo tempo.
                     </p>
-                    <ol v-else class="divide-y overflow-hidden rounded-xl border bg-card">
+                    <ol
+                        v-else
+                        class="divide-y overflow-hidden rounded-xl border bg-card"
+                    >
                         <li
                             v-for="event in game.events"
                             :key="event.id"
                             class="event-new grid grid-cols-[3.25rem_minmax(0,1fr)_auto] items-start gap-3 p-3 sm:p-4"
-                            :class="[isGoal(event) && 'bg-turf/5', editing?.id === event.id && 'bg-primary/5']"
+                            :class="[
+                                isGoal(event) && 'bg-turf/5',
+                                editing?.id === event.id && 'bg-primary/5',
+                            ]"
                         >
-                            <span class="pt-0.5 text-right font-display text-lg font-bold tabular-nums">{{ eventMinute(event) }}</span>
+                            <span
+                                class="pt-0.5 text-right font-display text-lg font-bold tabular-nums"
+                                >{{ eventMinute(event) }}</span
+                            >
                             <div class="min-w-0">
-                                <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                                    <span class="inline-flex items-center gap-1.5 font-semibold text-foreground">
-                                        <span v-if="TYPE_DOT[event.type]" class="size-2 rounded-full" :class="TYPE_DOT[event.type]" aria-hidden="true" />
+                                <p
+                                    class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground"
+                                >
+                                    <span
+                                        class="inline-flex items-center gap-1.5 font-semibold text-foreground"
+                                    >
+                                        <span
+                                            v-if="TYPE_DOT[event.type]"
+                                            class="size-2 rounded-full"
+                                            :class="TYPE_DOT[event.type]"
+                                            aria-hidden="true"
+                                        />
                                         {{ event.type_label }}
                                     </span>
-                                    <span v-if="sideOf(event)" class="inline-flex items-center gap-1">
-                                        <TeamCrest :team="game[`${sideOf(event)!}_team`]" class="h-3.5 w-3" />
-                                        {{ game[`${sideOf(event)!}_team`].short_name }}
+                                    <span
+                                        v-if="sideOf(event)"
+                                        class="inline-flex items-center gap-1"
+                                    >
+                                        <TeamCrest
+                                            :team="
+                                                game[`${sideOf(event)!}_team`]
+                                            "
+                                            class="h-3.5 w-3"
+                                        />
+                                        {{
+                                            game[`${sideOf(event)!}_team`]
+                                                .short_name
+                                        }}
                                     </span>
                                 </p>
-                                <p class="mt-1 text-sm leading-relaxed">{{ event.text }}</p>
+                                <p class="mt-1 text-sm leading-relaxed">
+                                    {{ event.text }}
+                                </p>
                             </div>
                             <div class="flex items-center gap-0.5">
-                                <Button variant="ghost" size="icon" class="size-8" :aria-label="`Editar lance de ${eventMinute(event)}`" @click="startEdit(event)">
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    class="size-8"
+                                    :aria-label="`Editar lance de ${eventMinute(event)}`"
+                                    @click="startEdit(event)"
+                                >
                                     <Pencil class="size-4" />
                                 </Button>
                                 <ConfirmDelete
@@ -339,7 +495,12 @@ const TYPE_DOT: Partial<Record<EventTypeCode, string>> = {
                                             : 'O lance sai da narração aqui e no site.'
                                     "
                                     confirm-label="Apagar lance"
-                                    :href="destroyEvent({ game: game.id, event: event.id })"
+                                    :href="
+                                        destroyEvent({
+                                            game: game.id,
+                                            event: event.id,
+                                        })
+                                    "
                                 >
                                     <Button
                                         variant="ghost"
@@ -375,7 +536,10 @@ const TYPE_DOT: Partial<Record<EventTypeCode, string>> = {
         <section aria-labelledby="lineups-title" class="space-y-3">
             <div>
                 <h2 id="lineups-title" class="font-semibold">Escalações</h2>
-                <p class="text-sm text-muted-foreground">Marque 11 titulares e o banco. Ao publicar, o campinho aparece no site.</p>
+                <p class="text-sm text-muted-foreground">
+                    Marque 11 titulares e o banco. Ao publicar, o campinho
+                    aparece no site.
+                </p>
             </div>
             <div class="grid gap-6 lg:grid-cols-2">
                 <LineupEditor
@@ -393,10 +557,18 @@ const TYPE_DOT: Partial<Record<EventTypeCode, string>> = {
 
     <Dialog v-model:open="clockOpen">
         <DialogContent class="sm:max-w-sm">
-            <form class="space-y-4" @submit.prevent="clockMinute !== '' && changeStatus(game.status, clockMinute)">
+            <form
+                class="space-y-4"
+                @submit.prevent="
+                    clockMinute !== '' && changeStatus(game.status, clockMinute)
+                "
+            >
                 <DialogHeader>
                     <DialogTitle>Acertar relógio</DialogTitle>
-                    <DialogDescription>Informe o minuto que o relógio do estádio mostra agora. O site passa a contar a partir dele.</DialogDescription>
+                    <DialogDescription
+                        >Informe o minuto que o relógio do estádio mostra agora.
+                        O site passa a contar a partir dele.</DialogDescription
+                    >
                 </DialogHeader>
                 <div class="grid gap-2">
                     <Label for="clock-minute">Minuto atual</Label>
@@ -414,7 +586,9 @@ const TYPE_DOT: Partial<Record<EventTypeCode, string>> = {
                 </div>
                 <DialogFooter class="gap-2">
                     <DialogClose as-child>
-                        <Button type="button" variant="secondary">Cancelar</Button>
+                        <Button type="button" variant="secondary"
+                            >Cancelar</Button
+                        >
                     </DialogClose>
                     <Button type="submit" :disabled="changing">Acertar</Button>
                 </DialogFooter>

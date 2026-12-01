@@ -51,7 +51,11 @@ function confirm() {
                 <DialogClose as-child>
                     <Button variant="secondary">Manter</Button>
                 </DialogClose>
-                <Button variant="destructive" :disabled="processing" @click="confirm">
+                <Button
+                    variant="destructive"
+                    :disabled="processing"
+                    @click="confirm"
+                >
                     {{ confirmLabel ?? 'Excluir' }}
                 </Button>
             </DialogFooter>

@@ -136,9 +136,9 @@ class GameEventController extends Controller
      */
     private function defaultText(Game $game, array $data): string
     {
-        $team = $data['team_id'] ? Team::find($data['team_id'])?->name : null;
-        $player = $data['player_id'] ? Player::find($data['player_id'])?->name : null;
-        $related = $data['related_player_id'] ? Player::find($data['related_player_id'])?->name : null;
+        $team = $data['team_id'] ? Team::query()->find((int) $data['team_id'])?->name : null;
+        $player = $data['player_id'] ? Player::query()->find((int) $data['player_id'])?->name : null;
+        $related = $data['related_player_id'] ? Player::query()->find((int) $data['related_player_id'])?->name : null;
         $who = $player ?? $team ?? 'o time';
 
         return match (EventType::from($data['type'])) {

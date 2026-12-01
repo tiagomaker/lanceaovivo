@@ -80,7 +80,10 @@ defineProps<{
                 <InputError :message="errors.password" />
             </div>
 
-            <Label for="remember" class="flex w-fit items-center gap-3 font-normal text-chalk/85">
+            <Label
+                for="remember"
+                class="flex w-fit items-center gap-3 font-normal text-chalk/85"
+            >
                 <Checkbox id="remember" name="remember" :tabindex="3" />
                 <span>Manter conectado neste aparelho</span>
             </Label>

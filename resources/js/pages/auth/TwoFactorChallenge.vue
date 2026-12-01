@@ -29,7 +29,8 @@ const authConfigContent = computed<TwoFactorConfigContent>(() => {
 
     return {
         title: 'Código de verificação',
-        description: 'Digite o código de 6 dígitos que aparece no seu app autenticador.',
+        description:
+            'Digite o código de 6 dígitos que aparece no seu app autenticador.',
         buttonText: 'Usar um código de recuperação',
     };
 });
@@ -94,7 +95,11 @@ const toggleClass =
         </Button>
 
         <p class="text-center">
-            <button type="button" :class="toggleClass" @click="() => toggleRecoveryMode(clearErrors)">
+            <button
+                type="button"
+                :class="toggleClass"
+                @click="() => toggleRecoveryMode(clearErrors)"
+            >
                 {{ authConfigContent.buttonText }}
             </button>
         </p>
@@ -132,7 +137,11 @@ const toggleClass =
         </Button>
 
         <p class="text-center">
-            <button type="button" :class="toggleClass" @click="() => toggleRecoveryMode(clearErrors)">
+            <button
+                type="button"
+                :class="toggleClass"
+                @click="() => toggleRecoveryMode(clearErrors)"
+            >
                 {{ authConfigContent.buttonText }}
             </button>
         </p>

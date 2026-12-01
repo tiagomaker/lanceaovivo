@@ -6,6 +6,7 @@ use App\Enums\EventType;
 use App\Enums\GameStatus;
 use App\Events\GameSummaryUpdated;
 use App\Events\GameUpdated;
+use Carbon\CarbonImmutable;
 use Database\Factories\GameFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,26 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Throwable;
 
+/**
+ * @property int $id
+ * @property int $home_team_id
+ * @property int $away_team_id
+ * @property string $competition
+ * @property string|null $round
+ * @property string|null $venue
+ * @property string|null $referee
+ * @property CarbonImmutable $kickoff_at
+ * @property GameStatus $status
+ * @property CarbonImmutable|null $period_started_at
+ * @property int $home_score
+ * @property int $away_score
+ * @property string $home_formation
+ * @property string $away_formation
+ * @property array{home?: array<string, int>, away?: array<string, int>}|null $stats
+ * @property bool $show_stats
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ */
 class Game extends Model
 {
     /** @use HasFactory<GameFactory> */

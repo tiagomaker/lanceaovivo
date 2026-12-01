@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import TeamCrest from '@/components/match/TeamCrest.vue';
-import { byPosition, formationRows, playerMarks, readableOn, surname } from '@/lib/match';
+import {
+    byPosition,
+    formationRows,
+    playerMarks,
+    readableOn,
+    surname,
+} from '@/lib/match';
 import type { GamePayload, LineupPlayer, Side, Team } from '@/types';
 
 const props = defineProps<{ game: GamePayload }>();
@@ -23,7 +29,11 @@ function team(side: Side): Team {
 }
 
 function formation(side: Side): string {
-    return (side === 'home' ? props.game.home_formation : props.game.away_formation) || '4-4-2';
+    return (
+        (side === 'home'
+            ? props.game.home_formation
+            : props.game.away_formation) || '4-4-2'
+    );
 }
 
 function place(side: Side): Marker[] {
@@ -73,7 +83,9 @@ const bench = computed(() =>
 );
 
 const hasAnyLineup = computed(
-    () => props.game.lineups.home.starters.length > 0 || props.game.lineups.away.starters.length > 0,
+    () =>
+        props.game.lineups.home.starters.length > 0 ||
+        props.game.lineups.away.starters.length > 0,
 );
 
 function shortName(player: LineupPlayer): string {
@@ -90,12 +102,18 @@ const stripes = Array.from({ length: 10 }, (_, i) => i);
         <h2 id="lineup-title" class="sr-only">Escalações</h2>
 
         <div class="overflow-hidden rounded-[14px] ring-1 ring-white/10">
-            <div class="flex items-center justify-between gap-3 bg-pitch-deep/80 px-4 py-2.5 text-sm">
+            <div
+                class="flex items-center justify-between gap-3 bg-pitch-deep/80 px-4 py-2.5 text-sm"
+            >
                 <span class="flex min-w-0 items-center gap-2">
                     <TeamCrest :team="game.away_team" class="h-6 w-5" />
-                    <span class="truncate font-medium">{{ game.away_team.name }}</span>
+                    <span class="truncate font-medium">{{
+                        game.away_team.name
+                    }}</span>
                 </span>
-                <span class="font-display text-lg font-bold text-flood">{{ formation('away') }}</span>
+                <span class="font-display text-lg font-bold text-flood">{{
+                    formation('away')
+                }}</span>
             </div>
 
             <svg
@@ -115,7 +133,12 @@ const stripes = Array.from({ length: 10 }, (_, i) => i);
                     opacity="0.55"
                 />
 
-                <g fill="none" stroke="#eef3ec" stroke-opacity="0.55" stroke-width="3">
+                <g
+                    fill="none"
+                    stroke="#eef3ec"
+                    stroke-opacity="0.55"
+                    stroke-width="3"
+                >
                     <rect x="22" y="22" :width="W - 44" :height="H - 44" />
                     <line x1="22" :y1="H / 2" :x2="W - 22" :y2="H / 2" />
                     <circle :cx="W / 2" :cy="H / 2" r="88" />
@@ -124,7 +147,9 @@ const stripes = Array.from({ length: 10 }, (_, i) => i);
                     <path d="M 270 182 A 88 88 0 0 0 410 182" />
                     <rect x="138" :y="H - 182" width="404" height="160" />
                     <rect x="242" :y="H - 78" width="196" height="56" />
-                    <path :d="`M 270 ${H - 182} A 88 88 0 0 1 410 ${H - 182}`" />
+                    <path
+                        :d="`M 270 ${H - 182} A 88 88 0 0 1 410 ${H - 182}`"
+                    />
                 </g>
                 <g fill="#eef3ec" fill-opacity="0.6">
                     <circle :cx="W / 2" :cy="H / 2" r="5" />
@@ -148,7 +173,12 @@ const stripes = Array.from({ length: 10 }, (_, i) => i);
                     v-for="m in markers"
                     :key="`${m.side}-${m.player.id}`"
                     :transform="`translate(${m.x} ${m.y})`"
-                    :opacity="marks.get(m.player.id)?.subbedOff || marks.get(m.player.id)?.red ? 0.55 : 1"
+                    :opacity="
+                        marks.get(m.player.id)?.subbedOff ||
+                        marks.get(m.player.id)?.red
+                            ? 0.55
+                            : 1
+                    "
                 >
                     <title>{{ m.player.number }} {{ m.player.name }}</title>
                     <circle r="27" fill="#082419" fill-opacity="0.35" cy="3" />
@@ -169,9 +199,20 @@ const stripes = Array.from({ length: 10 }, (_, i) => i);
                         {{ m.player.number }}
                     </text>
 
-                    <g v-if="m.player.is_captain" transform="translate(-24 -22)">
+                    <g
+                        v-if="m.player.is_captain"
+                        transform="translate(-24 -22)"
+                    >
                         <circle r="11" fill="#f2b33d" />
-                        <text y="5" text-anchor="middle" fill="#082419" font-weight="800" font-size="14">C</text>
+                        <text
+                            y="5"
+                            text-anchor="middle"
+                            fill="#082419"
+                            font-weight="800"
+                            font-size="14"
+                        >
+                            C
+                        </text>
                     </g>
 
                     <rect
@@ -195,9 +236,20 @@ const stripes = Array.from({ length: 10 }, (_, i) => i);
                         transform="rotate(12 22 -23)"
                     />
 
-                    <g v-if="(marks.get(m.player.id)?.goals ?? 0) > 0" transform="translate(25 14)">
-                        <circle r="10" fill="#ffffff" stroke="#082419" stroke-width="2" />
-                        <path d="M0 -4 4 -1 2.5 4 -2.5 4 -4 -1Z" fill="#082419" />
+                    <g
+                        v-if="(marks.get(m.player.id)?.goals ?? 0) > 0"
+                        transform="translate(25 14)"
+                    >
+                        <circle
+                            r="10"
+                            fill="#ffffff"
+                            stroke="#082419"
+                            stroke-width="2"
+                        />
+                        <path
+                            d="M0 -4 4 -1 2.5 4 -2.5 4 -4 -1Z"
+                            fill="#082419"
+                        />
                         <text
                             v-if="(marks.get(m.player.id)?.goals ?? 0) > 1"
                             x="14"
@@ -228,9 +280,18 @@ const stripes = Array.from({ length: 10 }, (_, i) => i);
                         {{ shortName(m.player) }}
                     </text>
 
-                    <g v-if="marks.get(m.player.id)?.subbedOff" transform="translate(-26 18)">
+                    <g
+                        v-if="marks.get(m.player.id)?.subbedOff"
+                        transform="translate(-26 18)"
+                    >
                         <circle r="11" fill="#d9382c" />
-                        <path d="M0 5V-5M-4 1 0 5 4 1" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" />
+                        <path
+                            d="M0 5V-5M-4 1 0 5 4 1"
+                            stroke="#fff"
+                            stroke-width="2.4"
+                            fill="none"
+                            stroke-linecap="round"
+                        />
                         <text
                             x="-14"
                             y="5"
@@ -248,26 +309,53 @@ const stripes = Array.from({ length: 10 }, (_, i) => i);
                 </g>
             </svg>
 
-            <div class="flex items-center justify-between gap-3 bg-pitch-deep/80 px-4 py-2.5 text-sm">
+            <div
+                class="flex items-center justify-between gap-3 bg-pitch-deep/80 px-4 py-2.5 text-sm"
+            >
                 <span class="flex min-w-0 items-center gap-2">
                     <TeamCrest :team="game.home_team" class="h-6 w-5" />
-                    <span class="truncate font-medium">{{ game.home_team.name }}</span>
+                    <span class="truncate font-medium">{{
+                        game.home_team.name
+                    }}</span>
                 </span>
-                <span class="font-display text-lg font-bold text-flood">{{ formation('home') }}</span>
+                <span class="font-display text-lg font-bold text-flood">{{
+                    formation('home')
+                }}</span>
             </div>
         </div>
 
         <div class="grid gap-4 sm:grid-cols-2">
             <div v-for="group in bench" :key="group.side">
                 <h3 class="mb-2 flex items-center gap-2 text-sm text-chalk/70">
-                    <span class="h-3 w-1 rounded-full" :style="{ backgroundColor: group.team.primary_color }" />
+                    <span
+                        class="h-3 w-1 rounded-full"
+                        :style="{ backgroundColor: group.team.primary_color }"
+                    />
                     Banco {{ group.team.short_name }}
                 </h3>
-                <p v-if="group.players.length === 0" class="text-sm text-chalk/50">Sem reservas cadastrados.</p>
+                <p
+                    v-if="group.players.length === 0"
+                    class="text-sm text-chalk/50"
+                >
+                    Sem reservas cadastrados.
+                </p>
                 <ul v-else class="space-y-1 text-sm">
-                    <li v-for="player in group.players" :key="player.id" class="flex items-center gap-2">
-                        <span class="w-6 text-right font-display font-bold text-chalk/60">{{ player.number }}</span>
-                        <span :class="marks.get(player.id)?.subbedOn ? 'text-chalk' : 'text-chalk/75'">
+                    <li
+                        v-for="player in group.players"
+                        :key="player.id"
+                        class="flex items-center gap-2"
+                    >
+                        <span
+                            class="w-6 text-right font-display font-bold text-chalk/60"
+                            >{{ player.number }}</span
+                        >
+                        <span
+                            :class="
+                                marks.get(player.id)?.subbedOn
+                                    ? 'text-chalk'
+                                    : 'text-chalk/75'
+                            "
+                        >
                             {{ player.name }}
                         </span>
                         <span
@@ -275,15 +363,31 @@ const stripes = Array.from({ length: 10 }, (_, i) => i);
                             class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-300"
                             :title="`Entrou aos ${marks.get(player.id)?.subbedOn}`"
                         >
-                            <svg viewBox="0 0 12 12" class="size-3" aria-hidden="true">
-                                <path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" stroke="currentColor" stroke-width="2" fill="none" />
+                            <svg
+                                viewBox="0 0 12 12"
+                                class="size-3"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    d="M6 10V2M2.5 5.5 6 2l3.5 3.5"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    fill="none"
+                                />
                             </svg>
                             {{ marks.get(player.id)?.subbedOn }}
                         </span>
                         <span
-                            v-if="marks.get(player.id)?.yellow || marks.get(player.id)?.red"
+                            v-if="
+                                marks.get(player.id)?.yellow ||
+                                marks.get(player.id)?.red
+                            "
                             class="inline-block h-3 w-2 rounded-[2px]"
-                            :class="marks.get(player.id)?.red ? 'bg-card-red' : 'bg-card-yellow'"
+                            :class="
+                                marks.get(player.id)?.red
+                                    ? 'bg-card-red'
+                                    : 'bg-card-yellow'
+                            "
                         />
                     </li>
                 </ul>

@@ -3,12 +3,27 @@
 namespace App\Models;
 
 use App\Enums\CrestShape;
+use Carbon\CarbonImmutable;
 use Database\Factories\TeamFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $short_name
+ * @property string|null $city
+ * @property string|null $coach
+ * @property string $primary_color
+ * @property string $secondary_color
+ * @property CrestShape $crest_shape
+ * @property string|null $crest_path
+ * @property string|null $crest_link
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ */
 class Team extends Model
 {
     /** @use HasFactory<TeamFactory> */

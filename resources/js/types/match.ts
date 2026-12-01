@@ -39,7 +39,13 @@ export type Team = {
     players_count?: number;
 };
 
-export type CrestShape = 'classic' | 'round' | 'iberian' | 'hexagon' | 'square' | 'crown';
+export type CrestShape =
+    | 'classic'
+    | 'round'
+    | 'iberian'
+    | 'hexagon'
+    | 'square'
+    | 'crown';
 
 export type Player = {
     id: number;

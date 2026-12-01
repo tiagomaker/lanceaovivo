@@ -19,11 +19,22 @@ const signedIn = computed(() => Boolean(page.props.auth?.user));
             Pular para o conteúdo
         </a>
 
-        <header class="border-b border-white/[0.08] bg-pitch-deep/85 backdrop-blur supports-[backdrop-filter]:bg-pitch-deep/70 sticky top-0 z-40">
-            <div class="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
-                <Link :href="home()" class="group flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flood">
-                    <AppLogoIcon class="size-7 text-flood transition-transform duration-500 group-hover:rotate-[72deg]" />
-                    <span class="font-display text-2xl leading-none font-extrabold tracking-wide whitespace-nowrap">
+        <header
+            class="sticky top-0 z-40 border-b border-white/[0.08] bg-pitch-deep/85 backdrop-blur supports-[backdrop-filter]:bg-pitch-deep/70"
+        >
+            <div
+                class="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6"
+            >
+                <Link
+                    :href="home()"
+                    class="group flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flood"
+                >
+                    <AppLogoIcon
+                        class="size-7 text-flood transition-transform duration-500 group-hover:rotate-[72deg]"
+                    />
+                    <span
+                        class="font-display text-2xl leading-none font-extrabold tracking-wide whitespace-nowrap"
+                    >
                         Lance<span class="text-chalk/55"> ao </span>Vivo
                     </span>
                 </Link>
@@ -45,7 +56,9 @@ const signedIn = computed(() => Boolean(page.props.auth?.user));
         </main>
 
         <footer class="border-t border-white/[0.08]">
-            <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-chalk/50 sm:px-6">
+            <div
+                class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-chalk/50 sm:px-6"
+            >
                 <span>Lance ao Vivo. Narração escrita, minuto a minuto.</span>
                 <ConnectionPill class="sm:hidden" />
                 <span>Horários de Brasília</span>

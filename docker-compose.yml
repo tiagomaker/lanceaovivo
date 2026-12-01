@@ -2,58 +2,58 @@ name: lanceaovivo
 
 # Reverb credentials. Override them in a .env next to this file if you want.
 x-reverb: &reverb-credentials
-  REVERB_APP_ID: ${REVERB_APP_ID:-640121}
-  REVERB_APP_KEY: ${REVERB_APP_KEY:-lanceaovivo-key}
-  REVERB_APP_SECRET: ${REVERB_APP_SECRET:-lanceaovivo-secret}
+    REVERB_APP_ID: ${REVERB_APP_ID:-640121}
+    REVERB_APP_KEY: ${REVERB_APP_KEY:-lanceaovivo-key}
+    REVERB_APP_SECRET: ${REVERB_APP_SECRET:-lanceaovivo-secret}
 
 x-app: &app
-  image: lanceaovivo:latest
-  build:
-    context: .
-    args:
-      VITE_REVERB_APP_KEY: ${REVERB_APP_KEY:-lanceaovivo-key}
-      VITE_REVERB_HOST: ${PUBLIC_HOST:-localhost}
-      VITE_REVERB_PORT: ${REVERB_PUBLIC_PORT:-8090}
-      VITE_REVERB_SCHEME: http
+    image: lanceaovivo:latest
+    build:
+        context: .
+        args:
+            VITE_REVERB_APP_KEY: ${REVERB_APP_KEY:-lanceaovivo-key}
+            VITE_REVERB_HOST: ${PUBLIC_HOST:-localhost}
+            VITE_REVERB_PORT: ${REVERB_PUBLIC_PORT:-8090}
+            VITE_REVERB_SCHEME: http
 
 services:
-  app:
-    <<: *app
-    command: web
-    environment:
-      <<: *reverb-credentials
-      APP_NAME: Lance ao Vivo
-      APP_URL: http://${PUBLIC_HOST:-localhost}:${APP_PORT:-8000}
-      APP_LOCALE: pt_BR
-      APP_FALLBACK_LOCALE: en
-      APP_DISPLAY_TIMEZONE: America/Sao_Paulo
-      APP_FAKER_LOCALE: pt_BR
-      SESSION_DRIVER: database
-      CACHE_STORE: database
-      QUEUE_CONNECTION: sync
-      BROADCAST_CONNECTION: reverb
-      # Server-to-server: Laravel publishes to the reverb container on the internal network.
-      REVERB_HOST: reverb
-      REVERB_PORT: 8090
-      REVERB_SCHEME: http
-    ports:
-      - "${APP_PORT:-8000}:8000"
-    volumes:
-      - data:/data
-    depends_on:
-      - reverb
+    app:
+        <<: *app
+        command: web
+        environment:
+            <<: *reverb-credentials
+            APP_NAME: Lance ao Vivo
+            APP_URL: http://${PUBLIC_HOST:-localhost}:${APP_PORT:-8000}
+            APP_LOCALE: pt_BR
+            APP_FALLBACK_LOCALE: en
+            APP_DISPLAY_TIMEZONE: America/Sao_Paulo
+            APP_FAKER_LOCALE: pt_BR
+            SESSION_DRIVER: database
+            CACHE_STORE: database
+            QUEUE_CONNECTION: sync
+            BROADCAST_CONNECTION: reverb
+            # Server-to-server: Laravel publishes to the reverb container on the internal network.
+            REVERB_HOST: reverb
+            REVERB_PORT: 8090
+            REVERB_SCHEME: http
+        ports:
+            - '${APP_PORT:-8000}:8000'
+        volumes:
+            - data:/data
+        depends_on:
+            - reverb
 
-  reverb:
-    <<: *app
-    command: reverb
-    environment:
-      <<: *reverb-credentials
-      CACHE_STORE: file
-      REVERB_HOST: ${PUBLIC_HOST:-localhost}
-      REVERB_PORT: ${REVERB_PUBLIC_PORT:-8090}
-      REVERB_SCHEME: http
-    ports:
-      - "${REVERB_PUBLIC_PORT:-8090}:8090"
+    reverb:
+        <<: *app
+        command: reverb
+        environment:
+            <<: *reverb-credentials
+            CACHE_STORE: file
+            REVERB_HOST: ${PUBLIC_HOST:-localhost}
+            REVERB_PORT: ${REVERB_PUBLIC_PORT:-8090}
+            REVERB_SCHEME: http
+        ports:
+            - '${REVERB_PUBLIC_PORT:-8090}:8090'
 
 volumes:
-  data:
+    data:

@@ -7,7 +7,10 @@ const status = useConnectionStatus();
 const view = computed(() => {
     switch (status.value) {
         case 'connected':
-            return { label: 'Atualizando ao vivo', dot: 'bg-emerald-400 live-dot' };
+            return {
+                label: 'Atualizando ao vivo',
+                dot: 'bg-emerald-400 live-dot',
+            };
         case 'connecting':
         case 'reconnecting':
             return { label: 'Reconectando…', dot: 'bg-flood' };

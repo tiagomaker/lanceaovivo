@@ -3,11 +3,21 @@
 namespace App\Models;
 
 use App\Enums\Position;
+use Carbon\CarbonImmutable;
 use Database\Factories\PlayerFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property int $team_id
+ * @property string $name
+ * @property int $number
+ * @property Position $position
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ */
 class Player extends Model
 {
     /** @use HasFactory<PlayerFactory> */

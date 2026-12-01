@@ -23,7 +23,10 @@ function subscribe(): () => void {
     };
 }
 
-type ClockSource = Pick<GameSummary, 'status' | 'period_started_at' | 'server_time'>;
+type ClockSource = Pick<
+    GameSummary,
+    'status' | 'period_started_at' | 'server_time'
+>;
 
 /**
  * Running match clock, mirroring Game::currentMinute() on the server.
@@ -51,7 +54,13 @@ export function useMatchClock(game: MaybeRefOrGetter<ClockSource>) {
             return status === 'finished' ? [90, null] : [0, null];
         }
 
-        const elapsed = Math.max(0, Math.floor((now.value + offset.value - Date.parse(period_started_at)) / 1000));
+        const elapsed = Math.max(
+            0,
+            Math.floor(
+                (now.value + offset.value - Date.parse(period_started_at)) /
+                    1000,
+            ),
+        );
         const base = status === 'second_half' ? 45 : 0;
         const current = base + Math.floor(elapsed / 60) + 1;
         const limit = base + 45;
@@ -82,11 +91,19 @@ export function useMatchClock(game: MaybeRefOrGetter<ClockSource>) {
     const seconds = computed(() => {
         const { status, period_started_at } = toValue(game);
 
-        if ((status !== 'first_half' && status !== 'second_half') || !period_started_at) {
+        if (
+            (status !== 'first_half' && status !== 'second_half') ||
+            !period_started_at
+        ) {
             return 0;
         }
 
-        return Math.floor((now.value + offset.value - Date.parse(period_started_at)) / 1000) % 60;
+        return (
+            Math.floor(
+                (now.value + offset.value - Date.parse(period_started_at)) /
+                    1000,
+            ) % 60
+        );
     });
 
     return { minute, label, seconds };

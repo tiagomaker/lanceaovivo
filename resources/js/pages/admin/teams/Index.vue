@@ -17,7 +17,10 @@ defineProps<{ teams: Team[] }>();
 
     <div class="mx-auto w-full max-w-5xl space-y-8 p-4 md:p-6">
         <div class="flex flex-wrap items-start justify-between gap-4">
-            <Heading title="Times" description="Cores, sigla e elenco de cada clube. É daqui que saem as escalações." />
+            <Heading
+                title="Times"
+                description="Cores, sigla e elenco de cada clube. É daqui que saem as escalações."
+            />
             <Button as-child>
                 <Link :href="create()">
                     <Plus class="size-4" />
@@ -26,9 +29,16 @@ defineProps<{ teams: Team[] }>();
             </Button>
         </div>
 
-        <div v-if="teams.length === 0" class="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+        <div
+            v-if="teams.length === 0"
+            class="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"
+        >
             Nenhum time cadastrado.
-            <Link :href="create()" class="font-medium text-foreground underline underline-offset-4">Cadastre o primeiro</Link>
+            <Link
+                :href="create()"
+                class="font-medium text-foreground underline underline-offset-4"
+                >Cadastre o primeiro</Link
+            >
             para montar uma partida.
         </div>
 
@@ -40,22 +50,48 @@ defineProps<{ teams: Team[] }>();
                 >
                     <span
                         class="absolute inset-y-0 left-0 w-1"
-                        :style="{ background: `linear-gradient(${team.primary_color} 50%, ${team.secondary_color} 50%)` }"
+                        :style="{
+                            background: `linear-gradient(${team.primary_color} 50%, ${team.secondary_color} 50%)`,
+                        }"
                         aria-hidden="true"
                     />
                     <TeamCrest :team="team" class="h-14 w-12" />
                     <span class="min-w-0 flex-1">
-                        <span class="block truncate font-semibold group-hover:underline group-hover:underline-offset-4">{{ team.name }}</span>
-                        <span class="block truncate text-sm text-muted-foreground">
+                        <span
+                            class="block truncate font-semibold group-hover:underline group-hover:underline-offset-4"
+                            >{{ team.name }}</span
+                        >
+                        <span
+                            class="block truncate text-sm text-muted-foreground"
+                        >
                             {{ team.city ?? 'Cidade não informada' }}
                         </span>
-                        <span class="mt-1 block text-xs" :class="(team.players_count ?? 0) < 11 ? 'text-destructive' : 'text-muted-foreground'">
-                            <template v-if="(team.players_count ?? 0) === 0">Sem elenco cadastrado</template>
-                            <template v-else-if="(team.players_count ?? 0) < 11">{{ team.players_count }} jogadores, faltam {{ 11 - (team.players_count ?? 0) }} para escalar</template>
-                            <template v-else>{{ team.players_count }} jogadores</template>
+                        <span
+                            class="mt-1 block text-xs"
+                            :class="
+                                (team.players_count ?? 0) < 11
+                                    ? 'text-destructive'
+                                    : 'text-muted-foreground'
+                            "
+                        >
+                            <template v-if="(team.players_count ?? 0) === 0"
+                                >Sem elenco cadastrado</template
+                            >
+                            <template v-else-if="(team.players_count ?? 0) < 11"
+                                >{{ team.players_count }} jogadores, faltam
+                                {{ 11 - (team.players_count ?? 0) }} para
+                                escalar</template
+                            >
+                            <template v-else
+                                >{{ team.players_count }} jogadores</template
+                            >
                         </span>
                     </span>
-                    <span class="font-display text-2xl font-black text-muted-foreground/40" aria-hidden="true">{{ team.short_name }}</span>
+                    <span
+                        class="font-display text-2xl font-black text-muted-foreground/40"
+                        aria-hidden="true"
+                        >{{ team.short_name }}</span
+                    >
                 </Link>
             </li>
         </ul>

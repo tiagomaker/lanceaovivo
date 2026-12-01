@@ -4,9 +4,24 @@ namespace App\Models;
 
 use App\Enums\EventType;
 use App\Enums\GameStatus;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property int $id
+ * @property int $game_id
+ * @property int|null $team_id
+ * @property int|null $player_id
+ * @property int|null $related_player_id
+ * @property EventType $type
+ * @property GameStatus|null $period
+ * @property int $minute
+ * @property int|null $extra_minute
+ * @property string|null $text
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
+ */
 class GameEvent extends Model
 {
     protected $fillable = [

@@ -12,7 +12,8 @@ import { update } from '@/routes/password';
 defineOptions({
     layout: {
         title: 'Crie uma senha nova',
-        description: 'Escolha a senha que você vai usar para entrar no painel daqui em diante.',
+        description:
+            'Escolha a senha que você vai usar para entrar no painel daqui em diante.',
     },
 });
 

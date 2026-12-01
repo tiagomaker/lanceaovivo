@@ -5,7 +5,11 @@ import { readableOn } from '@/lib/match';
 import type { Team } from '@/types';
 
 const props = defineProps<{
-    team: Pick<Team, 'short_name' | 'primary_color' | 'secondary_color' | 'name'> & Partial<Pick<Team, 'crest_shape' | 'crest_url'>>;
+    team: Pick<
+        Team,
+        'short_name' | 'primary_color' | 'secondary_color' | 'name'
+    > &
+        Partial<Pick<Team, 'crest_shape' | 'crest_url'>>;
 }>();
 
 const emit = defineEmits<{ imageLoad: []; imageError: [] }>();
@@ -38,7 +42,13 @@ function onError() {
         @load="emit('imageLoad')"
         @error="onError"
     />
-    <svg v-else viewBox="0 0 40 46" role="img" :aria-label="`Escudo do ${team.name}`" class="shrink-0">
+    <svg
+        v-else
+        viewBox="0 0 40 46"
+        role="img"
+        :aria-label="`Escudo do ${team.name}`"
+        class="shrink-0"
+    >
         <defs>
             <clipPath :id="clip">
                 <path :d="shape.path" />
@@ -46,10 +56,25 @@ function onError() {
         </defs>
         <g :clip-path="`url(#${clip})`">
             <rect width="40" height="46" :fill="team.primary_color" />
-            <rect width="40" :height="shape.band" :fill="team.secondary_color" />
-            <rect :y="shape.band" width="40" height="1.4" :fill="ink" opacity="0.25" />
+            <rect
+                width="40"
+                :height="shape.band"
+                :fill="team.secondary_color"
+            />
+            <rect
+                :y="shape.band"
+                width="40"
+                height="1.4"
+                :fill="ink"
+                opacity="0.25"
+            />
         </g>
-        <path :d="shape.path" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.4" />
+        <path
+            :d="shape.path"
+            fill="none"
+            stroke="rgba(255,255,255,.55)"
+            stroke-width="1.4"
+        />
         <text
             x="20"
             :y="shape.textY"

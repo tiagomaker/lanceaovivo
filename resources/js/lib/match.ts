@@ -27,11 +27,13 @@ const POSITION_RANK: Record<PositionCode, number> = {
     FW: 3,
 };
 
-export function byPosition<T extends { position: PositionCode; number: number }>(
-    a: T,
-    b: T,
-): number {
-    return POSITION_RANK[a.position] - POSITION_RANK[b.position] || a.number - b.number;
+export function byPosition<
+    T extends { position: PositionCode; number: number },
+>(a: T, b: T): number {
+    return (
+        POSITION_RANK[a.position] - POSITION_RANK[b.position] ||
+        a.number - b.number
+    );
 }
 
 export const GOAL_TYPES: EventTypeCode[] = ['goal', 'penalty_goal', 'own_goal'];
@@ -41,7 +43,9 @@ export function isGoal(event: Pick<GameEvent, 'type'>): boolean {
 }
 
 /** Event minute as narrators write it: 23', 45+2'. */
-export function eventMinute(event: Pick<GameEvent, 'minute' | 'extra_minute' | 'period' | 'type'>): string {
+export function eventMinute(
+    event: Pick<GameEvent, 'minute' | 'extra_minute' | 'period' | 'type'>,
+): string {
     if (event.period === 'scheduled') {
         return 'Pré';
     }
@@ -50,18 +54,29 @@ export function eventMinute(event: Pick<GameEvent, 'minute' | 'extra_minute' | '
         return 'Int';
     }
 
-    return event.extra_minute ? `${event.minute}+${event.extra_minute}'` : `${event.minute}'`;
+    return event.extra_minute
+        ? `${event.minute}+${event.extra_minute}'`
+        : `${event.minute}'`;
 }
 
 /** Kickoff in the league's timezone, e.g. "sáb, 6 de dez, 16:00". */
-export function formatKickoff(iso: string, style: 'long' | 'time' | 'day' = 'long'): string {
+export function formatKickoff(
+    iso: string,
+    style: 'long' | 'time' | 'day' = 'long',
+): string {
     const date = new Date(iso);
     const options: Intl.DateTimeFormatOptions =
         style === 'time'
             ? { hour: '2-digit', minute: '2-digit' }
             : style === 'day'
               ? { weekday: 'short', day: 'numeric', month: 'short' }
-              : { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' };
+              : {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                };
 
     return new Intl.DateTimeFormat('pt-BR', { ...options, timeZone: TIMEZONE })
         .format(date)
@@ -71,7 +86,13 @@ export function formatKickoff(iso: string, style: 'long' | 'time' | 'day' = 'lon
 /** Pick black or white text for a team colour. */
 export function readableOn(hex: string): string {
     const value = hex.replace('#', '');
-    const full = value.length === 3 ? value.split('').map((c) => c + c).join('') : value;
+    const full =
+        value.length === 3
+            ? value
+                  .split('')
+                  .map((c) => c + c)
+                  .join('')
+            : value;
     const r = parseInt(full.slice(0, 2), 16);
     const g = parseInt(full.slice(2, 4), 16);
     const b = parseInt(full.slice(4, 6), 16);
@@ -81,7 +102,10 @@ export function readableOn(hex: string): string {
 }
 
 /** Splits "4-2-3-1" into rows of outfield players, defence first. */
-export function formationRows(formation: string, starters: LineupPlayer[]): LineupPlayer[][] {
+export function formationRows(
+    formation: string,
+    starters: LineupPlayer[],
+): LineupPlayer[][] {
     const sorted = [...starters].sort(byPosition);
     const goalkeeper = sorted.find((p) => p.position === 'GK') ?? sorted[0];
     const outfield = sorted.filter((p) => p !== goalkeeper);
@@ -94,7 +118,8 @@ export function formationRows(formation: string, starters: LineupPlayer[]): Line
     let cursor = 0;
 
     counts.forEach((count, index) => {
-        const take = index === counts.length - 1 ? outfield.length - cursor : count;
+        const take =
+            index === counts.length - 1 ? outfield.length - cursor : count;
         rows.push(outfield.slice(cursor, cursor + take));
         cursor += take;
     });
@@ -116,7 +141,14 @@ export function playerMarks(events: GameEvent[]): Map<number, PlayerMarks> {
     const marks = new Map<number, PlayerMarks>();
     const get = (id: number): PlayerMarks => {
         if (!marks.has(id)) {
-            marks.set(id, { goals: 0, ownGoals: 0, yellow: false, red: false, subbedOff: null, subbedOn: null });
+            marks.set(id, {
+                goals: 0,
+                ownGoals: 0,
+                yellow: false,
+                red: false,
+                subbedOff: null,
+                subbedOn: null,
+            });
         }
 
         return marks.get(id)!;
@@ -158,7 +190,10 @@ export function playerMarks(events: GameEvent[]): Map<number, PlayerMarks> {
     return marks;
 }
 
-export function scorers(game: Pick<GameSummary, 'home_team' | 'away_team'>, events: GameEvent[]) {
+export function scorers(
+    game: Pick<GameSummary, 'home_team' | 'away_team'>,
+    events: GameEvent[],
+) {
     const lines = { home: [] as string[], away: [] as string[] };
 
     for (const event of [...events].reverse()) {
@@ -175,7 +210,12 @@ export function scorers(game: Pick<GameSummary, 'home_team' | 'away_team'>, even
                   ? 'home'
                   : 'away';
         const name = event.player ? surname(event.player.name) : 'Gol';
-        const suffix = event.type === 'penalty_goal' ? ' (pên)' : event.type === 'own_goal' ? ' (contra)' : '';
+        const suffix =
+            event.type === 'penalty_goal'
+                ? ' (pên)'
+                : event.type === 'own_goal'
+                  ? ' (contra)'
+                  : '';
 
         lines[scoredFor].push(`${name} ${eventMinute(event)}${suffix}`);
     }

@@ -47,9 +47,13 @@ enum EventType: string
     /** @return list<array{value: string, label: string}> */
     public static function options(): array
     {
-        return array_values(array_map(
-            fn (self $type) => ['value' => $type->value, 'label' => $type->label()],
-            array_filter(self::cases(), fn (self $type) => $type !== self::Whistle),
-        ));
+        $options = [];
+        foreach (self::cases() as $type) {
+            if ($type !== self::Whistle) {
+                $options[] = ['value' => $type->value, 'label' => $type->label()];
+            }
+        }
+
+        return $options;
     }
 }

@@ -9,13 +9,11 @@
 
 @theme inline {
     --font-sans:
-        'Archivo', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        'Archivo', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
     --font-display:
-        'Big Shoulders Display', 'Archivo', ui-sans-serif, system-ui,
-        sans-serif;
+        'Big Shoulders Display', 'Archivo', ui-sans-serif, system-ui, sans-serif;
 
     --color-pitch: #0f3d2e;
     --color-pitch-deep: #082419;

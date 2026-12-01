@@ -33,7 +33,11 @@ defineOptions({
         separator="ou confirme com a senha"
     />
 
-    <Form v-bind="store.form()" reset-on-success v-slot="{ errors, processing }">
+    <Form
+        v-bind="store.form()"
+        reset-on-success
+        v-slot="{ errors, processing }"
+    >
         <div class="grid gap-5">
             <div class="grid gap-2">
                 <Label for="password">Senha</Label>

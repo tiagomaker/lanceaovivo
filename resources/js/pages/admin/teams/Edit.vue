@@ -1,6 +1,15 @@
 <script setup lang="ts">
 import { Form, Head, Link, useForm } from '@inertiajs/vue3';
-import { Ban, Check, ImageUp, Link2, Pencil, Plus, Trash2, X } from '@lucide/vue';
+import {
+    Ban,
+    Check,
+    ImageUp,
+    Link2,
+    Pencil,
+    Plus,
+    Trash2,
+    X,
+} from '@lucide/vue';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import TeamController from '@/actions/App/Http/Controllers/Admin/TeamController';
 import ConfirmDelete from '@/components/admin/ConfirmDelete.vue';
@@ -12,7 +21,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { byPosition } from '@/lib/match';
-import { destroy as destroyPlayer, store as storePlayer, update as updatePlayer } from '@/routes/admin/players';
+import {
+    destroy as destroyPlayer,
+    store as storePlayer,
+    update as updatePlayer,
+} from '@/routes/admin/players';
 import { destroy, index } from '@/routes/admin/teams';
 import type { CrestShape, Option, Player, PositionCode, Team } from '@/types';
 
@@ -54,7 +67,9 @@ const fileUrl = ref<string | null>(null);
 const fileName = ref('');
 
 // An uploaded crest is the one the team has that is not a link.
-const savedUpload = computed(() => (props.team?.crest_link ? null : (props.team?.crest_url ?? null)));
+const savedUpload = computed(() =>
+    props.team?.crest_link ? null : (props.team?.crest_url ?? null),
+);
 
 function initialSource(): CrestSource {
     if (props.team?.crest_link) {
@@ -123,7 +138,10 @@ const crestUrl = computed(() => {
         return fileUrl.value ?? savedUpload.value;
     }
 
-    if (source.value === 'link' && /^https?:\/\/\S+$/i.test(linkPreview.value)) {
+    if (
+        source.value === 'link' &&
+        /^https?:\/\/\S+$/i.test(linkPreview.value)
+    ) {
         return linkPreview.value;
     }
 
@@ -147,12 +165,22 @@ const sources: { value: CrestSource; label: string; icon: typeof Ban }[] = [
     { value: 'link', label: 'Link da imagem', icon: Link2 },
 ];
 
-const action = computed(() => (props.team ? TeamController.update.form(props.team.id) : TeamController.store.form()));
+const action = computed(() =>
+    props.team
+        ? TeamController.update.form(props.team.id)
+        : TeamController.store.form(),
+);
 
 // Roster.
-const players = computed(() => [...(props.team?.players ?? [])].sort(byPosition));
-const positionLabel = computed(() => Object.fromEntries(props.positions.map((p) => [p.value, p.label])));
-const takenNumbers = computed(() => new Set(players.value.map((p) => p.number)));
+const players = computed(() =>
+    [...(props.team?.players ?? [])].sort(byPosition),
+);
+const positionLabel = computed(() =>
+    Object.fromEntries(props.positions.map((p) => [p.value, p.label])),
+);
+const takenNumbers = computed(
+    () => new Set(players.value.map((p) => p.number)),
+);
 
 function nextFreeNumber(): number | '' {
     for (let n = 1; n <= 99; n++) {
@@ -164,7 +192,11 @@ function nextFreeNumber(): number | '' {
     return '';
 }
 
-const addForm = useForm<{ name: string; number: number | ''; position: PositionCode }>({
+const addForm = useForm<{
+    name: string;
+    number: number | '';
+    position: PositionCode;
+}>({
     name: '',
     number: nextFreeNumber(),
     position: 'MF',
@@ -188,7 +220,11 @@ function addPlayer() {
 }
 
 const editingId = ref<number | null>(null);
-const editForm = useForm<{ name: string; number: number | ''; position: PositionCode }>({
+const editForm = useForm<{
+    name: string;
+    number: number | '';
+    position: PositionCode;
+}>({
     name: '',
     number: '',
     position: 'MF',
@@ -200,7 +236,9 @@ function startEdit(player: Player) {
     editForm.name = player.name;
     editForm.number = player.number;
     editForm.position = player.position;
-    nextTick(() => document.getElementById(`player-${player.id}-name`)?.focus());
+    nextTick(() =>
+        document.getElementById(`player-${player.id}-name`)?.focus(),
+    );
 }
 
 function saveEdit() {
@@ -229,7 +267,11 @@ const counts = computed(() => {
         <div class="flex flex-wrap items-start justify-between gap-4">
             <Heading
                 :title="team ? team.name : 'Novo time'"
-                :description="team ? 'Dados do clube e elenco usado nas escalações.' : 'Comece pelos dados do clube. O elenco vem logo depois.'"
+                :description="
+                    team
+                        ? 'Dados do clube e elenco usado nas escalações.'
+                        : 'Comece pelos dados do clube. O elenco vem logo depois.'
+                "
             />
             <ConfirmDelete
                 v-if="team"
@@ -238,7 +280,10 @@ const counts = computed(() => {
                 confirm-label="Excluir time"
                 :href="destroy(team.id)"
             >
-                <Button variant="ghost" class="text-muted-foreground hover:text-destructive">
+                <Button
+                    variant="ghost"
+                    class="text-muted-foreground hover:text-destructive"
+                >
                     <Trash2 class="size-4" />
                     Excluir time
                 </Button>
@@ -251,20 +296,31 @@ const counts = computed(() => {
             v-slot="{ errors, processing }"
             @success="clearFile"
         >
-            <div class="flex flex-col items-center gap-3 md:sticky md:top-4 md:self-start md:pt-6">
+            <div
+                class="flex flex-col items-center gap-3 md:sticky md:top-4 md:self-start md:pt-6"
+            >
                 <TeamCrest
                     :team="crest"
                     class="h-36 w-32"
                     @image-load="linkBroken = false"
                     @image-error="linkBroken = source === 'link'"
                 />
-                <p class="text-center text-xs text-muted-foreground">Assim o escudo aparece no placar.</p>
+                <p class="text-center text-xs text-muted-foreground">
+                    Assim o escudo aparece no placar.
+                </p>
             </div>
 
             <div class="grid gap-5 sm:grid-cols-2">
                 <div class="grid gap-2 sm:col-span-2">
                     <Label for="name">Nome</Label>
-                    <Input id="name" v-model="preview.name" name="name" required maxlength="80" placeholder="Esporte Clube Serrano" />
+                    <Input
+                        id="name"
+                        v-model="preview.name"
+                        name="name"
+                        required
+                        maxlength="80"
+                        placeholder="Esporte Clube Serrano"
+                    />
                     <InputError :message="errors.name" />
                 </div>
                 <div class="grid gap-2">
@@ -278,12 +334,20 @@ const counts = computed(() => {
                         class="uppercase"
                         placeholder="SER"
                     />
-                    <p class="text-xs text-muted-foreground">Até 4 letras. Vai no escudo e no placar compacto.</p>
+                    <p class="text-xs text-muted-foreground">
+                        Até 4 letras. Vai no escudo e no placar compacto.
+                    </p>
                     <InputError :message="errors.short_name" />
                 </div>
                 <div class="grid gap-2">
                     <Label for="city">Cidade</Label>
-                    <Input id="city" name="city" maxlength="80" :default-value="team?.city ?? ''" placeholder="Caxias do Sul" />
+                    <Input
+                        id="city"
+                        name="city"
+                        maxlength="80"
+                        :default-value="team?.city ?? ''"
+                        placeholder="Caxias do Sul"
+                    />
                     <InputError :message="errors.city" />
                 </div>
                 <div class="grid gap-2">
@@ -296,7 +360,10 @@ const counts = computed(() => {
                             type="color"
                             class="h-9 w-12 cursor-pointer rounded-md border bg-transparent p-1"
                         />
-                        <span class="font-mono text-sm text-muted-foreground uppercase">{{ preview.primary_color }}</span>
+                        <span
+                            class="font-mono text-sm text-muted-foreground uppercase"
+                            >{{ preview.primary_color }}</span
+                        >
                     </div>
                     <InputError :message="errors.primary_color" />
                 </div>
@@ -310,50 +377,92 @@ const counts = computed(() => {
                             type="color"
                             class="h-9 w-12 cursor-pointer rounded-md border bg-transparent p-1"
                         />
-                        <span class="font-mono text-sm text-muted-foreground uppercase">{{ preview.secondary_color }}</span>
+                        <span
+                            class="font-mono text-sm text-muted-foreground uppercase"
+                            >{{ preview.secondary_color }}</span
+                        >
                     </div>
                     <InputError :message="errors.secondary_color" />
                 </div>
                 <div class="grid gap-2 sm:col-span-2">
                     <Label for="coach">Técnico</Label>
-                    <Input id="coach" name="coach" maxlength="80" :default-value="team?.coach ?? ''" />
+                    <Input
+                        id="coach"
+                        name="coach"
+                        maxlength="80"
+                        :default-value="team?.coach ?? ''"
+                    />
                     <InputError :message="errors.coach" />
                 </div>
 
                 <fieldset class="grid gap-3 border-t pt-5 sm:col-span-2">
                     <legend class="sr-only">Escudo</legend>
-                    <div role="radiogroup" aria-labelledby="crest-shape-label" class="grid gap-2">
-                        <span id="crest-shape-label" class="text-sm font-medium">Formato do escudo</span>
+                    <div
+                        role="radiogroup"
+                        aria-labelledby="crest-shape-label"
+                        class="grid gap-2"
+                    >
+                        <span id="crest-shape-label" class="text-sm font-medium"
+                            >Formato do escudo</span
+                        >
                         <div class="grid grid-cols-3 gap-2 sm:grid-cols-6">
                             <label
                                 v-for="s in crestShapes"
                                 :key="s.value"
                                 class="flex cursor-pointer flex-col items-center gap-1.5 rounded-lg border bg-background px-1 pt-2.5 pb-2 text-xs text-muted-foreground transition-colors hover:border-foreground/30 has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:checked]:font-medium has-[:checked]:text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
                             >
-                                <input v-model="shape" type="radio" name="crest_shape" :value="s.value" class="sr-only" />
-                                <TeamCrest :team="{ ...drawn, crest_shape: s.value }" class="h-12 w-11" aria-hidden="true" />
+                                <input
+                                    v-model="shape"
+                                    type="radio"
+                                    name="crest_shape"
+                                    :value="s.value"
+                                    class="sr-only"
+                                />
+                                <TeamCrest
+                                    :team="{ ...drawn, crest_shape: s.value }"
+                                    class="h-12 w-11"
+                                    aria-hidden="true"
+                                />
                                 {{ s.label }}
                             </label>
                         </div>
                         <InputError :message="errors.crest_shape" />
                     </div>
 
-                    <div role="radiogroup" aria-labelledby="crest-source-label" class="mt-2 grid gap-2">
-                        <span id="crest-source-label" class="text-sm font-medium">Escudo oficial</span>
-                        <div class="inline-flex w-full flex-wrap gap-1 rounded-lg border bg-muted/50 p-1 sm:w-auto sm:justify-self-start">
+                    <div
+                        role="radiogroup"
+                        aria-labelledby="crest-source-label"
+                        class="mt-2 grid gap-2"
+                    >
+                        <span
+                            id="crest-source-label"
+                            class="text-sm font-medium"
+                            >Escudo oficial</span
+                        >
+                        <div
+                            class="inline-flex w-full flex-wrap gap-1 rounded-lg border bg-muted/50 p-1 sm:w-auto sm:justify-self-start"
+                        >
                             <label
                                 v-for="option in sources"
                                 :key="option.value"
                                 class="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground has-[:checked]:bg-background has-[:checked]:text-foreground has-[:checked]:shadow-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring sm:flex-none"
                             >
-                                <input v-model="source" type="radio" name="crest_source" :value="option.value" class="sr-only" />
+                                <input
+                                    v-model="source"
+                                    type="radio"
+                                    name="crest_source"
+                                    :value="option.value"
+                                    class="sr-only"
+                                />
                                 <component :is="option.icon" class="size-4" />
                                 {{ option.label }}
                             </label>
                         </div>
 
                         <div v-show="source === 'upload'" class="grid gap-2">
-                            <Label for="crest_file" class="sr-only">Imagem do escudo</Label>
+                            <Label for="crest_file" class="sr-only"
+                                >Imagem do escudo</Label
+                            >
                             <input
                                 id="crest_file"
                                 ref="fileInput"
@@ -365,15 +474,27 @@ const counts = computed(() => {
                                 @change="pickFile"
                             />
                             <p class="text-xs text-muted-foreground">
-                                <template v-if="fileName">Nova imagem: {{ fileName }}. Ela substitui a atual quando você salvar.</template>
-                                <template v-else-if="savedUpload">A imagem enviada antes continua valendo. Escolha outra para trocar.</template>
-                                <template v-else>PNG, JPG, WebP ou GIF com até 2 MB. Fundo transparente fica melhor no placar.</template>
+                                <template v-if="fileName"
+                                    >Nova imagem: {{ fileName }}. Ela substitui
+                                    a atual quando você salvar.</template
+                                >
+                                <template v-else-if="savedUpload"
+                                    >A imagem enviada antes continua valendo.
+                                    Escolha outra para trocar.</template
+                                >
+                                <template v-else
+                                    >PNG, JPG, WebP ou GIF com até 2 MB. Fundo
+                                    transparente fica melhor no
+                                    placar.</template
+                                >
                             </p>
                             <InputError :message="errors.crest_file" />
                         </div>
 
                         <div v-show="source === 'link'" class="grid gap-2">
-                            <Label for="crest_link" class="sr-only">Link da imagem do escudo</Label>
+                            <Label for="crest_link" class="sr-only"
+                                >Link da imagem do escudo</Label
+                            >
                             <Input
                                 id="crest_link"
                                 v-model="link"
@@ -384,22 +505,36 @@ const counts = computed(() => {
                                 :placeholder="linkPlaceholder"
                                 :disabled="source !== 'link'"
                             />
-                            <p v-if="linkBroken" class="text-xs text-destructive">
-                                Não foi possível carregar essa imagem. Confira o link; até lá, o placar mostra o escudo desenhado.
+                            <p
+                                v-if="linkBroken"
+                                class="text-xs text-destructive"
+                            >
+                                Não foi possível carregar essa imagem. Confira o
+                                link; até lá, o placar mostra o escudo
+                                desenhado.
                             </p>
-                            <p v-else class="text-xs text-muted-foreground">Cole o endereço direto de uma imagem (termina em .png, .jpg, .webp…).</p>
+                            <p v-else class="text-xs text-muted-foreground">
+                                Cole o endereço direto de uma imagem (termina em
+                                .png, .jpg, .webp…).
+                            </p>
                             <InputError :message="errors.crest_link" />
                         </div>
 
-                        <p v-if="source !== 'none'" class="text-xs text-muted-foreground">
-                            O formato escolhido acima aparece quando não há imagem ou ela não carrega.
+                        <p
+                            v-if="source !== 'none'"
+                            class="text-xs text-muted-foreground"
+                        >
+                            O formato escolhido acima aparece quando não há
+                            imagem ou ela não carrega.
                         </p>
                         <InputError :message="errors.crest_source" />
                     </div>
                 </fieldset>
 
                 <div class="flex flex-wrap items-center gap-3 sm:col-span-2">
-                    <Button type="submit" :disabled="processing">{{ team ? 'Salvar time' : 'Criar time' }}</Button>
+                    <Button type="submit" :disabled="processing">{{
+                        team ? 'Salvar time' : 'Criar time'
+                    }}</Button>
                     <Button as-child variant="ghost">
                         <Link :href="index()">Voltar para times</Link>
                     </Button>
@@ -410,44 +545,109 @@ const counts = computed(() => {
         <section v-if="team" aria-labelledby="roster-title" class="space-y-4">
             <div class="flex flex-wrap items-end justify-between gap-2">
                 <div>
-                    <h2 id="roster-title" class="text-lg font-semibold">Elenco</h2>
+                    <h2 id="roster-title" class="text-lg font-semibold">
+                        Elenco
+                    </h2>
                     <p class="text-sm text-muted-foreground">
-                        {{ players.length }} jogadores<template v-if="players.length">:
-                            <template v-for="(p, i) in positions.filter((p) => counts[p.value])" :key="p.value"
-                                >{{ i ? ', ' : '' }}{{ counts[p.value] }} {{ p.label.toLowerCase() }}</template
+                        {{ players.length }} jogadores<template
+                            v-if="players.length"
+                            >:
+                            <template
+                                v-for="(p, i) in positions.filter(
+                                    (p) => counts[p.value],
+                                )"
+                                :key="p.value"
+                                >{{ i ? ', ' : '' }}{{ counts[p.value] }}
+                                {{ p.label.toLowerCase() }}</template
                             ></template
                         >
                     </p>
                 </div>
             </div>
 
-            <form class="grid gap-3 rounded-xl border bg-muted/40 p-3 sm:grid-cols-[5rem_1fr_11rem_auto] sm:items-start" @submit.prevent="addPlayer">
+            <form
+                class="grid gap-3 rounded-xl border bg-muted/40 p-3 sm:grid-cols-[5rem_1fr_11rem_auto] sm:items-start"
+                @submit.prevent="addPlayer"
+            >
                 <div class="grid gap-1">
-                    <Label for="new-player-number" class="sr-only sm:not-sr-only sm:text-xs sm:text-muted-foreground">Camisa</Label>
-                    <Input id="new-player-number" v-model.number="addForm.number" type="number" min="1" max="99" required placeholder="Nº" />
+                    <Label
+                        for="new-player-number"
+                        class="sr-only sm:not-sr-only sm:text-xs sm:text-muted-foreground"
+                        >Camisa</Label
+                    >
+                    <Input
+                        id="new-player-number"
+                        v-model.number="addForm.number"
+                        type="number"
+                        min="1"
+                        max="99"
+                        required
+                        placeholder="Nº"
+                    />
                 </div>
                 <div class="grid gap-1">
-                    <Label for="new-player-name" class="sr-only sm:not-sr-only sm:text-xs sm:text-muted-foreground">Nome</Label>
-                    <Input id="new-player-name" v-model="addForm.name" required maxlength="80" placeholder="Nome do jogador" />
+                    <Label
+                        for="new-player-name"
+                        class="sr-only sm:not-sr-only sm:text-xs sm:text-muted-foreground"
+                        >Nome</Label
+                    >
+                    <Input
+                        id="new-player-name"
+                        v-model="addForm.name"
+                        required
+                        maxlength="80"
+                        placeholder="Nome do jogador"
+                    />
                 </div>
                 <div class="grid gap-1">
-                    <Label for="new-player-position" class="sr-only sm:not-sr-only sm:text-xs sm:text-muted-foreground">Posição</Label>
-                    <NativeSelect id="new-player-position" v-model="addForm.position">
-                        <option v-for="p in positions" :key="p.value" :value="p.value">{{ p.label }}</option>
+                    <Label
+                        for="new-player-position"
+                        class="sr-only sm:not-sr-only sm:text-xs sm:text-muted-foreground"
+                        >Posição</Label
+                    >
+                    <NativeSelect
+                        id="new-player-position"
+                        v-model="addForm.position"
+                    >
+                        <option
+                            v-for="p in positions"
+                            :key="p.value"
+                            :value="p.value"
+                        >
+                            {{ p.label }}
+                        </option>
                     </NativeSelect>
                 </div>
-                <Button type="submit" :disabled="addForm.processing" class="sm:mt-5">
+                <Button
+                    type="submit"
+                    :disabled="addForm.processing"
+                    class="sm:mt-5"
+                >
                     <Plus class="size-4" />
                     Adicionar
                 </Button>
-                <InputError class="sm:col-span-4" :message="addForm.errors.number ?? addForm.errors.name ?? addForm.errors.position" />
+                <InputError
+                    class="sm:col-span-4"
+                    :message="
+                        addForm.errors.number ??
+                        addForm.errors.name ??
+                        addForm.errors.position
+                    "
+                />
             </form>
 
-            <p v-if="players.length === 0" class="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">
-                Elenco vazio. São necessários pelo menos 11 jogadores para publicar uma escalação.
+            <p
+                v-if="players.length === 0"
+                class="rounded-xl border border-dashed p-6 text-sm text-muted-foreground"
+            >
+                Elenco vazio. São necessários pelo menos 11 jogadores para
+                publicar uma escalação.
             </p>
 
-            <ul v-else class="divide-y overflow-hidden rounded-xl border bg-card">
+            <ul
+                v-else
+                class="divide-y overflow-hidden rounded-xl border bg-card"
+            >
                 <li v-for="player in players" :key="player.id">
                     <form
                         v-if="editingId === player.id"
@@ -455,34 +655,88 @@ const counts = computed(() => {
                         @submit.prevent="saveEdit"
                         @keydown.esc="editingId = null"
                     >
-                        <Input v-model.number="editForm.number" type="number" min="1" max="99" required :aria-label="`Camisa de ${player.name}`" />
-                        <Input :id="`player-${player.id}-name`" v-model="editForm.name" required maxlength="80" :aria-label="`Nome de ${player.name}`" />
-                        <NativeSelect v-model="editForm.position" :aria-label="`Posição de ${player.name}`">
-                            <option v-for="p in positions" :key="p.value" :value="p.value">{{ p.label }}</option>
+                        <Input
+                            v-model.number="editForm.number"
+                            type="number"
+                            min="1"
+                            max="99"
+                            required
+                            :aria-label="`Camisa de ${player.name}`"
+                        />
+                        <Input
+                            :id="`player-${player.id}-name`"
+                            v-model="editForm.name"
+                            required
+                            maxlength="80"
+                            :aria-label="`Nome de ${player.name}`"
+                        />
+                        <NativeSelect
+                            v-model="editForm.position"
+                            :aria-label="`Posição de ${player.name}`"
+                        >
+                            <option
+                                v-for="p in positions"
+                                :key="p.value"
+                                :value="p.value"
+                            >
+                                {{ p.label }}
+                            </option>
                         </NativeSelect>
                         <div class="flex gap-1">
-                            <Button type="submit" size="icon" :disabled="editForm.processing" aria-label="Salvar jogador">
+                            <Button
+                                type="submit"
+                                size="icon"
+                                :disabled="editForm.processing"
+                                aria-label="Salvar jogador"
+                            >
                                 <Check class="size-4" />
                             </Button>
-                            <Button type="button" size="icon" variant="ghost" aria-label="Cancelar edição" @click="editingId = null">
+                            <Button
+                                type="button"
+                                size="icon"
+                                variant="ghost"
+                                aria-label="Cancelar edição"
+                                @click="editingId = null"
+                            >
                                 <X class="size-4" />
                             </Button>
                         </div>
-                        <InputError class="sm:col-span-4" :message="editForm.errors.number ?? editForm.errors.name ?? editForm.errors.position" />
+                        <InputError
+                            class="sm:col-span-4"
+                            :message="
+                                editForm.errors.number ??
+                                editForm.errors.name ??
+                                editForm.errors.position
+                            "
+                        />
                     </form>
 
                     <div v-else class="flex items-center gap-3 px-3 py-2">
                         <span
                             class="grid size-9 shrink-0 place-items-center rounded-md font-display text-lg font-bold tabular-nums"
-                            :style="{ background: team.primary_color, color: team.secondary_color }"
+                            :style="{
+                                background: team.primary_color,
+                                color: team.secondary_color,
+                            }"
                         >
                             {{ player.number }}
                         </span>
                         <span class="min-w-0 flex-1">
-                            <span class="block truncate text-sm font-medium">{{ player.name }}</span>
-                            <span class="block text-xs text-muted-foreground">{{ positionLabel[player.position] ?? player.position }}</span>
+                            <span class="block truncate text-sm font-medium">{{
+                                player.name
+                            }}</span>
+                            <span class="block text-xs text-muted-foreground">{{
+                                positionLabel[player.position] ??
+                                player.position
+                            }}</span>
                         </span>
-                        <Button variant="ghost" size="icon" class="size-8" :aria-label="`Editar ${player.name}`" @click="startEdit(player)">
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            class="size-8"
+                            :aria-label="`Editar ${player.name}`"
+                            @click="startEdit(player)"
+                        >
                             <Pencil class="size-4" />
                         </Button>
                         <ConfirmDelete
@@ -491,7 +745,12 @@ const counts = computed(() => {
                             confirm-label="Remover jogador"
                             :href="destroyPlayer(player.id)"
                         >
-                            <Button variant="ghost" size="icon" class="size-8 text-muted-foreground hover:text-destructive" :aria-label="`Remover ${player.name}`">
+                            <Button
+                                variant="ghost"
+                                size="icon"
+                                class="size-8 text-muted-foreground hover:text-destructive"
+                                :aria-label="`Remover ${player.name}`"
+                            >
                                 <Trash2 class="size-4" />
                             </Button>
                         </ConfirmDelete>

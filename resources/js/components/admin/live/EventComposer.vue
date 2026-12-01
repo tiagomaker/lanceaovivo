@@ -12,7 +12,14 @@ import { useMatchClock } from '@/composables/useMatchClock';
 import { byPosition, eventMinute } from '@/lib/match';
 import { cn } from '@/lib/utils';
 import { store, update } from '@/routes/admin/games/events';
-import type { EventTypeCode, GameEvent, GamePayload, Option, Player, Side } from '@/types';
+import type {
+    EventTypeCode,
+    GameEvent,
+    GamePayload,
+    Option,
+    Player,
+    Side,
+} from '@/types';
 
 const props = defineProps<{
     game: GamePayload;
@@ -113,7 +120,11 @@ watch(
 
 const isWhistle = computed(() => form.type === 'whistle');
 const side = computed<Side | null>(() =>
-    form.team_id === props.game.home_team.id ? 'home' : form.team_id === props.game.away_team.id ? 'away' : null,
+    form.team_id === props.game.home_team.id
+        ? 'home'
+        : form.team_id === props.game.away_team.id
+          ? 'away'
+          : null,
 );
 const labels = computed(() => PLAYER_FIELDS[form.type] ?? null);
 const teamRequired = computed(() => TEAM_REQUIRED.includes(form.type));
@@ -125,8 +136,12 @@ const groups = computed(() => {
     }
 
     const lineup = props.game.lineups[side.value];
-    const used = new Set([...lineup.starters, ...lineup.bench].map((p) => p.id));
-    const rest = props.rosters[side.value].filter((p) => !used.has(p.id)).sort(byPosition);
+    const used = new Set(
+        [...lineup.starters, ...lineup.bench].map((p) => p.id),
+    );
+    const rest = props.rosters[side.value]
+        .filter((p) => !used.has(p.id))
+        .sort(byPosition);
 
     return [
         { label: 'Titulares', players: lineup.starters },
@@ -156,7 +171,10 @@ function chooseTeam(id: number | '') {
 /** Quick start from the scoreboard buttons: type plus team, then the narrator picks the player. */
 function preset(type: EventTypeCode, teamSide: Side) {
     emit('done');
-    Object.assign(form, blank(), { type, team_id: props.game[`${teamSide}_team`].id });
+    Object.assign(form, blank(), {
+        type,
+        team_id: props.game[`${teamSide}_team`].id,
+    });
     errors.value = {};
 }
 
@@ -188,13 +206,21 @@ function submit() {
         onSuccess: () => {
             errors.value = {};
             const keep = { type: form.type, team_id: form.team_id };
-            Object.assign(form, blank(), props.editing ? {} : form.type === 'comment' ? {} : keep);
+            Object.assign(
+                form,
+                blank(),
+                props.editing ? {} : form.type === 'comment' ? {} : keep,
+            );
             emit('done');
         },
     };
 
     if (props.editing) {
-        router.put(update({ game: props.game.id, event: props.editing.id }).url, payload, options);
+        router.put(
+            update({ game: props.game.id, event: props.editing.id }).url,
+            payload,
+            options,
+        );
     } else {
         router.post(store(props.game.id).url, payload, options);
     }
@@ -218,14 +244,24 @@ function onKeydown(e: KeyboardEvent) {
     >
         <div class="flex items-center justify-between gap-3">
             <h2 id="composer-title" class="font-semibold">
-                <template v-if="editing">Editando lance de {{ eventMinute(editing) }}</template>
+                <template v-if="editing"
+                    >Editando lance de {{ eventMinute(editing) }}</template
+                >
                 <template v-else>Novo lance</template>
             </h2>
-            <Button v-if="editing" type="button" variant="ghost" size="sm" @click="emit('done')">
+            <Button
+                v-if="editing"
+                type="button"
+                variant="ghost"
+                size="sm"
+                @click="emit('done')"
+            >
                 <X class="size-4" />
                 Cancelar edição
             </Button>
-            <span v-else class="text-sm text-muted-foreground tabular-nums">Relógio: {{ clock.label.value }}</span>
+            <span v-else class="text-sm text-muted-foreground tabular-nums"
+                >Relógio: {{ clock.label.value }}</span
+            >
         </div>
 
         <fieldset v-if="!isWhistle">
@@ -246,18 +282,34 @@ function onKeydown(e: KeyboardEvent) {
                     "
                     @click="chooseType(t.value)"
                 >
-                    <span v-if="TYPE_DOT[t.value]" class="size-2 rounded-full" :class="TYPE_DOT[t.value]" aria-hidden="true" />
+                    <span
+                        v-if="TYPE_DOT[t.value]"
+                        class="size-2 rounded-full"
+                        :class="TYPE_DOT[t.value]"
+                        aria-hidden="true"
+                    />
                     {{ t.label }}
                 </button>
             </div>
         </fieldset>
-        <p v-else class="text-sm text-muted-foreground">Apito do árbitro: só o minuto e o texto podem mudar.</p>
+        <p v-else class="text-sm text-muted-foreground">
+            Apito do árbitro: só o minuto e o texto podem mudar.
+        </p>
         <InputError :message="errors.type" />
 
         <fieldset v-if="!isWhistle" class="space-y-2">
             <legend class="text-sm font-medium">
-                Time <span v-if="!teamRequired" class="font-normal text-muted-foreground">(opcional)</span>
-                <span v-if="form.type === 'own_goal'" class="font-normal text-muted-foreground">, o do jogador que errou</span>
+                Time
+                <span
+                    v-if="!teamRequired"
+                    class="font-normal text-muted-foreground"
+                    >(opcional)</span
+                >
+                <span
+                    v-if="form.type === 'own_goal'"
+                    class="font-normal text-muted-foreground"
+                    >, o do jogador que errou</span
+                >
             </legend>
             <div class="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_auto]">
                 <button
@@ -268,12 +320,17 @@ function onKeydown(e: KeyboardEvent) {
                     :class="
                         cn(
                             'flex min-w-0 items-center gap-2 rounded-lg border px-3 py-2 text-left text-sm font-medium transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none',
-                            side === s ? 'border-primary bg-primary/10' : 'hover:bg-accent',
+                            side === s
+                                ? 'border-primary bg-primary/10'
+                                : 'hover:bg-accent',
                         )
                     "
                     @click="chooseTeam(game[`${s}_team`].id)"
                 >
-                    <TeamCrest :team="game[`${s}_team`]" class="h-6 w-5 shrink-0" />
+                    <TeamCrest
+                        :team="game[`${s}_team`]"
+                        class="h-6 w-5 shrink-0"
+                    />
                     <span class="truncate">{{ game[`${s}_team`].name }}</span>
                 </button>
                 <button
@@ -283,7 +340,9 @@ function onKeydown(e: KeyboardEvent) {
                     :class="
                         cn(
                             'col-span-2 rounded-lg border px-3 py-2 text-sm transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:col-span-1',
-                            !side ? 'border-primary bg-primary/10 font-medium' : 'text-muted-foreground hover:bg-accent',
+                            !side
+                                ? 'border-primary bg-primary/10 font-medium'
+                                : 'text-muted-foreground hover:bg-accent',
                         )
                     "
                     @click="chooseTeam('')"
@@ -294,13 +353,29 @@ function onKeydown(e: KeyboardEvent) {
             <InputError :message="errors.team_id" />
         </fieldset>
 
-        <div v-if="!isWhistle && labels && side" class="grid gap-3 sm:grid-cols-2">
+        <div
+            v-if="!isWhistle && labels && side"
+            class="grid gap-3 sm:grid-cols-2"
+        >
             <div class="grid gap-1.5">
                 <Label for="player_id">{{ labels[0] }}</Label>
-                <NativeSelect id="player_id" v-model="form.player_id" :aria-invalid="!!errors.player_id">
+                <NativeSelect
+                    id="player_id"
+                    v-model="form.player_id"
+                    :aria-invalid="!!errors.player_id"
+                >
                     <option value="">Não informar</option>
-                    <optgroup v-for="g in groups" :key="g.label" :label="g.label">
-                        <option v-for="p in g.players" :key="p.id" :value="p.id" :disabled="p.id === form.related_player_id">
+                    <optgroup
+                        v-for="g in groups"
+                        :key="g.label"
+                        :label="g.label"
+                    >
+                        <option
+                            v-for="p in g.players"
+                            :key="p.id"
+                            :value="p.id"
+                            :disabled="p.id === form.related_player_id"
+                        >
                             {{ p.number }}. {{ p.name }}
                         </option>
                     </optgroup>
@@ -309,10 +384,24 @@ function onKeydown(e: KeyboardEvent) {
             </div>
             <div v-if="labels[1]" class="grid gap-1.5">
                 <Label for="related_player_id">{{ labels[1] }}</Label>
-                <NativeSelect id="related_player_id" v-model="form.related_player_id" :disabled="!form.player_id" :aria-invalid="!!errors.related_player_id">
+                <NativeSelect
+                    id="related_player_id"
+                    v-model="form.related_player_id"
+                    :disabled="!form.player_id"
+                    :aria-invalid="!!errors.related_player_id"
+                >
                     <option value="">Não informar</option>
-                    <optgroup v-for="g in groups" :key="g.label" :label="g.label">
-                        <option v-for="p in g.players" :key="p.id" :value="p.id" :disabled="p.id === form.player_id">
+                    <optgroup
+                        v-for="g in groups"
+                        :key="g.label"
+                        :label="g.label"
+                    >
+                        <option
+                            v-for="p in g.players"
+                            :key="p.id"
+                            :value="p.id"
+                            :disabled="p.id === form.player_id"
+                        >
                             {{ p.number }}. {{ p.name }}
                         </option>
                     </optgroup>
@@ -351,7 +440,9 @@ function onKeydown(e: KeyboardEvent) {
                         :placeholder="editing ? '' : 'Agora'"
                     />
                 </div>
-                <span class="pb-2 text-muted-foreground" aria-hidden="true">+</span>
+                <span class="pb-2 text-muted-foreground" aria-hidden="true"
+                    >+</span
+                >
                 <div class="grid gap-1.5">
                     <Label for="extra_minute" class="sr-only">Acréscimo</Label>
                     <Input
@@ -368,7 +459,9 @@ function onKeydown(e: KeyboardEvent) {
                 </div>
             </div>
             <div class="flex items-center gap-3">
-                <span class="hidden text-xs text-muted-foreground md:inline">Ctrl + Enter publica</span>
+                <span class="hidden text-xs text-muted-foreground md:inline"
+                    >Ctrl + Enter publica</span
+                >
                 <Button type="submit" :disabled="processing">
                     {{ editing ? 'Salvar lance' : 'Publicar lance' }}
                 </Button>

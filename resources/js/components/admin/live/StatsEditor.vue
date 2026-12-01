@@ -39,7 +39,10 @@ function save() {
     timer = null;
     router.put(
         statsRoute(props.game.id).url,
-        { home: { ...local.home }, away: { ...local.away, possession: 100 - local.home.possession } },
+        {
+            home: { ...local.home },
+            away: { ...local.away, possession: 100 - local.home.possession },
+        },
         {
             preserveScroll: true,
             preserveState: true,
@@ -62,7 +65,10 @@ function schedule() {
 }
 
 function set(side: Side, key: StatKey, value: number) {
-    const clamped = Math.max(0, Math.min(max(key), Math.round(Number.isFinite(value) ? value : 0)));
+    const clamped = Math.max(
+        0,
+        Math.min(max(key), Math.round(Number.isFinite(value) ? value : 0)),
+    );
 
     if (key === 'possession') {
         if (side === 'away') {
@@ -137,7 +143,17 @@ const status = computed(
     <section class="rounded-xl border bg-card" aria-labelledby="stats-title">
         <header class="flex items-center justify-between gap-3 border-b p-4">
             <h2 id="stats-title" class="font-semibold">Estatísticas</h2>
-            <p class="text-xs" :class="state === 'error' ? 'text-destructive' : 'text-muted-foreground'" aria-live="polite">{{ status }}</p>
+            <p
+                class="text-xs"
+                :class="
+                    state === 'error'
+                        ? 'text-destructive'
+                        : 'text-muted-foreground'
+                "
+                aria-live="polite"
+            >
+                {{ status }}
+            </p>
         </header>
 
         <div class="border-b px-4 py-3">
@@ -151,7 +167,15 @@ const status = computed(
                 />
                 <span class="text-sm">
                     <span class="font-medium">Exibir estatísticas no site</span>
-                    <span class="block text-xs" :class="visibilityState === 'error' ? 'text-destructive' : 'text-muted-foreground'" aria-live="polite">
+                    <span
+                        class="block text-xs"
+                        :class="
+                            visibilityState === 'error'
+                                ? 'text-destructive'
+                                : 'text-muted-foreground'
+                        "
+                        aria-live="polite"
+                    >
                         {{
                             visibilityState === 'error'
                                 ? 'Não foi possível salvar. Tente de novo.'
@@ -164,15 +188,35 @@ const status = computed(
             </label>
         </div>
 
-        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-x-2 gap-y-1 px-4 pt-3 pb-1 text-xs text-muted-foreground">
-            <span class="flex items-center gap-1.5"><TeamCrest :team="game.home_team" class="h-4 w-3.5" />{{ game.home_team.short_name }}</span>
+        <div
+            class="grid grid-cols-[1fr_auto_1fr] items-center gap-x-2 gap-y-1 px-4 pt-3 pb-1 text-xs text-muted-foreground"
+        >
+            <span class="flex items-center gap-1.5"
+                ><TeamCrest :team="game.home_team" class="h-4 w-3.5" />{{
+                    game.home_team.short_name
+                }}</span
+            >
             <span />
-            <span class="flex items-center justify-end gap-1.5">{{ game.away_team.short_name }}<TeamCrest :team="game.away_team" class="h-4 w-3.5" /></span>
+            <span class="flex items-center justify-end gap-1.5"
+                >{{ game.away_team.short_name
+                }}<TeamCrest :team="game.away_team" class="h-4 w-3.5"
+            /></span>
         </div>
 
         <ul class="divide-y">
-            <li v-for="key in STAT_KEYS" :key="key" class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-2">
-                <div v-for="side in ['home', 'away'] as const" :key="side" :class="['flex items-center gap-1', side === 'away' ? 'order-3 justify-end' : 'order-1']">
+            <li
+                v-for="key in STAT_KEYS"
+                :key="key"
+                class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-2"
+            >
+                <div
+                    v-for="side in ['home', 'away'] as const"
+                    :key="side"
+                    :class="[
+                        'flex items-center gap-1',
+                        side === 'away' ? 'order-3 justify-end' : 'order-1',
+                    ]"
+                >
                     <button
                         type="button"
                         class="grid size-7 place-items-center rounded-md border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-40"
@@ -189,8 +233,16 @@ const status = computed(
                         min="0"
                         :max="max(key)"
                         :aria-label="`${STAT_LABELS[key]} de ${game[`${side}_team`].name}`"
-                        class="h-7 w-11 rounded-md border border-transparent bg-transparent text-center font-display text-lg font-bold tabular-nums outline-none [appearance:textfield] hover:border-input focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-inner-spin-button]:appearance-none"
-                        @change="set(side, key, Number(($event.target as HTMLInputElement).value))"
+                        class="h-7 w-11 [appearance:textfield] rounded-md border border-transparent bg-transparent text-center font-display text-lg font-bold tabular-nums outline-none hover:border-input focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-inner-spin-button]:appearance-none"
+                        @change="
+                            set(
+                                side,
+                                key,
+                                Number(
+                                    ($event.target as HTMLInputElement).value,
+                                ),
+                            )
+                        "
                     />
                     <button
                         type="button"
@@ -202,8 +254,11 @@ const status = computed(
                         <Plus class="size-3.5" />
                     </button>
                 </div>
-                <span class="order-2 min-w-24 text-center text-xs text-muted-foreground">
-                    {{ STAT_LABELS[key] }}<template v-if="key === 'possession'"> (%)</template>
+                <span
+                    class="order-2 min-w-24 text-center text-xs text-muted-foreground"
+                >
+                    {{ STAT_LABELS[key]
+                    }}<template v-if="key === 'possession'"> (%)</template>
                 </span>
             </li>
         </ul>

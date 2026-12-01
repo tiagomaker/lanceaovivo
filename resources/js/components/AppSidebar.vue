@@ -24,7 +24,9 @@ const mainNavItems: NavItem[] = [
     { title: 'Times', href: teams(), icon: Shield },
 ];
 
-const footerNavItems: NavItem[] = [{ title: 'Ver site público', href: home(), icon: ExternalLink }];
+const footerNavItems: NavItem[] = [
+    { title: 'Ver site público', href: home(), icon: ExternalLink },
+];
 </script>
 
 <template>

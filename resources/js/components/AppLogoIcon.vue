@@ -14,8 +14,18 @@ defineProps<Props>();
 
 <template>
     <!-- Lance ao Vivo mark: a match ball, drawn in currentColor. -->
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" :class="className" v-bind="$attrs">
-        <g fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+    <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 40 40"
+        :class="className"
+        v-bind="$attrs"
+    >
+        <g
+            fill="none"
+            stroke="currentColor"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+        >
             <circle cx="20" cy="20" r="17.5" stroke-width="3" />
             <path
                 stroke-width="2.4"

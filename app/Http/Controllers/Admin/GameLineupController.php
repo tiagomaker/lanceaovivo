@@ -32,8 +32,8 @@ class GameLineupController extends Controller
         ]);
 
         $teamId = $data['side'] === 'home' ? $game->home_team_id : $game->away_team_id;
-        $starters = array_map('intval', $data['starters']);
-        $bench = array_map('intval', $data['bench']);
+        $starters = array_values(array_map('intval', $data['starters']));
+        $bench = array_values(array_map('intval', $data['bench']));
 
         $all = [...$starters, ...$bench];
         $roster = $game->{$data['side'].'Team'}->players()->pluck('id')->all();

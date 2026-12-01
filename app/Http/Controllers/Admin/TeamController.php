@@ -9,7 +9,9 @@ use App\Models\Game;
 use App\Models\Team;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -124,7 +126,7 @@ class TeamController extends Controller
 
         $data['short_name'] = mb_strtoupper($data['short_name']);
 
-        return collect($data)->only(['name', 'short_name', 'city', 'coach', 'primary_color', 'secondary_color', 'crest_shape'])->all();
+        return Arr::only($data, ['name', 'short_name', 'city', 'coach', 'primary_color', 'secondary_color', 'crest_shape']);
     }
 
     /** Point the team at its official crest: a fresh upload, a link, the file it already had, or nothing. */
@@ -138,8 +140,16 @@ class TeamController extends Controller
             return;
         }
 
+        $path = null;
+        if ($source === 'upload') {
+            $path = $request->file('crest_file')->store('crests', 'public');
+            if ($path === false) {
+                throw ValidationException::withMessages(['crest_file' => 'Não foi possível salvar a imagem do escudo. Tente de novo.']);
+            }
+        }
+
         $team->deleteUploadedCrest();
-        $team->crest_path = $source === 'upload' ? $request->file('crest_file')->store('crests', 'public') : null;
+        $team->crest_path = $path;
         $team->crest_link = $source === 'link' ? $request->input('crest_link') : null;
     }
 

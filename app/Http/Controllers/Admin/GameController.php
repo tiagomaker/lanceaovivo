@@ -132,8 +132,8 @@ class GameController extends Controller
     /** @return list<array<string, mixed>> */
     private function teamOptions(): array
     {
-        return Team::query()->withCount('players')->orderBy('name')->get()
+        return array_values(Team::query()->withCount('players')->orderBy('name')->get()
             ->map(fn (Team $team) => [...$team->toSummary(), 'players_count' => $team->players_count])
-            ->all();
+            ->all());
     }
 }

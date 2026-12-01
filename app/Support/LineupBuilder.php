@@ -58,7 +58,7 @@ class LineupBuilder
 
         return [
             'starters' => $starters,
-            'bench' => $pool->take(12)->keys()->values()->all(),
+            'bench' => array_values($pool->take(12)->keys()->all()),
         ];
     }
 

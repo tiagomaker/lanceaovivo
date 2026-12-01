@@ -10,9 +10,9 @@ use App\Models\Player;
 use App\Models\Team;
 use App\Models\User;
 use App\Support\LineupBuilder;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
 class DatabaseSeeder extends Seeder
