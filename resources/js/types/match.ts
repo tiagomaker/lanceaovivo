@@ -33,8 +33,13 @@ export type Team = {
     coach: string | null;
     primary_color: string;
     secondary_color: string;
+    crest_shape: CrestShape;
+    /** Official crest image (uploaded or linked); null draws the crest from the shape and colours. */
+    crest_url: string | null;
     players_count?: number;
 };
+
+export type CrestShape = 'classic' | 'round' | 'iberian' | 'hexagon' | 'square' | 'crown';
 
 export type Player = {
     id: number;

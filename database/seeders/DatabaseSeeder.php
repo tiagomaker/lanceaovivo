@@ -25,7 +25,7 @@ class DatabaseSeeder extends Seeder
      */
     private const CLUBS = [
         'serrano' => [
-            'team' => ['name' => 'Serrano FC', 'short_name' => 'SER', 'city' => 'Bento Gonçalves', 'coach' => 'Ademir Pasqualotto', 'primary_color' => '#166534', 'secondary_color' => '#f4efe1'],
+            'team' => ['name' => 'Serrano FC', 'short_name' => 'SER', 'city' => 'Bento Gonçalves', 'coach' => 'Ademir Pasqualotto', 'primary_color' => '#166534', 'secondary_color' => '#f4efe1', 'crest_shape' => 'classic'],
             'venue' => 'Estádio da Montanha',
             'squad' => [
                 'GK' => [1 => 'Renan Tasca', 12 => 'Júlio Bortolini'],
@@ -35,7 +35,7 @@ class DatabaseSeeder extends Seeder
             ],
         ],
         'vinhedo' => [
-            'team' => ['name' => 'Real Vinhedo', 'short_name' => 'RVI', 'city' => 'Garibaldi', 'coach' => 'Roberto Casagrande', 'primary_color' => '#7a1f3d', 'secondary_color' => '#e9c46a'],
+            'team' => ['name' => 'Real Vinhedo', 'short_name' => 'RVI', 'city' => 'Garibaldi', 'coach' => 'Roberto Casagrande', 'primary_color' => '#7a1f3d', 'secondary_color' => '#e9c46a', 'crest_shape' => 'iberian'],
             'venue' => 'Arena das Parreiras',
             'squad' => [
                 'GK' => [1 => 'Marcelo Pizzato', 23 => 'Arthur Grando'],
@@ -45,7 +45,7 @@ class DatabaseSeeder extends Seeder
             ],
         ],
         'pampa' => [
-            'team' => ['name' => 'Atlético Pampa', 'short_name' => 'ATP', 'city' => 'Santa Maria', 'coach' => 'Sérgio Lemes', 'primary_color' => '#1e3a5f', 'secondary_color' => '#f1faee'],
+            'team' => ['name' => 'Atlético Pampa', 'short_name' => 'ATP', 'city' => 'Santa Maria', 'coach' => 'Sérgio Lemes', 'primary_color' => '#1e3a5f', 'secondary_color' => '#f1faee', 'crest_shape' => 'crown'],
             'venue' => 'Estádio Coxilha',
             'squad' => [
                 'GK' => [1 => 'Rodrigo Saldanha', 12 => 'Emerson Pacheco'],
@@ -55,7 +55,7 @@ class DatabaseSeeder extends Seeder
             ],
         ],
         'litoral' => [
-            'team' => ['name' => 'União Litoral', 'short_name' => 'UNL', 'city' => 'Torres', 'coach' => 'Marcos Guedes', 'primary_color' => '#c2410c', 'secondary_color' => '#fff7ed'],
+            'team' => ['name' => 'União Litoral', 'short_name' => 'UNL', 'city' => 'Torres', 'coach' => 'Marcos Guedes', 'primary_color' => '#c2410c', 'secondary_color' => '#fff7ed', 'crest_shape' => 'hexagon'],
             'venue' => 'Estádio Beira-Mar',
             'squad' => [
                 'GK' => [1 => 'Alex Teixeira', 12 => 'Wagner Prates'],

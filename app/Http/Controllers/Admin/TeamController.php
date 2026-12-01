@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\CrestShape;
 use App\Enums\Position;
 use App\Http\Controllers\Controller;
 use App\Models\Game;
 use App\Models\Team;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -26,12 +28,16 @@ class TeamController extends Controller
         return Inertia::render('admin/teams/Edit', [
             'team' => null,
             'positions' => Position::options(),
+            'crestShapes' => CrestShape::options(),
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $team = Team::create($this->validated($request));
+        $team = new Team;
+        $team->fill($this->validated($request, $team));
+        $this->applyCrest($request, $team);
+        $team->save();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Time criado. Agora cadastre o elenco.']);
 
@@ -43,15 +49,19 @@ class TeamController extends Controller
         return Inertia::render('admin/teams/Edit', [
             'team' => [
                 ...$team->toSummary(),
+                'crest_link' => $team->crest_link,
                 'players' => $team->players->map->toSummary(),
             ],
             'positions' => Position::options(),
+            'crestShapes' => CrestShape::options(),
         ]);
     }
 
     public function update(Request $request, Team $team): RedirectResponse
     {
-        $team->update($this->validated($request));
+        $team->fill($this->validated($request, $team));
+        $this->applyCrest($request, $team);
+        $team->save();
         $this->broadcastGamesOf($team);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Time atualizado.']);
@@ -75,8 +85,10 @@ class TeamController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function validated(Request $request): array
+    private function validated(Request $request, Team $team): array
     {
+        $source = $request->input('crest_source');
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'short_name' => ['required', 'string', 'max:4'],
@@ -84,16 +96,51 @@ class TeamController extends Controller
             'coach' => ['nullable', 'string', 'max:80'],
             'primary_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'secondary_color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
-        ], [], [
+            'crest_shape' => ['required', Rule::enum(CrestShape::class)],
+            'crest_source' => ['required', Rule::in(['none', 'upload', 'link'])],
+            // A new file is only needed when the team does not already have an uploaded crest.
+            'crest_file' => [
+                Rule::requiredIf($source === 'upload' && ! $team->crest_path),
+                'nullable', 'image', 'mimes:png,jpg,jpeg,webp,gif', 'max:2048',
+            ],
+            'crest_link' => [
+                Rule::requiredIf($source === 'link'),
+                'nullable', 'url:http,https', 'max:2048',
+            ],
+        ], [
+            'crest_file.required' => 'Escolha uma imagem para o escudo oficial.',
+            'crest_link.required' => 'Cole o link da imagem do escudo oficial.',
+            'crest_link.url' => 'O link precisa começar com http:// ou https://.',
+        ], [
             'name' => 'nome',
             'short_name' => 'sigla',
             'primary_color' => 'cor principal',
             'secondary_color' => 'cor secundária',
+            'crest_shape' => 'formato do escudo',
+            'crest_source' => 'escudo oficial',
+            'crest_file' => 'imagem do escudo',
+            'crest_link' => 'link do escudo',
         ]);
 
         $data['short_name'] = mb_strtoupper($data['short_name']);
 
-        return $data;
+        return collect($data)->only(['name', 'short_name', 'city', 'coach', 'primary_color', 'secondary_color', 'crest_shape'])->all();
+    }
+
+    /** Point the team at its official crest: a fresh upload, a link, the file it already had, or nothing. */
+    private function applyCrest(Request $request, Team $team): void
+    {
+        $source = $request->input('crest_source');
+
+        if ($source === 'upload' && ! $request->hasFile('crest_file')) {
+            $team->crest_link = null;
+
+            return;
+        }
+
+        $team->deleteUploadedCrest();
+        $team->crest_path = $source === 'upload' ? $request->file('crest_file')->store('crests', 'public') : null;
+        $team->crest_link = $source === 'link' ? $request->input('crest_link') : null;
     }
 
     /** Team colors and names appear on live scoreboards, so push the change out. */

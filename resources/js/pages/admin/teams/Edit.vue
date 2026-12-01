@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Form, Head, Link, useForm } from '@inertiajs/vue3';
-import { Check, Pencil, Plus, Trash2, X } from '@lucide/vue';
-import { computed, nextTick, ref } from 'vue';
+import { Ban, Check, ImageUp, Link2, Pencil, Plus, Trash2, X } from '@lucide/vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import TeamController from '@/actions/App/Http/Controllers/Admin/TeamController';
 import ConfirmDelete from '@/components/admin/ConfirmDelete.vue';
 import NativeSelect from '@/components/admin/NativeSelect.vue';
@@ -14,11 +14,14 @@ import { Label } from '@/components/ui/label';
 import { byPosition } from '@/lib/match';
 import { destroy as destroyPlayer, store as storePlayer, update as updatePlayer } from '@/routes/admin/players';
 import { destroy, index } from '@/routes/admin/teams';
-import type { Option, Player, PositionCode, Team } from '@/types';
+import type { CrestShape, Option, Player, PositionCode, Team } from '@/types';
+
+type CrestSource = 'none' | 'upload' | 'link';
 
 const props = defineProps<{
-    team: (Team & { players: Player[] }) | null;
+    team: (Team & { crest_link: string | null; players: Player[] }) | null;
     positions: Option<PositionCode>[];
+    crestShapes: Option<CrestShape>[];
 }>();
 
 defineOptions({
@@ -38,11 +41,111 @@ const preview = ref({
     secondary_color: props.team?.secondary_color ?? '#ffffff',
 });
 
+// Crest: a drawn shape, optionally replaced by an official image (uploaded file or link).
+const shape = ref<CrestShape>(props.team?.crest_shape ?? 'classic');
+const source = ref<CrestSource>(initialSource());
+const link = ref(props.team?.crest_link ?? '');
+// Kept out of the template: a literal "https://" attribute trips up vue-tsc's template codegen.
+const linkPlaceholder = 'https://exemplo.com/escudo.png';
+const linkPreview = ref(link.value);
+const linkBroken = ref(false);
+const fileInput = ref<HTMLInputElement | null>(null);
+const fileUrl = ref<string | null>(null);
+const fileName = ref('');
+
+// An uploaded crest is the one the team has that is not a link.
+const savedUpload = computed(() => (props.team?.crest_link ? null : (props.team?.crest_url ?? null)));
+
+function initialSource(): CrestSource {
+    if (props.team?.crest_link) {
+        return 'link';
+    }
+
+    return props.team?.crest_url ? 'upload' : 'none';
+}
+
+function releasePreview() {
+    if (fileUrl.value) {
+        URL.revokeObjectURL(fileUrl.value);
+    }
+
+    fileUrl.value = null;
+    fileName.value = '';
+}
+
+function clearFile() {
+    releasePreview();
+
+    if (fileInput.value) {
+        fileInput.value.value = '';
+    }
+}
+
+function pickFile(event: Event) {
+    const file = (event.target as HTMLInputElement).files?.[0];
+    // Only drop the previous preview: emptying the input here would discard the file just chosen.
+    releasePreview();
+
+    if (file) {
+        fileUrl.value = URL.createObjectURL(file);
+        fileName.value = file.name;
+    }
+}
+
+// Wait for a pause in typing before fetching the linked image.
+let linkTimer: ReturnType<typeof setTimeout> | undefined;
+watch(link, (value) => {
+    clearTimeout(linkTimer);
+    linkTimer = setTimeout(() => {
+        linkPreview.value = value.trim();
+        linkBroken.value = false;
+    }, 450);
+});
+
+onBeforeUnmount(() => {
+    clearTimeout(linkTimer);
+    clearFile();
+});
+
+// After saving, the server's copy becomes the source of truth.
+watch(
+    () => props.team?.id,
+    () => {
+        shape.value = props.team?.crest_shape ?? 'classic';
+        source.value = initialSource();
+        link.value = linkPreview.value = props.team?.crest_link ?? '';
+        clearFile();
+    },
+);
+
+const crestUrl = computed(() => {
+    if (source.value === 'upload') {
+        return fileUrl.value ?? savedUpload.value;
+    }
+
+    if (source.value === 'link' && /^https?:\/\/\S+$/i.test(linkPreview.value)) {
+        return linkPreview.value;
+    }
+
+    return null;
+});
+
 const crest = computed(() => ({
     ...preview.value,
     name: preview.value.name || 'novo time',
     short_name: (preview.value.short_name || '?').toUpperCase(),
+    crest_shape: shape.value,
+    crest_url: crestUrl.value,
 }));
+
+// The shape tiles always show the drawn crest, image or not.
+const drawn = computed(() => ({ ...crest.value, crest_url: null }));
+
+const sources: { value: CrestSource; label: string; icon: typeof Ban }[] = [
+    { value: 'none', label: 'Sem imagem', icon: Ban },
+    { value: 'upload', label: 'Enviar imagem', icon: ImageUp },
+    { value: 'link', label: 'Link da imagem', icon: Link2 },
+];
 
 const action = computed(() => (props.team ? TeamController.update.form(props.team.id) : TeamController.store.form()));
 
@@ -142,9 +245,19 @@ const counts = computed(() => {
             </ConfirmDelete>
         </div>
 
-        <Form v-bind="action" class="grid gap-6 rounded-xl border bg-card p-4 sm:p-6 md:grid-cols-[9rem_1fr]" v-slot="{ errors, processing }">
-            <div class="flex flex-col items-center gap-3 md:pt-6">
-                <TeamCrest :team="crest" class="h-36 w-32" />
+        <Form
+            v-bind="action"
+            class="grid gap-6 rounded-xl border bg-card p-4 sm:p-6 md:grid-cols-[9rem_1fr]"
+            v-slot="{ errors, processing }"
+            @success="clearFile"
+        >
+            <div class="flex flex-col items-center gap-3 md:sticky md:top-4 md:self-start md:pt-6">
+                <TeamCrest
+                    :team="crest"
+                    class="h-36 w-32"
+                    @image-load="linkBroken = false"
+                    @image-error="linkBroken = source === 'link'"
+                />
                 <p class="text-center text-xs text-muted-foreground">Assim o escudo aparece no placar.</p>
             </div>
 
@@ -206,6 +319,85 @@ const counts = computed(() => {
                     <Input id="coach" name="coach" maxlength="80" :default-value="team?.coach ?? ''" />
                     <InputError :message="errors.coach" />
                 </div>
+
+                <fieldset class="grid gap-3 border-t pt-5 sm:col-span-2">
+                    <legend class="sr-only">Escudo</legend>
+                    <div role="radiogroup" aria-labelledby="crest-shape-label" class="grid gap-2">
+                        <span id="crest-shape-label" class="text-sm font-medium">Formato do escudo</span>
+                        <div class="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                            <label
+                                v-for="s in crestShapes"
+                                :key="s.value"
+                                class="flex cursor-pointer flex-col items-center gap-1.5 rounded-lg border bg-background px-1 pt-2.5 pb-2 text-xs text-muted-foreground transition-colors hover:border-foreground/30 has-[:checked]:border-primary has-[:checked]:bg-primary/5 has-[:checked]:font-medium has-[:checked]:text-foreground has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+                            >
+                                <input v-model="shape" type="radio" name="crest_shape" :value="s.value" class="sr-only" />
+                                <TeamCrest :team="{ ...drawn, crest_shape: s.value }" class="h-12 w-11" aria-hidden="true" />
+                                {{ s.label }}
+                            </label>
+                        </div>
+                        <InputError :message="errors.crest_shape" />
+                    </div>
+
+                    <div role="radiogroup" aria-labelledby="crest-source-label" class="mt-2 grid gap-2">
+                        <span id="crest-source-label" class="text-sm font-medium">Escudo oficial</span>
+                        <div class="inline-flex w-full flex-wrap gap-1 rounded-lg border bg-muted/50 p-1 sm:w-auto sm:justify-self-start">
+                            <label
+                                v-for="option in sources"
+                                :key="option.value"
+                                class="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground has-[:checked]:bg-background has-[:checked]:text-foreground has-[:checked]:shadow-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring sm:flex-none"
+                            >
+                                <input v-model="source" type="radio" name="crest_source" :value="option.value" class="sr-only" />
+                                <component :is="option.icon" class="size-4" />
+                                {{ option.label }}
+                            </label>
+                        </div>
+
+                        <div v-show="source === 'upload'" class="grid gap-2">
+                            <Label for="crest_file" class="sr-only">Imagem do escudo</Label>
+                            <input
+                                id="crest_file"
+                                ref="fileInput"
+                                name="crest_file"
+                                type="file"
+                                accept="image/png,image/jpeg,image/webp,image/gif"
+                                :disabled="source !== 'upload'"
+                                class="block w-full cursor-pointer rounded-md border bg-background text-sm text-muted-foreground file:mr-3 file:cursor-pointer file:border-0 file:border-r file:bg-muted file:px-3 file:py-2 file:text-sm file:font-medium file:text-foreground"
+                                @change="pickFile"
+                            />
+                            <p class="text-xs text-muted-foreground">
+                                <template v-if="fileName">Nova imagem: {{ fileName }}. Ela substitui a atual quando você salvar.</template>
+                                <template v-else-if="savedUpload">A imagem enviada antes continua valendo. Escolha outra para trocar.</template>
+                                <template v-else>PNG, JPG, WebP ou GIF com até 2 MB. Fundo transparente fica melhor no placar.</template>
+                            </p>
+                            <InputError :message="errors.crest_file" />
+                        </div>
+
+                        <div v-show="source === 'link'" class="grid gap-2">
+                            <Label for="crest_link" class="sr-only">Link da imagem do escudo</Label>
+                            <Input
+                                id="crest_link"
+                                v-model="link"
+                                name="crest_link"
+                                type="url"
+                                inputmode="url"
+                                maxlength="2048"
+                                :placeholder="linkPlaceholder"
+                                :disabled="source !== 'link'"
+                            />
+                            <p v-if="linkBroken" class="text-xs text-destructive">
+                                Não foi possível carregar essa imagem. Confira o link; até lá, o placar mostra o escudo desenhado.
+                            </p>
+                            <p v-else class="text-xs text-muted-foreground">Cole o endereço direto de uma imagem (termina em .png, .jpg, .webp…).</p>
+                            <InputError :message="errors.crest_link" />
+                        </div>
+
+                        <p v-if="source !== 'none'" class="text-xs text-muted-foreground">
+                            O formato escolhido acima aparece quando não há imagem ou ela não carrega.
+                        </p>
+                        <InputError :message="errors.crest_source" />
+                    </div>
+                </fieldset>
+
                 <div class="flex flex-wrap items-center gap-3 sm:col-span-2">
                     <Button type="submit" :disabled="processing">{{ team ? 'Salvar time' : 'Criar time' }}</Button>
                     <Button as-child variant="ghost">

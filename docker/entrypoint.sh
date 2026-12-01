@@ -29,6 +29,14 @@ case "$role" in
       php artisan db:seed --force --no-interaction
     fi
 
+    # Uploaded files (team crests) live on the volume so they survive rebuilds.
+    mkdir -p /data/public
+    if [ ! -L storage/app/public ]; then
+      rm -rf storage/app/public
+      ln -s /data/public storage/app/public
+    fi
+    php artisan storage:link --force --no-interaction
+
     php artisan optimize --no-interaction
 
     exec frankenphp php-server --root /app/public --listen :8000
