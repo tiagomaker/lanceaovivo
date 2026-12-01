@@ -10,11 +10,15 @@ use App\Http\Controllers\Admin\PlayerController;
 use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\GameController;
+use App\Http\Controllers\GameShareImageController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('jogos/{game}', [GameController::class, 'show'])->name('games.show');
+Route::get('jogos/{game}/imagem.png', GameShareImageController::class)
+    ->middleware('throttle:60,1')
+    ->name('games.image');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', AdminHomeController::class)->name('dashboard');

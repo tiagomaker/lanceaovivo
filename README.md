@@ -30,6 +30,7 @@ The interface is in Brazilian Portuguese. Code, docs and commit history are in E
 - **Match stats with a visibility switch.** Possession, shots, corners and the rest save as you type. A checkbox decides whether the public page shows them.
 - **Club crests your way.** Draw one from six shapes and two colours, upload an image, or point to an image URL.
 - **Roles and permissions.** A master account that cannot be deleted, plus panel users who only get what they need: narrate, manage games, manage teams or manage users.
+- **Made to be shared.** Every match page has its own title, description, Open Graph and Twitter Card tags and `SportsEvent` structured data, so a link pasted into WhatsApp, X or Facebook shows the teams, the score and the status. The preview image is drawn on the fly with the crests and the current score. Share buttons for WhatsApp, X, Facebook and Telegram sit under the scoreboard, plus copy link and the phone's own share sheet.
 - **Installable.** Web app manifest, maskable icons and a theme colour, so it can be added to a phone's home screen.
 
 ## Screenshots
@@ -68,12 +69,14 @@ docker compose down -v   # stop and wipe the database; the next `up` reseeds it
 
 Put overrides in a `.env` file next to `docker-compose.yml`, or export them in the shell.
 
-| Variable                                                 | Default     | Notes                                                                                 |
-| -------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------- |
-| `APP_PORT`                                               | `8000`      | Host port for the web app.                                                            |
-| `REVERB_PUBLIC_PORT`                                     | `8090`      | Host port for WebSockets. Baked into the front-end bundle, so rebuild with `--build`. |
-| `PUBLIC_HOST`                                            | `localhost` | Host name browsers use to reach both ports. Also baked into the bundle.               |
-| `REVERB_APP_ID` / `REVERB_APP_KEY` / `REVERB_APP_SECRET` | demo values | Change these for anything that isn't your own machine.                                |
+| Variable                                                 | Default                           | Notes                                                                                                                                    |
+| -------------------------------------------------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_PORT`                                               | `8000`                            | Host port for the web app.                                                                                                               |
+| `REVERB_PUBLIC_PORT`                                     | `8090`                            | Host port for WebSockets. Baked into the front-end bundle, so rebuild with `--build`.                                                    |
+| `PUBLIC_HOST`                                            | `localhost`                       | Host name browsers use to reach both ports. Also baked into the bundle.                                                                  |
+| `REVERB_APP_ID` / `REVERB_APP_KEY` / `REVERB_APP_SECRET` | demo values                       | Change these for anything that isn't your own machine.                                                                                   |
+| `APP_URL`                                                | from `PUBLIC_HOST` and `APP_PORT` | Public address of the site, used in e-mails and console output.                                                                          |
+| `TRUSTED_PROXIES`                                        | empty                             | Set to your reverse proxy's IP (or `*`) when it terminates HTTPS, so shared links and preview images use `https://` and the public host. |
 
 > [!IMPORTANT]
 > The defaults are for local use. Before exposing the app, change the Reverb credentials, sign in as the master account and replace its e-mail and password, and put both ports behind HTTPS.
@@ -134,6 +137,7 @@ app/Events                   broadcast events for live updates
 app/Models                   Game, GameEvent, Team, Player, User
 resources/js/pages           Inertia pages (public site and panel)
 resources/js/lib/crest.ts    crest shapes
+app/Support                  share metadata and the preview image renderer
 docker/                      container entrypoint and runtime config
 ```
 

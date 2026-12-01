@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Enums\GameStatus;
 use App\Models\Game;
+use App\Support\MatchMeta;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -14,10 +15,12 @@ class HomeController extends Controller
         $summaries = fn ($query) => $query->with('homeTeam', 'awayTeam')->get()
             ->map(fn (Game $game) => $game->toSummary())->values();
 
+        $live = $summaries(Game::query()
+            ->whereIn('status', [GameStatus::FirstHalf, GameStatus::HalfTime, GameStatus::SecondHalf])
+            ->orderBy('kickoff_at'));
+
         return Inertia::render('Home', [
-            'live' => $summaries(Game::query()
-                ->whereIn('status', [GameStatus::FirstHalf, GameStatus::HalfTime, GameStatus::SecondHalf])
-                ->orderBy('kickoff_at')),
+            'live' => $live,
             'upcoming' => $summaries(Game::query()
                 ->where('status', GameStatus::Scheduled)
                 ->orderBy('kickoff_at')
@@ -26,6 +29,6 @@ class HomeController extends Controller
                 ->where('status', GameStatus::Finished)
                 ->orderByDesc('kickoff_at')
                 ->limit(8)),
-        ]);
+        ])->withViewData(['meta' => MatchMeta::forHome($live->count())]);
     }
 }

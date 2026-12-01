@@ -23,7 +23,8 @@ services:
         environment:
             <<: *reverb-credentials
             APP_NAME: Lance ao Vivo
-            APP_URL: http://${PUBLIC_HOST:-localhost}:${APP_PORT:-8000}
+            APP_URL: ${APP_URL:-http://${PUBLIC_HOST:-localhost}:${APP_PORT:-8000}}
+            TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
             APP_LOCALE: pt_BR
             APP_FALLBACK_LOCALE: en
             APP_DISPLAY_TIMEZONE: America/Sao_Paulo

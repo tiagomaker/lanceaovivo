@@ -2,7 +2,7 @@
 
 # Runtime base: FrankenPHP (Caddy + PHP 8.4) serves the app; the same image runs Reverb.
 FROM dunglas/frankenphp:1-php8.4-bookworm AS base
-RUN install-php-extensions pcntl intl zip bcmath opcache
+RUN install-php-extensions pcntl intl zip bcmath opcache gd
 WORKDIR /app
 
 # PHP dependencies (no dev packages).

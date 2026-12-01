@@ -219,7 +219,7 @@ const status = computed(
                 >
                     <button
                         type="button"
-                        class="grid size-7 place-items-center rounded-md border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-40"
+                        class="relative grid size-7 place-items-center rounded-md border text-muted-foreground transition-colors before:absolute before:-inset-1.5 before:content-[''] hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-40"
                         :aria-label="`Diminuir ${STAT_LABELS[key]} de ${game[`${side}_team`].name}`"
                         :disabled="local[side][key] <= 0"
                         @click="set(side, key, local[side][key] - 1)"
@@ -246,7 +246,7 @@ const status = computed(
                     />
                     <button
                         type="button"
-                        class="grid size-7 place-items-center rounded-md border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-40"
+                        class="relative grid size-7 place-items-center rounded-md border text-muted-foreground transition-colors before:absolute before:-inset-1.5 before:content-[''] hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-40"
                         :aria-label="`Aumentar ${STAT_LABELS[key]} de ${game[`${side}_team`].name}`"
                         :disabled="local[side][key] >= max(key)"
                         @click="set(side, key, local[side][key] + 1)"

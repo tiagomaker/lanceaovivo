@@ -7,6 +7,7 @@ import EventTimeline from '@/components/match/EventTimeline.vue';
 import GoalOverlay from '@/components/match/GoalOverlay.vue';
 import PitchLineup from '@/components/match/PitchLineup.vue';
 import PublicShell from '@/components/match/PublicShell.vue';
+import ShareMatch from '@/components/match/ShareMatch.vue';
 import StatsBars from '@/components/match/StatsBars.vue';
 import TeamCrest from '@/components/match/TeamCrest.vue';
 import { useLiveFallback } from '@/composables/useLiveFallback';
@@ -127,7 +128,7 @@ function moveTab(step: number) {
                 >
                     <Link
                         :href="home()"
-                        class="-ml-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-1 hover:text-chalk focus-visible:outline-2 focus-visible:outline-flood"
+                        class="-my-1.5 -ml-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-2.5 hover:text-chalk focus-visible:outline-2 focus-visible:outline-flood"
                     >
                         <ChevronLeft class="size-4" aria-hidden="true" />
                         Todos os jogos
@@ -278,6 +279,12 @@ function moveTab(step: number) {
                 >
                     Arbitragem de {{ game.referee }}
                 </p>
+
+                <ShareMatch
+                    class="mt-6"
+                    :game="game"
+                    :clock-label="clock.label.value"
+                />
             </div>
         </section>
 
