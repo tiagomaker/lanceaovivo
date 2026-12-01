@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Form, Head } from '@inertiajs/vue3';
+import AuthStatus from '@/components/AuthStatus.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
@@ -8,9 +9,9 @@ import { send } from '@/routes/verification';
 
 defineOptions({
     layout: {
-        title: 'Email verification',
+        title: 'Confirme seu e-mail',
         description:
-            'Please verify your email address by clicking on the link we just emailed to you.',
+            'Enviamos um link de confirmação para o seu e-mail. Abra a mensagem e clique no link para liberar o painel.',
     },
 });
 
@@ -20,28 +21,29 @@ defineProps<{
 </script>
 
 <template>
-    <Head title="Email verification" />
+    <Head title="Confirme seu e-mail" />
 
-    <div
-        v-if="status === 'verification-link-sent'"
-        class="mb-4 text-center text-sm font-medium text-green-600"
-    >
-        A new verification link has been sent to the email address you provided
-        during registration.
-    </div>
+    <AuthStatus
+        :message="
+            status === 'verification-link-sent'
+                ? 'Pronto, enviamos um novo link para o e-mail da sua conta.'
+                : undefined
+        "
+    />
 
-    <Form
-        v-bind="send.form()"
-        class="space-y-6 text-center"
-        v-slot="{ processing }"
-    >
-        <Button :disabled="processing" variant="secondary">
+    <Form v-bind="send.form()" class="space-y-6 text-center" v-slot="{ processing }">
+        <Button
+            :disabled="processing"
+            variant="secondary"
+            class="h-11 w-full text-[0.9375rem] font-semibold"
+        >
             <Spinner v-if="processing" />
-            Resend verification email
+            Reenviar link de confirmação
         </Button>
 
-        <TextLink :href="logout()" as="button" class="mx-auto block text-sm">
-            Log out
-        </TextLink>
+        <p class="text-sm text-muted-foreground">
+            Entrou com a conta errada?
+            <TextLink :href="logout()" as="button">Sair</TextLink>
+        </p>
     </Form>
 </template>

@@ -145,6 +145,43 @@
     --sidebar-ring: oklch(0.439 0 0);
 }
 
+/*
+ * Login and the other auth screens live on the pitch, whatever the visitor's
+ * light/dark preference. Re-pointing the shadcn tokens here lets the stock
+ * inputs, buttons and checkbox pick up the identity without forking them.
+ */
+.auth-pitch {
+    --background: #082419;
+    --foreground: #eef3ec;
+    --card: #082419;
+    --card-foreground: #eef3ec;
+    --popover: #0f3d2e;
+    --popover-foreground: #eef3ec;
+    --primary: #f2b33d;
+    --primary-foreground: #082419;
+    --secondary: #16573f;
+    --secondary-foreground: #eef3ec;
+    --muted: #0f3d2e;
+    --muted-foreground: rgb(238 243 236 / 0.66);
+    --accent: #16573f;
+    --accent-foreground: #eef3ec;
+    --destructive: #ff8a78;
+    --border: rgb(255 255 255 / 0.12);
+    --input: rgb(255 255 255 / 0.2);
+    --ring: #f2b33d;
+    color-scheme: dark;
+}
+
+/* Browser autofill would otherwise paint the fields pale blue. */
+.auth-pitch input:-webkit-autofill,
+.auth-pitch input:-webkit-autofill:hover,
+.auth-pitch input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #eef3ec;
+    caret-color: #eef3ec;
+    box-shadow: 0 0 0 1000px #0f3d2e inset;
+    transition: background-color 9999s;
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;
