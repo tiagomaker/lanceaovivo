@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Game;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+class GameStatsController extends Controller
+{
+    public function update(Request $request, Game $game): RedirectResponse
+    {
+        $rules = [];
+        foreach (['home', 'away'] as $side) {
+            foreach (Game::STAT_KEYS as $key) {
+                $rules["{$side}.{$key}"] = $key === 'possession' && $side === 'away'
+                    ? ['nullable']
+                    : ['required', 'integer', 'min:0', $key === 'possession' ? 'max:100' : 'max:99'];
+            }
+        }
+
+        $data = $request->validate($rules);
+        $data['away']['possession'] = 100 - (int) $data['home']['possession'];
+
+        $stats = [];
+        foreach (['home', 'away'] as $side) {
+            foreach (Game::STAT_KEYS as $key) {
+                $stats[$side][$key] = (int) $data[$side][$key];
+            }
+        }
+
+        $game->update(['stats' => $stats]);
+        $game->broadcastChange();
+
+        return back();
+    }
+}

@@ -1,0 +1,139 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Game;
+use App\Models\Team;
+use App\Support\LineupBuilder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class GameController extends Controller
+{
+    public function index(): Response
+    {
+        return Inertia::render('admin/games/Index', [
+            'games' => Game::query()->with('homeTeam', 'awayTeam')->orderByDesc('kickoff_at')->get()
+                ->map(fn (Game $game) => $game->toSummary()),
+        ]);
+    }
+
+    public function create(): Response
+    {
+        return Inertia::render('admin/games/Form', [
+            'game' => null,
+            'teams' => $this->teamOptions(),
+            'formations' => $this->formations(),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $game = Game::create([...$this->validated($request), 'stats' => Game::defaultStats()]);
+
+        foreach ([[$game->homeTeam, $game->home_formation], [$game->awayTeam, $game->away_formation]] as [$team, $formation]) {
+            $pick = LineupBuilder::suggest($team, $formation);
+            LineupBuilder::save($game, $team->id, $pick['starters'], $pick['bench']);
+        }
+
+        $game->broadcastChange();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Jogo criado com escalações sugeridas. Revise antes do apito.']);
+
+        return to_route('admin.games.live', $game);
+    }
+
+    public function edit(Game $game): Response
+    {
+        return Inertia::render('admin/games/Form', [
+            'game' => [
+                ...$game->toSummary(),
+                'home_team_id' => $game->home_team_id,
+                'away_team_id' => $game->away_team_id,
+                'referee' => $game->referee,
+                'home_formation' => $game->home_formation,
+                'away_formation' => $game->away_formation,
+                'kickoff_local' => $game->kickoff_at->timezone(config('lanceaovivo.timezone'))->format('Y-m-d\TH:i'),
+            ],
+            'teams' => $this->teamOptions(),
+            'formations' => $this->formations(),
+        ]);
+    }
+
+    public function update(Request $request, Game $game): RedirectResponse
+    {
+        $data = $this->validated($request);
+        $teamsChanged = $data['home_team_id'] != $game->home_team_id || $data['away_team_id'] != $game->away_team_id;
+
+        if ($teamsChanged && $game->events()->exists()) {
+            return back()->withErrors(['home_team_id' => 'Não dá para trocar os times de um jogo que já tem lances narrados.']);
+        }
+
+        $game->update($data);
+
+        if ($teamsChanged) {
+            $game->lineups()->delete();
+        }
+
+        $game->broadcastChange();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Jogo atualizado.']);
+
+        return to_route('admin.games.live', $game);
+    }
+
+    public function destroy(Game $game): RedirectResponse
+    {
+        $game->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Jogo excluído.']);
+
+        return to_route('admin.games.index');
+    }
+
+    /** @return array<string, mixed> */
+    private function validated(Request $request): array
+    {
+        $data = $request->validate([
+            'home_team_id' => ['required', 'integer', 'exists:teams,id'],
+            'away_team_id' => ['required', 'integer', 'exists:teams,id', 'different:home_team_id'],
+            'competition' => ['required', 'string', 'max:80'],
+            'round' => ['nullable', 'string', 'max:40'],
+            'venue' => ['nullable', 'string', 'max:80'],
+            'referee' => ['nullable', 'string', 'max:80'],
+            'kickoff_local' => ['required', 'date'],
+            'home_formation' => ['required', Rule::in($this->formations())],
+            'away_formation' => ['required', Rule::in($this->formations())],
+        ], [
+            'away_team_id.different' => 'Escolha dois times diferentes.',
+        ], [
+            'home_team_id' => 'mandante',
+            'away_team_id' => 'visitante',
+            'competition' => 'competição',
+            'kickoff_local' => 'data e hora',
+        ]);
+
+        $data['kickoff_at'] = now()->parse($data['kickoff_local'], config('lanceaovivo.timezone'))->utc();
+        unset($data['kickoff_local']);
+
+        return $data;
+    }
+
+    /** @return list<string> */
+    private function formations(): array
+    {
+        return config('lanceaovivo.formations');
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function teamOptions(): array
+    {
+        return Team::query()->withCount('players')->orderBy('name')->get()
+            ->map(fn (Team $team) => [...$team->toSummary(), 'players_count' => $team->players_count])
+            ->all();
+    }
+}

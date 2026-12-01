@@ -1,0 +1,218 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\EventType;
+use App\Enums\GameStatus;
+use App\Events\GameSummaryUpdated;
+use App\Events\GameUpdated;
+use Database\Factories\GameFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Throwable;
+
+class Game extends Model
+{
+    /** @use HasFactory<GameFactory> */
+    use HasFactory;
+
+    public const STAT_KEYS = ['possession', 'shots', 'shots_on_target', 'corners', 'fouls', 'offsides'];
+
+    protected $fillable = [
+        'home_team_id', 'away_team_id', 'competition', 'round', 'venue', 'referee',
+        'kickoff_at', 'status', 'period_started_at', 'home_score', 'away_score',
+        'home_formation', 'away_formation', 'stats',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'kickoff_at' => 'datetime',
+            'period_started_at' => 'datetime',
+            'status' => GameStatus::class,
+            'home_score' => 'integer',
+            'away_score' => 'integer',
+            'stats' => 'array',
+        ];
+    }
+
+    /** @return BelongsTo<Team, $this> */
+    public function homeTeam(): BelongsTo
+    {
+        return $this->belongsTo(Team::class, 'home_team_id');
+    }
+
+    /** @return BelongsTo<Team, $this> */
+    public function awayTeam(): BelongsTo
+    {
+        return $this->belongsTo(Team::class, 'away_team_id');
+    }
+
+    /** @return HasMany<GameLineup, $this> */
+    public function lineups(): HasMany
+    {
+        return $this->hasMany(GameLineup::class)->orderBy('sort');
+    }
+
+    /** @return HasMany<GameEvent, $this> */
+    public function events(): HasMany
+    {
+        return $this->hasMany(GameEvent::class);
+    }
+
+    /** @return array{home: array<string, int>, away: array<string, int>} */
+    public static function defaultStats(): array
+    {
+        $side = array_fill_keys(self::STAT_KEYS, 0);
+
+        return [
+            'home' => [...$side, 'possession' => 50],
+            'away' => [...$side, 'possession' => 50],
+        ];
+    }
+
+    /** @return array{home: array<string, int>, away: array<string, int>} */
+    public function statsWithDefaults(): array
+    {
+        $defaults = self::defaultStats();
+        $stats = $this->stats ?? [];
+
+        return [
+            'home' => array_merge($defaults['home'], $stats['home'] ?? []),
+            'away' => array_merge($defaults['away'], $stats['away'] ?? []),
+        ];
+    }
+
+    /**
+     * The match minute right now, as [minute, stoppage-time minute].
+     *
+     * @return array{0: int, 1: int|null}
+     */
+    public function currentMinute(): array
+    {
+        if (! $this->status->isRunning() || ! $this->period_started_at) {
+            return match ($this->status) {
+                GameStatus::HalfTime => [45, null],
+                GameStatus::Finished => [90, null],
+                default => [0, null],
+            };
+        }
+
+        $base = $this->status->baseMinute();
+        $minute = $base + intdiv((int) $this->period_started_at->diffInSeconds(now()), 60) + 1;
+        $limit = $base + 45;
+
+        return $minute > $limit ? [$limit, $minute - $limit] : [$minute, null];
+    }
+
+    public function recalculateScore(): void
+    {
+        $home = 0;
+        $away = 0;
+
+        foreach ($this->events()->get(['type', 'team_id']) as $event) {
+            if (! $event->type->isGoal() || ! $event->team_id) {
+                continue;
+            }
+
+            $forHome = $event->team_id === $this->home_team_id;
+            if ($event->type === EventType::OwnGoal) {
+                $forHome = ! $forHome;
+            }
+
+            $forHome ? $home++ : $away++;
+        }
+
+        $this->forceFill(['home_score' => $home, 'away_score' => $away])->save();
+    }
+
+    /** Push the current state of the match to everyone watching. */
+    public function broadcastChange(): void
+    {
+        try {
+            $game = $this->fresh();
+            GameUpdated::dispatch($game);
+            GameSummaryUpdated::dispatch($game);
+        } catch (Throwable $e) {
+            // A WebSocket server outage must never block the narrator from saving.
+            report($e);
+        }
+    }
+
+    /** @return array<string, mixed> */
+    public function toSummary(): array
+    {
+        $this->loadMissing('homeTeam', 'awayTeam');
+
+        return [
+            'id' => $this->id,
+            'competition' => $this->competition,
+            'round' => $this->round,
+            'venue' => $this->venue,
+            'kickoff_at' => $this->kickoff_at->toIso8601String(),
+            'status' => $this->status->value,
+            'status_label' => $this->status->label(),
+            'is_live' => $this->status->isLive(),
+            'period_started_at' => $this->period_started_at?->toIso8601String(),
+            'home_score' => $this->home_score,
+            'away_score' => $this->away_score,
+            'home_team' => $this->homeTeam->toSummary(),
+            'away_team' => $this->awayTeam->toSummary(),
+            'server_time' => now()->toIso8601String(),
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public function toPayload(): array
+    {
+        $this->loadMissing('lineups.player', 'events.player', 'events.relatedPlayer');
+
+        $lineup = function (int $teamId): array {
+            $rows = $this->lineups->where('team_id', $teamId);
+            $map = fn (GameLineup $row) => [
+                ...$row->player->toSummary(),
+                'is_captain' => $row->is_captain,
+            ];
+
+            return [
+                'starters' => $rows->where('is_starter', true)->map($map)->values()->all(),
+                'bench' => $rows->where('is_starter', false)->map($map)->values()->all(),
+            ];
+        };
+
+        $periodRank = fn (?GameStatus $period) => match ($period) {
+            GameStatus::Scheduled, null => 0,
+            GameStatus::FirstHalf => 1,
+            GameStatus::HalfTime => 2,
+            GameStatus::SecondHalf => 3,
+            GameStatus::Finished => 4,
+        };
+
+        $events = $this->events
+            ->sortByDesc(fn (GameEvent $e) => sprintf(
+                '%d-%03d-%03d-%010d',
+                $periodRank($e->period),
+                $e->minute,
+                $e->extra_minute ?? 0,
+                $e->id,
+            ))
+            ->map(fn (GameEvent $e) => $e->toPayload())
+            ->values()
+            ->all();
+
+        return [
+            ...$this->toSummary(),
+            'referee' => $this->referee,
+            'home_formation' => $this->home_formation,
+            'away_formation' => $this->away_formation,
+            'stats' => $this->statsWithDefaults(),
+            'lineups' => [
+                'home' => $lineup($this->home_team_id),
+                'away' => $lineup($this->away_team_id),
+            ],
+            'events' => $events,
+        ];
+    }
+}
