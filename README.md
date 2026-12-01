@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/tiagomaker/lanceaovivo/actions/workflows/tests.yml"><img src="https://github.com/tiagomaker/lanceaovivo/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
-  <img src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.3+">
+  <img src="https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.4+">
   <img src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white" alt="Laravel 13">
   <img src="https://img.shields.io/badge/Vue-3-4FC08D?logo=vuedotjs&logoColor=white" alt="Vue 3">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0f3d2e" alt="MIT license"></a>
@@ -93,7 +93,7 @@ Anyone with `narrate` or `manage_games` can see the match list. Permissions are 
 
 ## Local development
 
-Requirements: PHP 8.3+, Composer, Node 22+ and SQLite.
+Requirements: PHP 8.4+, Composer, Node 22+ and SQLite.
 
 ```bash
 composer setup   # install deps, create .env, generate key, migrate, build assets

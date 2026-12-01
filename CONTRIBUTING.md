@@ -10,7 +10,7 @@ Thanks for helping improve Lance ao Vivo.
 
 ## Setting up
 
-You need PHP 8.3+, Composer, Node 22+ and SQLite.
+You need PHP 8.4+, Composer, Node 22+ and SQLite.
 
 ```bash
 composer setup
