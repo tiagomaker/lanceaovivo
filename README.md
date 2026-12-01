@@ -1,22 +1,146 @@
-# Lance ao Vivo
+<p align="center">
+  <img src="public/icon-192.png" width="96" height="96" alt="Lance ao Vivo icon">
+</p>
 
-Narração de futebol em tempo real: escalações, lance a lance e placar que atualizam sozinhos quando o narrador edita no painel. Laravel 13 + Inertia/Vue 3 + Reverb.
+<h1 align="center">Lance ao Vivo</h1>
 
-## Rodando com Docker
+<p align="center">
+  Real-time football play-by-play. The narrator updates the match in a panel and every viewer sees the score, lineups, events and stats change instantly, no refresh needed.
+</p>
+
+<p align="center">
+  <a href="https://github.com/tiagomaker/lanceaovivo/actions/workflows/tests.yml"><img src="https://github.com/tiagomaker/lanceaovivo/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
+  <img src="https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.3+">
+  <img src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white" alt="Laravel 13">
+  <img src="https://img.shields.io/badge/Vue-3-4FC08D?logo=vuedotjs&logoColor=white" alt="Vue 3">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0f3d2e" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/game.png" alt="Public match page with scoreboard, play-by-play and lineups" width="860">
+</p>
+
+The interface is in Brazilian Portuguese. Code, docs and commit history are in English.
+
+## Features
+
+- **Live everywhere.** Score, clock state, events, lineups and stats are broadcast over WebSockets with [Laravel Reverb](https://reverb.laravel.com). Open the same match on a phone and a laptop and watch both move together.
+- **Narrator panel.** One screen to run a match: start, pause and end each half, log goals, cards, substitutions and free-text plays, and fix mistakes as they happen.
+- **Lineups on a pitch.** Starters are drawn in formation, with the bench underneath.
+- **Match stats with a visibility switch.** Possession, shots, corners and the rest save as you type. A checkbox decides whether the public page shows them.
+- **Club crests your way.** Draw one from six shapes and two colours, upload an image, or point to an image URL.
+- **Roles and permissions.** A master account that cannot be deleted, plus panel users who only get what they need: narrate, manage games, manage teams or manage users.
+- **Installable.** Web app manifest, maskable icons and a theme colour, so it can be added to a phone's home screen.
+
+## Screenshots
+
+| Home                                                                                                          | Narrator panel                                                                                                |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/screenshots/home.png" alt="Home page listing live, upcoming and finished matches" width="420"> | <img src="docs/screenshots/narration.png" alt="Narrator panel for a live match" width="420">                  |
+| **Team and squad**                                                                                            | **Panel users and permissions**                                                                               |
+| <img src="docs/screenshots/team.png" alt="Team editor with crest designer and squad" width="420">             | <img src="docs/screenshots/user-form.png" alt="Form to invite a panel user and pick permissions" width="420"> |
+| **Sign in**                                                                                                   | **Match on a phone**                                                                                          |
+| <img src="docs/screenshots/login.png" alt="Sign-in page" width="420">                                         | <img src="docs/screenshots/game-mobile.png" alt="Public match page on a phone" width="200">                   |
+
+## Quick start with Docker
 
 ```bash
+git clone https://github.com/tiagomaker/lanceaovivo.git
+cd lanceaovivo
 docker compose up -d --build
 ```
 
-- Site: http://localhost:8000 (ex.: http://localhost:8000/jogos/1)
-- Painel do narrador: http://localhost:8000/admin/jogos
-- Login: `admin@lanceaovivo.test` / `password`
+| What             | Where                                 |
+| ---------------- | ------------------------------------- |
+| Public site      | http://localhost:8000                 |
+| Narrator panel   | http://localhost:8000/admin/jogos     |
+| WebSocket server | ws://localhost:8090                   |
+| Demo login       | `admin@lanceaovivo.test` / `password` |
 
-São dois containers da mesma imagem: `app` (FrankenPHP na 8000) e `reverb` (WebSocket na 8090). O SQLite fica no volume `data`, com migrações e seed rodando no primeiro boot.
+Compose starts two containers from the same image: `app` (FrankenPHP on port 8000) and `reverb` (WebSocket server on port 8090). The SQLite database lives in the `data` volume. Migrations and demo data run on the first boot: four teams, a small tournament and a few matches.
 
 ```bash
-docker compose down      # para tudo (mantém o banco)
-docker compose down -v   # para e apaga o banco (o próximo up recria com os dados de exemplo)
+docker compose down      # stop everything, keep the database
+docker compose down -v   # stop and wipe the database; the next `up` reseeds it
 ```
 
-Portas e host podem ser trocados por variáveis: `APP_PORT`, `REVERB_PUBLIC_PORT` e `PUBLIC_HOST`. As duas últimas vão para o bundle do front, então pedem `--build`.
+### Configuration
+
+Put overrides in a `.env` file next to `docker-compose.yml`, or export them in the shell.
+
+| Variable                                                 | Default     | Notes                                                                                 |
+| -------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------- |
+| `APP_PORT`                                               | `8000`      | Host port for the web app.                                                            |
+| `REVERB_PUBLIC_PORT`                                     | `8090`      | Host port for WebSockets. Baked into the front-end bundle, so rebuild with `--build`. |
+| `PUBLIC_HOST`                                            | `localhost` | Host name browsers use to reach both ports. Also baked into the bundle.               |
+| `REVERB_APP_ID` / `REVERB_APP_KEY` / `REVERB_APP_SECRET` | demo values | Change these for anything that isn't your own machine.                                |
+
+> [!IMPORTANT]
+> The defaults are for local use. Before exposing the app, change the Reverb credentials, sign in as the master account and replace its e-mail and password, and put both ports behind HTTPS.
+
+## Roles and permissions
+
+The first account created by the seeder is the **master**. It always has every permission and can't be deleted. Everyone else gets a combination of:
+
+| Permission     | Lets the user                                                      |
+| -------------- | ------------------------------------------------------------------ |
+| `narrate`      | Open the live screen of a match: events, score, lineups and stats. |
+| `manage_games` | Create, edit and delete matches.                                   |
+| `manage_teams` | Create teams, crests and squads.                                   |
+| `manage_users` | Invite people to the panel and choose what each one can do.        |
+
+Anyone with `narrate` or `manage_games` can see the match list. Permissions are enforced with Laravel gates on the routes and mirrored in the UI.
+
+## Local development
+
+Requirements: PHP 8.3+, Composer, Node 22+ and SQLite.
+
+```bash
+composer setup   # install deps, create .env, generate key, migrate, build assets
+php artisan db:seed
+composer dev     # Laravel server, queue, Reverb and Vite together
+```
+
+Then open http://localhost:8000.
+
+## Tests and checks
+
+```bash
+composer ci:check
+```
+
+This runs the same steps as CI:
+
+- front-end lint and formatting;
+- TypeScript type checks;
+- Pint;
+- PHPStan (Larastan);
+- the PHPUnit suite, which covers match flow, crests, auth and user management.
+
+## Tech stack
+
+| Layer     | Tools                                                      |
+| --------- | ---------------------------------------------------------- |
+| Back end  | Laravel 13, Fortify, Reverb, SQLite                        |
+| Front end | Inertia 3, Vue 3, TypeScript, Tailwind CSS 4, Laravel Echo |
+| Tooling   | Vite+, Wayfinder, Pint, PHPStan                            |
+| Runtime   | FrankenPHP in Docker                                       |
+
+## Project layout
+
+```text
+app/Http/Controllers/Admin   narrator panel, teams, users
+app/Events                   broadcast events for live updates
+app/Models                   Game, GameEvent, Team, Player, User
+resources/js/pages           Inertia pages (public site and panel)
+resources/js/lib/crest.ts    crest shapes
+docker/                      container entrypoint and runtime config
+```
+
+## Contributing
+
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. To report a vulnerability, follow [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Tiago Centa
