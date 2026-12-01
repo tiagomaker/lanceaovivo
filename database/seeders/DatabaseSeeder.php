@@ -71,9 +71,12 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        User::factory()->create([
+        // No factory here: the production image ships without Faker.
+        User::forceCreate([
             'name' => 'Narrador',
             'email' => 'admin@lanceaovivo.test',
+            'password' => 'password',
+            'email_verified_at' => now(),
         ]);
 
         foreach (self::CLUBS as $key => $club) {
