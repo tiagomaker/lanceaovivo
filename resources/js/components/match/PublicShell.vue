@@ -3,8 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import ConnectionPill from '@/components/match/ConnectionPill.vue';
-import { home, login } from '@/routes';
-import { index as adminGames } from '@/routes/admin/games';
+import { dashboard, home, login } from '@/routes';
 
 const page = usePage();
 const signedIn = computed(() => Boolean(page.props.auth?.user));
@@ -42,7 +41,7 @@ const signedIn = computed(() => Boolean(page.props.auth?.user));
                 <div class="ml-auto flex items-center gap-3">
                     <div class="hidden sm:block"><ConnectionPill /></div>
                     <Link
-                        :href="signedIn ? adminGames() : login()"
+                        :href="signedIn ? dashboard() : login()"
                         class="rounded-md px-3 py-1.5 text-sm font-medium text-chalk/75 transition-colors hover:bg-white/5 hover:text-chalk focus-visible:outline-2 focus-visible:outline-flood"
                     >
                         {{ signedIn ? 'Painel de narração' : 'Entrar' }}

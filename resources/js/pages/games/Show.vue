@@ -163,7 +163,7 @@ function moveTab(step: number) {
                         </div>
                         <TeamCrest
                             :team="game.home_team"
-                            class="order-1 h-16 w-14 shrink-0 drop-shadow-lg sm:order-2 sm:h-24 sm:w-20"
+                            class="order-1 h-16 w-14 shrink-0 sm:order-2 sm:h-24 sm:w-20"
                         />
                     </div>
 
@@ -235,7 +235,7 @@ function moveTab(step: number) {
                     >
                         <TeamCrest
                             :team="game.away_team"
-                            class="h-16 w-14 shrink-0 drop-shadow-lg sm:h-24 sm:w-20"
+                            class="h-16 w-14 shrink-0 sm:h-24 sm:w-20"
                         />
                         <div class="min-w-0">
                             <p

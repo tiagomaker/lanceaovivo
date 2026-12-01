@@ -42,6 +42,21 @@ services:
             - data:/data
         depends_on:
             - reverb
+        # The base image probes Caddy's admin port, which php-server does not open.
+        healthcheck:
+            test:
+                [
+                    'CMD',
+                    'curl',
+                    '-fsS',
+                    '-o',
+                    '/dev/null',
+                    'http://127.0.0.1:8000/up',
+                ]
+            interval: 15s
+            timeout: 5s
+            retries: 3
+            start_period: 30s
 
     reverb:
         <<: *app
@@ -54,6 +69,18 @@ services:
             REVERB_SCHEME: http
         ports:
             - '${REVERB_PUBLIC_PORT:-8090}:8090'
+        healthcheck:
+            test:
+                [
+                    'CMD',
+                    'php',
+                    '-r',
+                    'exit(@fsockopen("127.0.0.1", 8090) ? 0 : 1);',
+                ]
+            interval: 15s
+            timeout: 5s
+            retries: 3
+            start_period: 15s
 
 volumes:
     data:

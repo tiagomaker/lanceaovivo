@@ -10,8 +10,6 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Fortify\Contracts\PasskeyUser;
-use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
@@ -20,6 +18,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $email
  * @property CarbonImmutable|null $email_verified_at
  * @property string $password
+ * @property bool $is_master
+ * @property list<string>|null $permissions
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
  * @property CarbonImmutable|null $two_factor_confirmed_at
@@ -27,12 +27,53 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'permissions'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasFactory, Notifiable, TwoFactorAuthenticatable;
+
+    /**
+     * What a panel user can be allowed to do. The master account always has
+     * every permission and cannot be deleted.
+     */
+    public const PERMISSIONS = [
+        'narrate' => [
+            'label' => 'Narrar jogos',
+            'description' => 'Abre a tela ao vivo: lances, placar, escalação e estatísticas.',
+        ],
+        'manage_games' => [
+            'label' => 'Gerenciar jogos',
+            'description' => 'Cria, edita e exclui jogos da agenda.',
+        ],
+        'manage_teams' => [
+            'label' => 'Gerenciar times',
+            'description' => 'Cadastra times, escudos e elencos.',
+        ],
+        'manage_users' => [
+            'label' => 'Gerenciar usuários',
+            'description' => 'Convida pessoas para o painel e define o que cada uma pode fazer.',
+        ],
+    ];
+
+    /**
+     * @return list<array{key: string, label: string, description: string}>
+     */
+    public static function permissionOptions(): array
+    {
+        $options = [];
+        foreach (self::PERMISSIONS as $key => $permission) {
+            $options[] = ['key' => $key, ...$permission];
+        }
+
+        return $options;
+    }
+
+    public function hasPermission(string $permission): bool
+    {
+        return $this->is_master || in_array($permission, $this->permissions ?? [], true);
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -45,6 +86,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
+            'is_master' => 'boolean',
+            'permissions' => 'array',
         ];
     }
 }

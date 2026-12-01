@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Form, Head, Link } from '@inertiajs/vue3';
+import { Form, Head, Link, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import GameController from '@/actions/App/Http/Controllers/Admin/GameController';
 import NativeSelect from '@/components/admin/NativeSelect.vue';
@@ -40,6 +40,8 @@ defineOptions({
         ],
     },
 });
+
+const canManageTeams = computed(() => usePage().props.auth.can.manage_teams);
 
 const homeId = ref<string | number>(props.game?.home_team_id ?? '');
 const awayId = ref<string | number>(props.game?.away_team_id ?? '');
@@ -85,6 +87,7 @@ function defaultKickoff(): string {
         >
             Cadastre pelo menos dois times para montar uma partida.
             <Link
+                v-if="canManageTeams"
                 :href="createTeam()"
                 class="font-medium text-foreground underline underline-offset-4"
                 >Cadastrar time</Link

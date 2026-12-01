@@ -2,7 +2,6 @@
 import { Form, Head } from '@inertiajs/vue3';
 import AuthStatus from '@/components/AuthStatus.vue';
 import InputError from '@/components/InputError.vue';
-import PasskeyVerify from '@/components/PasskeyVerify.vue';
 import PasswordInput from '@/components/PasswordInput.vue';
 import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
@@ -31,8 +30,6 @@ defineProps<{
     <Head title="Entrar" />
 
     <AuthStatus :message="status" />
-
-    <PasskeyVerify />
 
     <Form
         v-bind="store.form()"

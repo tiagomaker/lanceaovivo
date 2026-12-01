@@ -30,6 +30,8 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            'is_master' => false,
+            'permissions' => array_keys(User::PERMISSIONS),
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
@@ -43,6 +45,26 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    /**
+     * The owner account: every permission, cannot be deleted.
+     */
+    public function master(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_master' => true,
+        ]);
+    }
+
+    /**
+     * @param  list<string>  $permissions
+     */
+    public function withPermissions(array $permissions): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'permissions' => $permissions,
         ]);
     }
 

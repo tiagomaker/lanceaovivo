@@ -1,3 +1,17 @@
+export type Permission =
+    | 'narrate'
+    | 'manage_games'
+    | 'manage_teams'
+    | 'manage_users';
+
+export type Ability = Permission | 'view_games';
+
+export type PermissionOption = {
+    key: Permission;
+    label: string;
+    description: string;
+};
+
 export type User = {
     id: number;
     name: string;
@@ -5,6 +19,8 @@ export type User = {
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
+    is_master: boolean;
+    permissions: Permission[] | null;
     created_at: string;
     updated_at: string;
     [key: string]: unknown;
@@ -12,14 +28,7 @@ export type User = {
 
 export type Auth = {
     user: User;
-};
-
-export type Passkey = {
-    id: number;
-    name: string;
-    authenticator: string | null;
-    created_at_diff: string;
-    last_used_at_diff: string | null;
+    can: Record<Ability, boolean>;
 };
 
 export type TwoFactorConfigContent = {

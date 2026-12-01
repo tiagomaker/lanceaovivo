@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePage } from '@inertiajs/vue3';
 import { useEchoPublic } from '@laravel/echo-vue';
 import { CalendarPlus, ExternalLink, Pencil, Radio, Trash2 } from '@lucide/vue';
 import { computed, defineComponent, ref, watch } from 'vue';
@@ -19,6 +19,8 @@ defineOptions({ layout: { breadcrumbs: [{ title: 'Jogos', href: index() }] } });
 const props = defineProps<{ games: GameSummary[] }>();
 
 const games = ref<GameSummary[]>(props.games);
+
+const can = computed(() => usePage().props.auth.can);
 
 watch(
     () => props.games,
@@ -67,7 +69,7 @@ const LiveClock = defineComponent({
                 title="Jogos"
                 description="Escolha uma partida para narrar ou cadastre a próxima."
             />
-            <Button as-child>
+            <Button v-if="can.manage_games" as-child>
                 <Link :href="create()">
                     <CalendarPlus class="size-4" />
                     Novo jogo
@@ -79,8 +81,14 @@ const LiveClock = defineComponent({
             v-if="games.length === 0"
             class="rounded-lg border border-dashed p-8 text-center text-muted-foreground"
         >
-            Nenhuma partida cadastrada. Cadastre os times e depois crie o
-            primeiro jogo.
+            <template v-if="can.manage_games"
+                >Nenhuma partida cadastrada. Cadastre os times e depois crie o
+                primeiro jogo.</template
+            >
+            <template v-else
+                >Nenhuma partida na agenda ainda. Quando alguém cadastrar um
+                jogo, ele aparece aqui.</template
+            >
         </p>
 
         <template v-for="group in groups" :key="group.id">
@@ -180,6 +188,7 @@ const LiveClock = defineComponent({
                             class="flex items-center justify-center gap-1.5 sm:justify-end"
                         >
                             <Button
+                                v-if="can.narrate"
                                 as-child
                                 :variant="game.is_live ? 'default' : 'outline'"
                                 size="sm"
@@ -190,6 +199,7 @@ const LiveClock = defineComponent({
                                 </Link>
                             </Button>
                             <Button
+                                v-if="can.manage_games"
                                 as-child
                                 variant="ghost"
                                 size="icon"
@@ -218,6 +228,7 @@ const LiveClock = defineComponent({
                                 </a>
                             </Button>
                             <ConfirmDelete
+                                v-if="can.manage_games"
                                 :title="`Excluir ${game.home_team.short_name} x ${game.away_team.short_name}?`"
                                 description="A partida sai do site com placar, escalações e toda a narração. Não dá para desfazer."
                                 :href="destroy(game.id)"

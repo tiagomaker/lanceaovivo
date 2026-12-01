@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +26,22 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configurePermissions();
+    }
+
+    /**
+     * One gate per user permission. The master passes every check.
+     */
+    protected function configurePermissions(): void
+    {
+        Gate::before(fn (User $user): ?bool => $user->is_master ? true : null);
+
+        foreach (array_keys(User::PERMISSIONS) as $permission) {
+            Gate::define($permission, fn (User $user): bool => $user->hasPermission($permission));
+        }
+
+        // The games list is the starting point for narrators and schedulers alike.
+        Gate::define('view_games', fn (User $user): bool => $user->hasPermission('narrate') || $user->hasPermission('manage_games'));
     }
 
     /**

@@ -19,7 +19,7 @@ defineProps<{ team: Team | null; score: string }>();
                 class="flex flex-col items-center gap-4 text-center"
                 style="animation: goal-flash 3.2s ease-out both"
             >
-                <TeamCrest :team="team" class="h-24 w-20 drop-shadow-xl" />
+                <TeamCrest :team="team" class="h-24 w-20" />
                 <p
                     class="font-display text-[clamp(5rem,22vw,12rem)] leading-[0.8] font-black tracking-wide text-flood"
                     style="text-shadow: 0 6px 40px rgba(242, 179, 61, 0.45)"

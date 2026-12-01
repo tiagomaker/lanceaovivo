@@ -50,6 +50,12 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
+        if ($user->is_master) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => 'A conta master não pode ser excluída.']);
+
+            return back();
+        }
+
         Auth::logout();
 
         $user->delete();

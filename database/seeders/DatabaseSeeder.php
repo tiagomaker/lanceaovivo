@@ -77,6 +77,8 @@ class DatabaseSeeder extends Seeder
             'email' => 'admin@lanceaovivo.test',
             'password' => 'password',
             'email_verified_at' => now(),
+            'is_master' => true,
+            'permissions' => array_keys(User::PERMISSIONS),
         ]);
 
         foreach (self::CLUBS as $key => $club) {

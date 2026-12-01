@@ -1,11 +1,16 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/vue-starter-kit",
+    "name": "tiagomaker/lanceaovivo",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Real-time football match narration: live scoreboard, play-by-play, lineups and stats pushed to every viewer over WebSockets.",
     "keywords": [
         "laravel",
-        "framework"
+        "inertia",
+        "vue",
+        "reverb",
+        "websockets",
+        "football",
+        "live-score"
     ],
     "license": "MIT",
     "require": {
@@ -112,5 +117,6 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "homepage": "https://github.com/tiagomaker/lanceaovivo"
 }

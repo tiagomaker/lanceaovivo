@@ -1,20 +1,16 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { crestShape } from '@/lib/crest';
 import { readableOn } from '@/lib/match';
 import type { Team } from '@/types';
 
 const props = defineProps<{
-    team: Pick<
-        Team,
-        'short_name' | 'primary_color' | 'secondary_color' | 'name'
-    > &
+    team: Pick<Team, 'short_name' | 'primary_color' | 'name'> &
         Partial<Pick<Team, 'crest_shape' | 'crest_url'>>;
 }>();
 
 const emit = defineEmits<{ imageLoad: []; imageError: [] }>();
 
-const clip = `crest-${useId()}`;
 const ink = computed(() => readableOn(props.team.primary_color));
 const shape = computed(() => crestShape(props.team.crest_shape));
 
@@ -49,29 +45,9 @@ function onError() {
         :aria-label="`Escudo do ${team.name}`"
         class="shrink-0"
     >
-        <defs>
-            <clipPath :id="clip">
-                <path :d="shape.path" />
-            </clipPath>
-        </defs>
-        <g :clip-path="`url(#${clip})`">
-            <rect width="40" height="46" :fill="team.primary_color" />
-            <rect
-                width="40"
-                :height="shape.band"
-                :fill="team.secondary_color"
-            />
-            <rect
-                :y="shape.band"
-                width="40"
-                height="1.4"
-                :fill="ink"
-                opacity="0.25"
-            />
-        </g>
         <path
             :d="shape.path"
-            fill="none"
+            :fill="team.primary_color"
             stroke="rgba(255,255,255,.55)"
             stroke-width="1.4"
         />
