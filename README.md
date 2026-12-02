@@ -165,6 +165,8 @@ Without a WebSocket server (shared hosting), every open match page reloads its d
 - **Browser caching** in `public/.htaccess`: built assets and crests are kept for a year (their names change when they do), icons for a week. The dead WebSocket path is answered by Apache without starting PHP.
 - `php artisan optimize` after each deploy caches the config, routes, events and views.
 
+In production the site answers only on `APP_URL` and the channels domain (`HOSTED_DOMAIN`): any other name pointing at the server (an old address, `www`) is sent to `APP_URL` with a 301 keeping the path, and plain HTTP moves to HTTPS (`RedirectToCanonicalHost`).
+
 With WAL, recent writes can sit in `database.sqlite-wal` for a while: back up with `sqlite3 database.sqlite ".backup copy.sqlite"`, or run `PRAGMA wal_checkpoint(TRUNCATE)` before copying the file.
 
 ## Tests and checks

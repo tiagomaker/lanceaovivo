@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureUserMatchesHost;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RedirectToCanonicalHost;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+
+        // Before anything else: old addresses and plain HTTP move to the real one.
+        $middleware->prepend(RedirectToCanonicalHost::class);
 
         $middleware->web(append: [
             EnsureUserMatchesHost::class,
