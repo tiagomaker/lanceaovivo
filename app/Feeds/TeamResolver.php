@@ -26,6 +26,8 @@ class TeamResolver
     /** @var array<int, array<string, Player>> team id => external id => player, for this run */
     private array $linked = [];
 
+    public function __construct(private readonly CrestDownloader $crests) {}
+
     public function team(TeamData $data): Team
     {
         $team = Team::query()->where('external_id', $data->externalId)->first();
@@ -48,6 +50,12 @@ class TeamResolver
             ]);
             $team->external_id = $data->externalId;
             $team->save();
+        }
+
+        // Keep a copy of the source's crest, so shared links show it. A crest
+        // the narrator chose (uploaded, linked elsewhere or drawn) stays.
+        if (! $team->crest_path && $data->logoUrl && $team->crest_link === $data->logoUrl) {
+            $this->crests->adopt($team);
         }
 
         return $team;

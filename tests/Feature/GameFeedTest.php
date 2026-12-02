@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\EventType;
 use App\Enums\GameStatus;
+use App\Feeds\CrestDownloader;
 use App\Feeds\FeedSynchronizer;
 use App\Jobs\SendGoalNotification;
 use App\Models\Game;
@@ -15,6 +16,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -163,6 +165,56 @@ class GameFeedTest extends TestCase
         $game->refresh();
         $this->assertSame(0, $game->home_score);
         $this->assertFalse($game->events()->where('type', EventType::Goal)->exists());
+    }
+
+    public function test_imported_teams_keep_a_copy_of_the_source_crest_for_link_previews(): void
+    {
+        Storage::fake('public');
+        $logo = 'https://a.espncdn.com/i/teamlogos/soccer/500/100.png';
+        $this->summary['header']['competitions'][0]['competitors'][0]['team']['logos'] = [['href' => $logo]];
+        $this->summary['header']['competitions'][0]['competitors'][1]['team']['logos'] = [['href' => 'https://a.espncdn.com/i/teamlogos/soccer/500/200.png']];
+        Http::fake([
+            'a.espncdn.com/*/100.png' => Http::response($this->png(), 200, ['Content-Type' => 'image/png']),
+            'a.espncdn.com/*/200.png' => Http::response('<html>not an image</html>', 200),
+        ]);
+
+        $game = $this->import();
+        $home = $game->homeTeam->fresh();
+        $away = $game->awayTeam->fresh();
+
+        $this->assertNotNull($home->crest_path);
+        $this->assertNull($home->crest_link);
+        Storage::disk('public')->assertExists($home->crest_path);
+        $this->assertStringEndsWith('.png', $home->crest_path);
+        // Not an image: the team keeps the link and the drawn crest in previews.
+        $this->assertNull($away->crest_path);
+        $this->assertSame('https://a.espncdn.com/i/teamlogos/soccer/500/200.png', $away->crest_link);
+
+        $this->get(route('games.image', $game))->assertOk()->assertHeader('Content-Type', 'image/png');
+    }
+
+    public function test_crests_are_only_fetched_from_the_sources_and_never_replace_the_narrators_choice(): void
+    {
+        Storage::fake('public');
+        Http::fake(['a.espncdn.com/*' => Http::response($this->png(), 200)]);
+
+        $this->assertFalse(CrestDownloader::allowed('https://example.test/crest.png'));
+        $this->assertFalse(CrestDownloader::allowed('http://a.espncdn.com/x.png'));
+        $this->assertFalse(CrestDownloader::allowed('https://espncdn.com.evil.test/x.png'));
+        $this->assertTrue(CrestDownloader::allowed('https://s.sde.globo.com/media/x.png'));
+
+        $uploaded = Team::factory()->create(['external_id' => '1', 'crest_path' => 'crests/mine.png']);
+        $elsewhere = Team::factory()->create(['external_id' => '2', 'crest_link' => 'https://example.test/crest.png']);
+        $imported = Team::factory()->create(['external_id' => '3', 'crest_link' => 'https://a.espncdn.com/i/teamlogos/soccer/500/3.png']);
+        $narrators = Team::factory()->create(['crest_link' => 'https://a.espncdn.com/i/teamlogos/soccer/500/4.png']);
+
+        $this->artisan('feeds:crests')->expectsOutputToContain('1 de 2 escudos salvos')->assertSuccessful();
+
+        $this->assertSame('crests/mine.png', $uploaded->fresh()->crest_path);
+        $this->assertNull($elsewhere->fresh()->crest_path);
+        $this->assertNotNull($imported->fresh()->crest_path);
+        $this->assertNull($narrators->fresh()->crest_path, 'teams the narrator created are left alone');
+        Http::assertSentCount(1);
     }
 
     public function test_a_goal_arriving_from_the_source_alerts_followers_but_old_goals_do_not(): void
@@ -379,6 +431,15 @@ class GameFeedTest extends TestCase
             ->assertSessionHasNoErrors();
 
         return Game::query()->with('feed')->sole();
+    }
+
+    private function png(): string
+    {
+        $image = imagecreatetruecolor(8, 8);
+        ob_start();
+        imagepng($image);
+
+        return (string) ob_get_clean();
     }
 
     /** @return array<string, mixed> */
