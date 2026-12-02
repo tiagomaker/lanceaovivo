@@ -37,9 +37,9 @@ class GameFeedTest extends TestCase
 
         $this->summary = $this->espnSummary();
         Http::fake([
-            'site.api.espn.com/*/scoreboard*' => fn () => Http::response($this->espnScoreboard()),
-            'site.api.espn.com/*/teams/*/roster*' => fn () => Http::response(['athletes' => []]),
-            'site.api.espn.com/*/summary*' => fn () => Http::response($this->summary, $this->summaryStatus),
+            'site.web.api.espn.com/*/scoreboard*' => fn () => Http::response($this->espnScoreboard()),
+            'site.web.api.espn.com/*/teams/*/roster*' => fn () => Http::response(['athletes' => []]),
+            'site.web.api.espn.com/*/summary*' => fn () => Http::response($this->summary, $this->summaryStatus),
         ]);
     }
 

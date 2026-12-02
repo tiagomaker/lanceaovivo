@@ -25,18 +25,18 @@ class StandingsTest extends TestCase
         Http::preventStrayRequests();
 
         Http::fake([
-            'site.api.espn.com/apis/v2/sports/soccer/bra.1/standings*' => fn () => Http::response($this->table([
+            'site.web.api.espn.com/apis/v2/sports/soccer/bra.1/standings*' => fn () => Http::response($this->table([
                 ['1', 'Alvorada FC', 'ALV', 60, 18, 10],
                 ['2', 'Porto Sul', 'POR', 58, 18, 8],
                 ['3', 'Cidade Nova', 'CNV', 58, 17, 3],
                 ['4', 'Vila Rica', 'VRI', 30, 8, 1],
             ])),
-            'site.api.espn.com/apis/v2/sports/soccer/conmebol.libertadores/standings*' => Http::response(['name' => 'Libertadores', 'children' => [
+            'site.web.api.espn.com/apis/v2/sports/soccer/conmebol.libertadores/standings*' => Http::response(['name' => 'Libertadores', 'children' => [
                 ['name' => 'Grupo A', 'standings' => ['entries' => [$this->entry('10', 'Alvorada FC', 'ALV', 1, 9, 5, 4)]]],
                 ['name' => 'Grupo B', 'standings' => ['entries' => [$this->entry('20', 'Outro', 'OUT', 1, 7, 2, 4)]]],
             ]]),
-            'site.api.espn.com/apis/v2/sports/soccer/bra.copa_do_brazil/standings*' => Http::response(['name' => 'Copa', 'children' => []]),
-            'site.api.espn.com/apis/site/v2/sports/soccer/*/scoreboard*' => fn () => Http::response(['events' => $this->live]),
+            'site.web.api.espn.com/apis/v2/sports/soccer/bra.copa_do_brazil/standings*' => Http::response(['name' => 'Copa', 'children' => []]),
+            'site.web.api.espn.com/apis/site/v2/sports/soccer/*/scoreboard*' => fn () => Http::response(['events' => $this->live]),
         ]);
     }
 

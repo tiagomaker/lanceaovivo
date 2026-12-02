@@ -18,7 +18,9 @@ return [
     'providers' => [
         'espn' => [
             'label' => 'ESPN',
-            'base_url' => env('FEEDS_ESPN_BASE_URL', 'https://site.api.espn.com/apis/site/v2/sports/soccer'),
+            // site.web.api is the host espn.com itself calls. ESPN's CDN refuses
+            // site.api to many hosting providers' servers, but not this one.
+            'base_url' => env('FEEDS_ESPN_BASE_URL', 'https://site.web.api.espn.com/apis/site/v2/sports/soccer'),
         ],
         'ge' => ['label' => 'ge'],
         'uol' => ['label' => 'UOL'],
@@ -34,7 +36,7 @@ return [
     | applied on top of it and refreshed every `live_ttl` seconds.
     */
     'standings' => [
-        'base_url' => env('FEEDS_ESPN_STANDINGS_URL', 'https://site.api.espn.com/apis/v2/sports/soccer'),
+        'base_url' => env('FEEDS_ESPN_STANDINGS_URL', 'https://site.web.api.espn.com/apis/v2/sports/soccer'),
         'ttl' => 300,
         'live_ttl' => 45,
 
