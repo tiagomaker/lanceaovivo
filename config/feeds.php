@@ -28,6 +28,39 @@ return [
     | Competitions offered on the "Buscar jogos" screen. Keys are ESPN league
     | slugs; any other slug also works when importing by link.
     */
+    /*
+    | League tables ("Classificação" on the match page). The table is cached
+    | for `ttl` seconds; while one of its matches is live, the live scores are
+    | applied on top of it and refreshed every `live_ttl` seconds.
+    */
+    'standings' => [
+        'base_url' => env('FEEDS_ESPN_STANDINGS_URL', 'https://site.api.espn.com/apis/v2/sports/soccer'),
+        'ttl' => 300,
+        'live_ttl' => 45,
+
+        // Zones for leagues whose table comes without them: [from, to, label, colour].
+        'zones' => [
+            'bra.1' => [[17, 20, 'Rebaixamento', '#ef4444']],
+            'bra.2' => [[1, 4, 'Acesso à Série A', '#22c55e'], [17, 20, 'Rebaixamento', '#ef4444']],
+        ],
+
+        // Matches imported from ge or UOL, or created by hand, find their
+        // table by competition name (compared without accents or case).
+        'aliases' => [
+            'bra.1' => ['brasileirao', 'brasileirao serie a', 'campeonato brasileiro', 'campeonato brasileiro serie a', 'serie a'],
+            'bra.2' => ['brasileirao serie b', 'campeonato brasileiro serie b', 'serie b'],
+            'conmebol.libertadores' => ['libertadores', 'copa libertadores', 'conmebol libertadores'],
+            'conmebol.sudamericana' => ['sul americana', 'copa sul americana', 'sudamericana'],
+            'eng.1' => ['premier league', 'campeonato ingles'],
+            'esp.1' => ['la liga', 'laliga', 'campeonato espanhol'],
+            'ita.1' => ['serie a italia', 'campeonato italiano'],
+            'ger.1' => ['bundesliga', 'campeonato alemao'],
+            'fra.1' => ['ligue 1', 'campeonato frances'],
+            'por.1' => ['primeira liga', 'liga portugal', 'campeonato portugues'],
+            'uefa.champions' => ['champions league', 'liga dos campeoes'],
+        ],
+    ],
+
     'leagues' => [
         'bra.1' => 'Brasileirão Série A',
         'bra.2' => 'Brasileirão Série B',

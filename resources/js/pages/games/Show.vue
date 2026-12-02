@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Head, Link, usePoll } from '@inertiajs/vue3';
 import { useEchoPublic } from '@laravel/echo-vue';
 import { ChevronLeft } from '@lucide/vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
@@ -10,6 +10,7 @@ import GoalOverlay from '@/components/match/GoalOverlay.vue';
 import PitchLineup from '@/components/match/PitchLineup.vue';
 import PublicShell from '@/components/match/PublicShell.vue';
 import ShareMatch from '@/components/match/ShareMatch.vue';
+import StandingsTable from '@/components/match/StandingsTable.vue';
 import StatsBars from '@/components/match/StatsBars.vue';
 import TeamCrest from '@/components/match/TeamCrest.vue';
 import { useLiveFallback } from '@/composables/useLiveFallback';
@@ -24,6 +25,7 @@ import type {
     FanChoices,
     FanInteractions,
     GamePayload,
+    Standings,
     Team,
     WinnerChoice,
 } from '@/types';
@@ -34,6 +36,8 @@ const props = defineProps<{
     mine: FanChoices;
     reactionEmojis: Record<string, string>;
     pushKey: string | null;
+    /** Deferred: undefined while loading, null when the competition has no table. */
+    standings?: Standings | null;
 }>();
 
 const game = ref<GamePayload>(props.game);
@@ -53,6 +57,18 @@ useEchoPublic<{ game: GamePayload }>(
 );
 
 useLiveFallback(['game', 'interactions']);
+
+/* League table: refreshed every minute while this match or the round is live. */
+const standingsPoll = usePoll(
+    60_000,
+    { only: ['standings'] },
+    { autoStart: false },
+);
+watch(
+    () => !!props.standings && (props.standings.live || game.value.is_live),
+    (live) => (live ? standingsPoll.start() : standingsPoll.stop()),
+    { immediate: true },
+);
 
 /* Polls and reactions from the people watching. */
 const interactions = ref<FanInteractions>(props.interactions);
@@ -170,6 +186,7 @@ const allTabs = [
     { id: 'torcida', label: 'Torcida' },
     { id: 'escalacoes', label: 'Escalações' },
     { id: 'estatisticas', label: 'Estatísticas' },
+    { id: 'tabela', label: 'Tabela' },
 ] as const;
 
 type TabId = (typeof allTabs)[number]['id'];
@@ -179,7 +196,8 @@ const tabs = computed(() =>
     allTabs.filter(
         (t) =>
             (t.id !== 'estatisticas' || game.value.show_stats) &&
-            (t.id !== 'torcida' || game.value.interactions_enabled),
+            (t.id !== 'torcida' || game.value.interactions_enabled) &&
+            (t.id !== 'tabela' || !!props.standings),
     ),
 );
 
@@ -391,7 +409,7 @@ function moveTab(step: number) {
             <div
                 role="tablist"
                 aria-label="Seções da partida"
-                class="mx-auto flex max-w-6xl px-2 sm:px-4"
+                class="mx-auto flex max-w-6xl [scrollbar-width:none] overflow-x-auto px-2 sm:px-4"
             >
                 <button
                     v-for="t in tabs"
@@ -402,7 +420,7 @@ function moveTab(step: number) {
                     :aria-selected="tab === t.id"
                     :aria-controls="`panel-${t.id}`"
                     :tabindex="tab === t.id ? 0 : -1"
-                    class="relative flex-1 px-2 py-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-flood"
+                    class="relative flex-1 shrink-0 px-3 py-3 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-flood"
                     :class="
                         tab === t.id
                             ? 'text-chalk'
@@ -445,7 +463,7 @@ function moveTab(step: number) {
                 />
             </div>
 
-            <div class="space-y-10 lg:sticky lg:top-24 lg:self-start">
+            <div class="space-y-10">
                 <div
                     v-if="game.interactions_enabled"
                     id="panel-torcida"
@@ -492,6 +510,16 @@ function moveTab(step: number) {
                         Estatísticas
                     </h2>
                     <StatsBars :game="game" />
+                </div>
+                <div
+                    v-if="standings"
+                    id="panel-tabela"
+                    role="tabpanel"
+                    aria-labelledby="tab-tabela"
+                    class="lg:block"
+                    :class="{ hidden: tab !== 'tabela' }"
+                >
+                    <StandingsTable :standings="standings" />
                 </div>
             </div>
         </div>

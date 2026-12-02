@@ -58,6 +58,7 @@ class EspnProvider implements FeedProvider
 
             $state = $event['status']['type']['state'] ?? 'pre';
             $team = fn (array $c) => [
+                'id' => (string) ($c['team']['id'] ?? ''),
                 'name' => (string) ($c['team']['displayName'] ?? $c['team']['name'] ?? '?'),
                 'short_name' => $this->shortName($c['team'] ?? []),
                 'logo' => $c['team']['logo'] ?? ($c['team']['logos'][0]['href'] ?? null),

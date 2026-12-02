@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- League table on the match page ("Classificação", the "Tabela" tab on phones), from ESPN, with the match's teams highlighted, zones and group stages. While the round is being played, live scores are applied on top ("if it ended now"), with up and down arrows, refreshed every minute.
 - Readable match addresses: `/5/gremio-x-mirassol-campeonato-brasileiro`. The old `/jogos/5` links and outdated slugs redirect there permanently.
 - Crowd features on the public match page: a "Quem vence?" poll, a "Craque do jogo" vote from the second half on and emoji reactions under each lance, counted live over Reverb. The narrator follows the numbers in a new **Torcida** card and can switch them off per match.
 - Goal alerts with Web Push: "Avisar gols no celular" follows one match, and every goal (typed or imported) sends a notification. `php artisan push:keys` generates the VAPID keys; the Docker image creates them on first boot.

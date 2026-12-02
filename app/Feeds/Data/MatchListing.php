@@ -9,8 +9,8 @@ final readonly class MatchListing
 {
     /**
      * @param  'pre'|'in'|'post'  $state
-     * @param  array{name: string, short_name: string, logo: string|null, score: int|null}  $home
-     * @param  array{name: string, short_name: string, logo: string|null, score: int|null}  $away
+     * @param  array{id: string, name: string, short_name: string, logo: string|null, score: int|null}  $home
+     * @param  array{id: string, name: string, short_name: string, logo: string|null, score: int|null}  $away
      */
     public function __construct(
         public string $provider,

@@ -184,3 +184,46 @@ export type FanChoices = {
 };
 
 export type GoalAlerts = { enabled: boolean; followers: number };
+
+export type StandingsRow = {
+    team_id: string;
+    name: string;
+    short_name: string;
+    logo: string | null;
+    rank: number;
+    official_rank: number;
+    change: number;
+    played: number;
+    wins: number;
+    draws: number;
+    losses: number;
+    goals_for: number;
+    goals_against: number;
+    goal_diff: number;
+    points: number;
+    zone: { label: string; color: string } | null;
+    /** Set while the team is playing: the table counts this score. */
+    live: {
+        for: number;
+        against: number;
+        opponent: string;
+        clock: string;
+        home: boolean;
+        result: 'win' | 'draw' | 'loss';
+    } | null;
+    side: Side | null;
+};
+
+export type Standings = {
+    league: string;
+    name: string;
+    season: string | null;
+    live: boolean;
+    groups: {
+        name: string | null;
+        rows: StandingsRow[];
+        has_match_team: boolean;
+    }[];
+    zones: { label: string; color: string }[];
+    updated_at: string;
+};

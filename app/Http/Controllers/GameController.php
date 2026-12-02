@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Feeds\Standings;
 use App\Jobs\SendGoalNotification;
 use App\Models\EventReaction;
 use App\Models\Game;
@@ -30,6 +31,8 @@ class GameController extends Controller
             'mine' => fn () => FanInteractions::mine($game, Visitor::id($request)),
             'reactionEmojis' => EventReaction::EMOJIS,
             'pushKey' => SendGoalNotification::enabled() ? config('push.public_key') : null,
+            // Comes after the page shows: it waits on ESPN. rescue: a failure only hides the table.
+            'standings' => Inertia::defer(fn () => app(Standings::class)->forGame($game), 'standings', rescue: true),
         ])->withViewData(['meta' => MatchMeta::forGame($game)]);
     }
 

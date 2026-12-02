@@ -55,7 +55,7 @@ class GameImporter
             $game = Game::create([
                 'home_team_id' => $home->id,
                 'away_team_id' => $away->id,
-                'competition' => mb_substr($snapshot->competition ?? config("feeds.leagues.{$league}", 'Futebol'), 0, 80),
+                'competition' => mb_substr($snapshot->competition ?? config('feeds.leagues', [])[$league] ?? 'Futebol', 0, 80),
                 'round' => $snapshot->round ? mb_substr($snapshot->round, 0, 40) : null,
                 'venue' => $snapshot->venue ? mb_substr($snapshot->venue, 0, 80) : null,
                 'referee' => $snapshot->referee ? mb_substr($snapshot->referee, 0, 80) : null,
