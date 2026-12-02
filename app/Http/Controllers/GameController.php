@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Feeds\Standings;
 use App\Jobs\SendGoalNotification;
+use App\Models\Channel;
 use App\Models\EventReaction;
 use App\Models\Game;
 use App\Support\FanInteractions;
@@ -16,17 +17,34 @@ use Inertia\Response;
 
 class GameController extends Controller
 {
+    /** Main site: /5/gremio-x-mirassol-campeonato-brasileiro */
     public function show(Request $request, Game $game, ?string $slug = null): Response|RedirectResponse
     {
-        // One address per match: a missing or outdated slug (a team renamed) moves to the current one.
-        if ($slug !== $game->slug()) {
+        return $this->render($request, $game);
+    }
+
+    /** A channel's game: meu.lanceaovivo.com.br/canal/5/gremio-x-mirassol */
+    public function showInChannel(Request $request, Channel $channel, Game $game, ?string $slug = null): Response|RedirectResponse
+    {
+        return $this->render($request, $game);
+    }
+
+    private function render(Request $request, Game $game): Response|RedirectResponse
+    {
+        abort_if($game->channel?->isSuspended(), 404);
+
+        // One address per match: a missing or outdated slug (a team renamed), the
+        // wrong domain or the wrong channel moves to the current one.
+        $canonical = $game->publicUrl();
+        if ($request->url() !== $canonical) {
             $query = $request->getQueryString();
 
-            return redirect($game->publicUrl().($query ? "?{$query}" : ''), 301);
+            return redirect($canonical.($query ? "?{$query}" : ''), 301);
         }
 
         return Inertia::render('games/Show', [
             'game' => $game->toPayload(),
+            'channel' => $game->channel?->toSummary(),
             'interactions' => fn () => FanInteractions::tallies($game),
             'mine' => fn () => FanInteractions::mine($game, Visitor::id($request)),
             'reactionEmojis' => EventReaction::EMOJIS,

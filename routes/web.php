@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ChannelController as AdminChannelController;
 use App\Http\Controllers\Admin\GameController as AdminGameController;
 use App\Http\Controllers\Admin\GameEventController;
 use App\Http\Controllers\Admin\GameFeedController;
@@ -15,8 +16,26 @@ use App\Http\Controllers\FanController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\GameShareImageController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Hosted\ChannelController;
+use App\Http\Controllers\Hosted\LandingController;
+use App\Http\Controllers\Hosted\RegisterController;
 use App\Http\Controllers\PushSubscriptionController;
+use App\Http\Middleware\EnsureChannelAccess;
+use App\Models\Channel;
+use App\Support\Hosted;
 use Illuminate\Support\Facades\Route;
+
+// The hosted domain (meu.lanceaovivo.com.br): channels people sign up for.
+// Its panel, login and settings are the same routes as the main site's; the
+// account decides which channel they work on.
+Route::domain(Hosted::domain())->group(function () {
+    Route::get('/', LandingController::class)->name('hosted.home');
+
+    Route::middleware('guest')->group(function () {
+        Route::get('cadastro', [RegisterController::class, 'create'])->name('hosted.register');
+        Route::post('cadastro', [RegisterController::class, 'store'])->middleware('throttle:10,10')->name('hosted.register.store');
+    });
+});
 
 Route::get('/', HomeController::class)->name('home');
 // Old address of the match page; links shared before the readable URLs keep working.
@@ -34,7 +53,7 @@ Route::middleware('throttle:60,1')->prefix('jogos/{game}')->name('games.')->grou
     Route::delete('avisos', [PushSubscriptionController::class, 'destroy'])->name('push.destroy');
 });
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', EnsureChannelAccess::class])->group(function () {
     Route::get('dashboard', AdminHomeController::class)->name('dashboard');
 
     Route::prefix('admin')->name('admin.')->group(function () {
@@ -83,6 +102,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::delete('jogadores/{player}', [PlayerController::class, 'destroy'])->name('players.destroy');
         });
 
+        Route::middleware('can:manage_channels')->group(function () {
+            Route::get('canais', [AdminChannelController::class, 'index'])->name('channels.index');
+            Route::put('canais/{channel}/suspender', [AdminChannelController::class, 'suspend'])->name('channels.suspend');
+            Route::put('canais/{channel}/reativar', [AdminChannelController::class, 'restore'])->name('channels.restore');
+            Route::delete('canais/{channel}', [AdminChannelController::class, 'destroy'])->name('channels.destroy');
+        });
+
         Route::middleware('can:manage_users')->group(function () {
             Route::get('usuarios', [UserController::class, 'index'])->name('users.index');
             Route::get('usuarios/novo', [UserController::class, 'create'])->name('users.create');
@@ -95,6 +121,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+
+// A channel's pages: meu.lanceaovivo.com.br/canal and /canal/5/gremio-x-mirassol.
+// Near the end, so the panel and login paths above win on that domain too.
+Route::domain(Hosted::domain())->group(function () {
+    Route::get('{channel:slug}', ChannelController::class)
+        ->where('channel', Channel::routePattern())
+        ->name('channels.show');
+    Route::get('{channel:slug}/{game}/{slug?}', [GameController::class, 'showInChannel'])
+        ->where('channel', Channel::routePattern())
+        ->whereNumber('game')
+        ->where('slug', '[a-z0-9-]+')
+        ->name('channels.games.show');
+});
 
 // Public match page: /5/gremio-x-mirassol-campeonato-brasileiro. Last, so it never shadows other routes.
 Route::get('{game}/{slug?}', [GameController::class, 'show'])

@@ -18,7 +18,7 @@ const marks = {
 };
 
 const pageUrl = computed(
-    () => `${window.location.origin}${matchUrl(props.game).url}`,
+    () => `${window.location.origin}${matchUrl(props.game)}`,
 );
 
 /* What the message says depends on the moment: kickoff time, live score or result. */

@@ -4,12 +4,16 @@ namespace App\Providers;
 
 use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
+use App\Models\User;
+use App\Support\Hosted;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
@@ -41,6 +45,26 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
+
+        // Main site accounts sign in on the main domain, channel accounts on the
+        // hosted one: the same e-mail and password elsewhere is just wrong.
+        Fortify::authenticateUsing(function (Request $request): ?User {
+            $user = User::query()->where('email', (string) $request->input(Fortify::username()))->first();
+
+            if (! $user || ! Hash::check((string) $request->input('password'), $user->password)) {
+                return null;
+            }
+
+            if (($user->channel_id !== null) !== Hosted::is($request)) {
+                return null;
+            }
+
+            if ($user->channel?->isSuspended()) {
+                throw ValidationException::withMessages([Fortify::username() => 'Este canal está suspenso. Fale com o Lance ao Vivo.']);
+            }
+
+            return $user;
+        });
     }
 
     /**
@@ -50,6 +74,7 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::loginView(fn (Request $request) => Inertia::render('auth/Login', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
+            'canRegister' => Hosted::is($request),
             'status' => $request->session()->get('status'),
         ]));
 

@@ -4,6 +4,10 @@ import { computed } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import ConnectionPill from '@/components/match/ConnectionPill.vue';
 import { dashboard, home, login } from '@/routes';
+import type { ChannelSummary } from '@/types';
+
+// A channel's pages carry its name; the logo then leads to the channel.
+defineProps<{ channel?: ChannelSummary | null }>();
 
 const page = usePage();
 const signedIn = computed(() => Boolean(page.props.auth?.user));
@@ -25,13 +29,20 @@ const signedIn = computed(() => Boolean(page.props.auth?.user));
                 class="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6"
             >
                 <Link
-                    :href="home()"
-                    class="group flex items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flood"
+                    :href="channel ? channel.url : home()"
+                    class="group flex min-w-0 items-center gap-2.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flood"
                 >
                     <AppLogoIcon
-                        class="size-7 text-flood transition-transform duration-500 group-hover:rotate-[72deg]"
+                        class="size-7 shrink-0 text-flood transition-transform duration-500 group-hover:rotate-[72deg]"
                     />
                     <span
+                        v-if="channel"
+                        class="truncate font-display text-2xl leading-none font-extrabold tracking-wide"
+                    >
+                        {{ channel.name }}
+                    </span>
+                    <span
+                        v-else
                         class="font-display text-2xl leading-none font-extrabold tracking-wide whitespace-nowrap"
                     >
                         Lance<span class="text-chalk/55"> ao </span>Vivo
@@ -58,7 +69,17 @@ const signedIn = computed(() => Boolean(page.props.auth?.user));
             <div
                 class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-chalk/50 sm:px-6"
             >
-                <span>Lance ao Vivo. Narração escrita, minuto a minuto.</span>
+                <span v-if="channel"
+                    >{{ channel.name }} narra no
+                    <Link
+                        :href="home()"
+                        class="underline-offset-4 hover:text-chalk hover:underline"
+                        >Lance ao Vivo</Link
+                    >. Crie o seu canal também.</span
+                >
+                <span v-else
+                    >Lance ao Vivo. Narração escrita, minuto a minuto.</span
+                >
                 <ConnectionPill class="sm:hidden" />
                 <span>Horários de Brasília</span>
             </div>

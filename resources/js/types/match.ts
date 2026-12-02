@@ -91,6 +91,8 @@ export type GameSummary = {
     id: number;
     /** Readable part of the public address: gremio-x-mirassol-campeonato-brasileiro */
     slug: string;
+    /** Path of the public match page, on the game's own domain. */
+    url: string;
     competition: string;
     round: string | null;
     venue: string | null;
@@ -226,4 +228,15 @@ export type Standings = {
     }[];
     zones: { label: string; color: string }[];
     updated_at: string;
+};
+
+/** A channel: someone's own broadcasts at meu.lanceaovivo.com.br/slug. */
+export type ChannelSummary = {
+    id: number;
+    name: string;
+    slug: string;
+    /** Absolute address of the channel's public page. */
+    url: string;
+    /** "meu.lanceaovivo.com.br/slug", for display. */
+    address: string;
 };

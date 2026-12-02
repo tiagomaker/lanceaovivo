@@ -16,13 +16,15 @@ defineOptions({
     layout: {
         title: 'Entrar no painel',
         description:
-            'Acesso dos narradores. Use o e-mail e a senha cadastrados pelo administrador.',
+            'Acesso de narradores e equipes. Use o e-mail e a senha da sua conta.',
     },
 });
 
 defineProps<{
     status?: string;
     canResetPassword: boolean;
+    /** Only the hosted domain has public sign-up. */
+    canRegister: boolean;
 }>();
 </script>
 
@@ -95,6 +97,13 @@ defineProps<{
                 <Spinner v-if="processing" />
                 Entrar
             </Button>
+
+            <p v-if="canRegister" class="text-center text-sm text-chalk/70">
+                Ainda não tem um canal?
+                <TextLink href="/cadastro" class="text-chalk" :tabindex="6"
+                    >Criar meu canal</TextLink
+                >
+            </p>
         </div>
     </Form>
 </template>

@@ -1,5 +1,6 @@
 import type { Directive } from 'vue';
 import type { Auth } from '@/types/auth';
+import type { ChannelSummary } from '@/types/match';
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -19,6 +20,10 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            /** The signed-in user's channel; null on the main site. */
+            channel: ChannelSummary | null;
+            /** The domain channels live on, and whether this page is on it. */
+            hosted: { domain: string; active: boolean };
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

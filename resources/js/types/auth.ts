@@ -4,7 +4,7 @@ export type Permission =
     | 'manage_teams'
     | 'manage_users';
 
-export type Ability = Permission | 'view_games';
+export type Ability = Permission | 'view_games' | 'manage_channels';
 
 export type PermissionOption = {
     key: Permission;
@@ -20,6 +20,7 @@ export type User = {
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
     is_master: boolean;
+    channel_id: number | null;
     permissions: Permission[] | null;
     created_at: string;
     updated_at: string;

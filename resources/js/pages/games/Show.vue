@@ -22,6 +22,7 @@ import { home } from '@/routes';
 import { react as reactRoute } from '@/routes/games';
 import { mvp as mvpRoute, winner as winnerRoute } from '@/routes/games/vote';
 import type {
+    ChannelSummary,
     FanChoices,
     FanInteractions,
     GamePayload,
@@ -36,6 +37,8 @@ const props = defineProps<{
     mine: FanChoices;
     reactionEmojis: Record<string, string>;
     pushKey: string | null;
+    /** The channel the game belongs to; null on the main site. */
+    channel: ChannelSummary | null;
     /** Deferred: undefined while loading, null when the competition has no table. */
     standings?: Standings | null;
 }>();
@@ -222,7 +225,7 @@ function moveTab(step: number) {
 <template>
     <Head :title="title" />
 
-    <PublicShell>
+    <PublicShell :channel="channel">
         <GoalOverlay :team="celebrating" :score="score" />
 
         <!-- Scoreboard -->
@@ -234,7 +237,7 @@ function moveTab(step: number) {
                     class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-chalk/70"
                 >
                     <Link
-                        :href="home()"
+                        :href="channel ? channel.url : home()"
                         class="-my-1.5 -ml-1.5 inline-flex items-center gap-1 rounded-md px-1.5 py-2.5 hover:text-chalk focus-visible:outline-2 focus-visible:outline-flood"
                     >
                         <ChevronLeft class="size-4" aria-hidden="true" />

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\ChannelLimits;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -18,6 +19,7 @@ class UserController extends Controller
     {
         return Inertia::render('admin/users/Index', [
             'users' => User::query()
+                ->inChannel($request->user()->channel_id)
                 ->orderByDesc('is_master')
                 ->orderBy('name')
                 ->get()
@@ -36,6 +38,12 @@ class UserController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        if ($limit = ChannelLimits::reached($request->user(), 'members')) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => $limit]);
+
+            return back();
+        }
+
         $data = $this->validated($request);
 
         $user = new User;
@@ -46,6 +54,8 @@ class UserController extends Controller
             'permissions' => $data['permissions'],
         ]);
         $user->email_verified_at = now();
+        // Joins the channel of whoever invited them (or the main site).
+        $user->channel_id = $request->user()->channel_id;
         $user->save();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "{$user->name} já pode entrar no painel."]);

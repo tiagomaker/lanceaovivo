@@ -2,7 +2,9 @@
 import { usePage } from '@inertiajs/vue3';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 
-const name = usePage().props.name;
+const page = usePage();
+// A channel's panel carries the channel's name; the main panel the app's.
+const name = page.props.channel?.name ?? page.props.name;
 </script>
 
 <template>
@@ -19,5 +21,10 @@ const name = usePage().props.name;
         <span class="mb-0.5 truncate leading-tight font-semibold">{{
             name
         }}</span>
+        <span
+            v-if="page.props.channel"
+            class="truncate text-xs leading-tight opacity-70"
+            >no Lance ao Vivo</span
+        >
     </div>
 </template>

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\User;
+use App\Support\Hosted;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -37,7 +38,7 @@ class HandleInertiaRequests extends Middleware
     public function share(Request $request): array
     {
         $user = $request->user();
-        $abilities = [...array_keys(User::PERMISSIONS), 'view_games'];
+        $abilities = [...array_keys(User::PERMISSIONS), 'view_games', 'manage_channels'];
 
         return [
             ...parent::share($request),
@@ -48,6 +49,9 @@ class HandleInertiaRequests extends Middleware
                     ->mapWithKeys(fn (string $ability) => [$ability => $user?->can($ability) ?? false])
                     ->all(),
             ],
+            // Where the panel's "public page" link goes: the user's channel, or the main site.
+            'channel' => fn () => $user?->channel?->toSummary(),
+            'hosted' => fn () => ['domain' => Hosted::domain(), 'active' => Hosted::is($request)],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

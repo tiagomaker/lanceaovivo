@@ -7,12 +7,14 @@ import PublicShell from '@/components/match/PublicShell.vue';
 import TeamCrest from '@/components/match/TeamCrest.vue';
 import { useLiveFallback } from '@/composables/useLiveFallback';
 import { formatKickoff, matchUrl } from '@/lib/match';
-import type { GameSummary } from '@/types';
+import type { ChannelSummary, GameSummary } from '@/types';
 
 const props = defineProps<{
     live: GameSummary[];
     upcoming: GameSummary[];
     finished: GameSummary[];
+    /** A channel's page lists only its games; null is the main site. */
+    channel: ChannelSummary | null;
 }>();
 
 /*
@@ -33,12 +35,16 @@ function seed() {
 seed();
 watch(() => [props.live, props.upcoming, props.finished], seed);
 
-useEchoPublic<{ game: GameSummary }>('games', '.game.summary', ({ game }) => {
-    const next = new Map(games.value);
+useEchoPublic<{ game: GameSummary }>(
+    props.channel ? `channel.${props.channel.id}.games` : 'games',
+    '.game.summary',
+    ({ game }) => {
+        const next = new Map(games.value);
 
-    next.set(game.id, game);
-    games.value = next;
-});
+        next.set(game.id, game);
+        games.value = next;
+    },
+);
 
 useLiveFallback(['live', 'upcoming', 'finished']);
 
@@ -65,15 +71,28 @@ const nothingYet = computed(() => all.value.length === 0);
 </script>
 
 <template>
-    <Head :title="live.length ? `${live.length} ao vivo` : 'Jogos'" />
+    <Head
+        :title="
+            [
+                live.length ? `${live.length} ao vivo` : '',
+                channel?.name ?? 'Jogos',
+            ]
+                .filter(Boolean)
+                .join(' · ')
+        "
+    />
 
-    <PublicShell>
+    <PublicShell :channel="channel">
         <section class="pitch-stripes border-b border-white/[0.08] bg-pitch">
             <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
                 <h1
-                    class="max-w-3xl font-display text-[clamp(2.6rem,7vw,4.75rem)] leading-[0.95] font-black"
+                    class="max-w-3xl font-display text-[clamp(2.6rem,7vw,4.75rem)] leading-[0.95] font-black text-balance"
                 >
-                    Cada lance, no minuto em que acontece.
+                    {{
+                        channel
+                            ? channel.name
+                            : 'Cada lance, no minuto em que acontece.'
+                    }}
                 </h1>
                 <p class="mt-4 max-w-xl text-lg text-chalk/75">
                     Placar, escalações e narração escrita das partidas,
@@ -250,8 +269,9 @@ const nothingYet = computed(() => all.value.length === 0);
                     Ainda não há jogos marcados
                 </h2>
                 <p class="mt-2 max-w-md text-chalk/70">
-                    Quando a equipe de narração cadastrar uma partida, ela
-                    aparece aqui com placar e lances em tempo real.
+                    Quando {{ channel ? channel.name : 'a equipe de narração' }}
+                    cadastrar uma partida, ela aparece aqui com placar e lances
+                    em tempo real.
                 </p>
             </div>
         </div>

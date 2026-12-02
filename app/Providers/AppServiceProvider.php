@@ -40,7 +40,10 @@ class AppServiceProvider extends ServiceProvider
      */
     protected function configurePermissions(): void
     {
-        Gate::before(fn (User $user): ?bool => $user->is_master ? true : null);
+        // A master passes every check of its own panel (main site or channel);
+        // overseeing channels belongs to the main site's master alone.
+        Gate::before(fn (User $user, string $ability): ?bool => $user->is_master && $ability !== 'manage_channels' ? true : null);
+        Gate::define('manage_channels', fn (User $user): bool => $user->is_master && $user->channel_id === null);
 
         foreach (array_keys(User::PERMISSIONS) as $permission) {
             Gate::define($permission, fn (User $user): bool => $user->hasPermission($permission));

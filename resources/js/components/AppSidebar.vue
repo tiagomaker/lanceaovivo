@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { Link, usePage } from '@inertiajs/vue3';
-import { CalendarDays, ExternalLink, Shield, Users } from '@lucide/vue';
+import {
+    CalendarDays,
+    ExternalLink,
+    RadioTower,
+    Shield,
+    Users,
+} from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
@@ -16,6 +22,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard, home } from '@/routes';
+import { index as channels } from '@/routes/admin/channels';
 import { index as games } from '@/routes/admin/games';
 import { index as teams } from '@/routes/admin/teams';
 import { index as users } from '@/routes/admin/users';
@@ -37,15 +44,30 @@ const mainNavItems = computed<NavItem[]>(() => {
     }
 
     if (can.manage_users) {
-        items.push({ title: 'Usuários', href: users(), icon: Users });
+        items.push({
+            title: page.props.channel ? 'Equipe' : 'Usuários',
+            href: users(),
+            icon: Users,
+        });
+    }
+
+    if (can.manage_channels) {
+        items.push({ title: 'Canais', href: channels(), icon: RadioTower });
     }
 
     return items;
 });
 
-const footerNavItems: NavItem[] = [
-    { title: 'Ver site público', href: home(), icon: ExternalLink },
-];
+// A channel's team goes to the channel's page; the main site's to the home page.
+const footerNavItems = computed<NavItem[]>(() => [
+    page.props.channel
+        ? {
+              title: 'Ver página do canal',
+              href: page.props.channel.url,
+              icon: ExternalLink,
+          }
+        : { title: 'Ver site público', href: home(), icon: ExternalLink },
+]);
 </script>
 
 <template>

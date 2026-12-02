@@ -86,8 +86,8 @@ class GameEventController extends Controller
         $data = $request->validate([
             'type' => ['required', Rule::in($types)],
             'team_id' => ['nullable', 'integer', Rule::in([$game->home_team_id, $game->away_team_id])],
-            'player_id' => ['nullable', 'integer', 'exists:players,id'],
-            'related_player_id' => ['nullable', 'integer', 'exists:players,id', 'different:player_id'],
+            'player_id' => ['nullable', 'integer', Rule::exists('players', 'id')->whereIn('team_id', [$game->home_team_id, $game->away_team_id])],
+            'related_player_id' => ['nullable', 'integer', Rule::exists('players', 'id')->whereIn('team_id', [$game->home_team_id, $game->away_team_id]), 'different:player_id'],
             'period' => ['nullable', Rule::enum(GameStatus::class)],
             'minute' => ['nullable', 'integer', 'min:0', 'max:130'],
             'extra_minute' => ['nullable', 'integer', 'min:1', 'max:30'],

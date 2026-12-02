@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Game;
 use App\Models\Team;
+use App\Support\ChannelLimits;
 use App\Support\LineupBuilder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,26 +15,34 @@ use Inertia\Response;
 
 class GameController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         return Inertia::render('admin/games/Index', [
-            'games' => Game::query()->with('homeTeam', 'awayTeam')->orderByDesc('kickoff_at')->get()
+            'games' => Game::query()->inChannel($request->user()->channel_id)->with('homeTeam', 'awayTeam', 'channel')->orderByDesc('kickoff_at')->get()
                 ->map(fn (Game $game) => $game->toSummary()),
         ]);
     }
 
-    public function create(): Response
+    public function create(Request $request): Response
     {
         return Inertia::render('admin/games/Form', [
             'game' => null,
-            'teams' => $this->teamOptions(),
+            'teams' => $this->teamOptions($request),
             'formations' => $this->formations(),
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        $game = Game::create([...$this->validated($request), 'stats' => Game::defaultStats()]);
+        if ($limit = ChannelLimits::reached($request->user(), 'games')) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => $limit]);
+
+            return back();
+        }
+
+        $game = new Game([...$this->validated($request), 'stats' => Game::defaultStats()]);
+        $game->channel_id = $request->user()->channel_id;
+        $game->save();
 
         foreach ([[$game->homeTeam, $game->home_formation], [$game->awayTeam, $game->away_formation]] as [$team, $formation]) {
             $pick = LineupBuilder::suggest($team, $formation);
@@ -47,7 +56,7 @@ class GameController extends Controller
         return to_route('admin.games.live', $game);
     }
 
-    public function edit(Game $game): Response
+    public function edit(Request $request, Game $game): Response
     {
         return Inertia::render('admin/games/Form', [
             'game' => [
@@ -59,7 +68,7 @@ class GameController extends Controller
                 'away_formation' => $game->away_formation,
                 'kickoff_local' => $game->kickoff_at->timezone(config('lanceaovivo.timezone'))->format('Y-m-d\TH:i'),
             ],
-            'teams' => $this->teamOptions(),
+            'teams' => $this->teamOptions($request),
             'formations' => $this->formations(),
         ]);
     }
@@ -98,9 +107,12 @@ class GameController extends Controller
     /** @return array<string, mixed> */
     private function validated(Request $request): array
     {
+        $channelId = $request->user()->channel_id;
+        $ownTeam = Rule::exists('teams', 'id')->where(fn ($q) => $channelId === null ? $q->whereNull('channel_id') : $q->where('channel_id', $channelId));
+
         $data = $request->validate([
-            'home_team_id' => ['required', 'integer', 'exists:teams,id'],
-            'away_team_id' => ['required', 'integer', 'exists:teams,id', 'different:home_team_id'],
+            'home_team_id' => ['required', 'integer', $ownTeam],
+            'away_team_id' => ['required', 'integer', $ownTeam, 'different:home_team_id'],
             'competition' => ['required', 'string', 'max:80'],
             'round' => ['nullable', 'string', 'max:40'],
             'venue' => ['nullable', 'string', 'max:80'],
@@ -130,9 +142,9 @@ class GameController extends Controller
     }
 
     /** @return list<array<string, mixed>> */
-    private function teamOptions(): array
+    private function teamOptions(Request $request): array
     {
-        return array_values(Team::query()->withCount('players')->orderBy('name')->get()
+        return array_values(Team::query()->inChannel($request->user()->channel_id)->withCount('players')->orderBy('name')->get()
             ->map(fn (Team $team) => [...$team->toSummary(), 'players_count' => $team->players_count])
             ->all());
     }

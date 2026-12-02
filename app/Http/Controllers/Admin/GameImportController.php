@@ -9,6 +9,7 @@ use App\Feeds\FeedManager;
 use App\Feeds\GameImporter;
 use App\Http\Controllers\Controller;
 use App\Models\GameFeed;
+use App\Support\ChannelLimits;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,6 +42,7 @@ class GameImportController extends Controller
         }
 
         $imported = GameFeed::query()
+            ->whereHas('game', fn ($q) => $q->inChannel($request->user()->channel_id))
             ->where('provider', 'espn')
             ->whereIn('external_id', array_map(fn (MatchListing $m) => $m->externalId, $matches))
             ->pluck('game_id', 'external_id');
@@ -65,12 +67,19 @@ class GameImportController extends Controller
             'league' => ['nullable', 'string', Rule::in(array_keys(config('feeds.leagues')))],
         ], [], ['url' => 'link', 'external_id' => 'jogo']);
 
+        $field = filled($data['url'] ?? null) ? 'url' : 'external_id';
+        foreach (['games', 'feeds'] as $what) {
+            if ($limit = ChannelLimits::reached($request->user(), $what)) {
+                throw ValidationException::withMessages([$field => $limit]);
+            }
+        }
+
         try {
             $reference = filled($data['url'] ?? null)
                 ? $feeds->resolve($data['url'])
                 : new FeedReference('espn', $data['external_id'], $data['league'] ?? null);
 
-            ['game' => $game, 'created' => $created, 'error' => $error] = $importer->import($reference);
+            ['game' => $game, 'created' => $created, 'error' => $error] = $importer->import($reference, $request->user()->channel_id);
         } catch (FeedException $e) {
             throw ValidationException::withMessages([filled($data['url'] ?? null) ? 'url' : 'external_id' => $e->getMessage()]);
         }

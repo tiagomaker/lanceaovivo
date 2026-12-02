@@ -7,6 +7,7 @@ use App\Enums\Position;
 use App\Http\Controllers\Controller;
 use App\Models\Game;
 use App\Models\Team;
+use App\Support\ChannelLimits;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -17,10 +18,10 @@ use Inertia\Response;
 
 class TeamController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
         return Inertia::render('admin/teams/Index', [
-            'teams' => Team::query()->withCount('players')->orderBy('name')->get()
+            'teams' => Team::query()->inChannel($request->user()->channel_id)->withCount('players')->orderBy('name')->get()
                 ->map(fn (Team $team) => [...$team->toSummary(), 'players_count' => $team->players_count]),
         ]);
     }
@@ -36,7 +37,14 @@ class TeamController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        if ($limit = ChannelLimits::reached($request->user(), 'teams')) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => $limit]);
+
+            return back();
+        }
+
         $team = new Team;
+        $team->channel_id = $request->user()->channel_id;
         $team->fill($this->validated($request, $team));
         $this->applyCrest($request, $team);
         $team->save();

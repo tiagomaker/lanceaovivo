@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Position;
+use App\Models\Concerns\BelongsToChannel;
 use Carbon\CarbonImmutable;
 use Database\Factories\PlayerFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-class Player extends Model
+class Player extends Model implements BelongsToChannel
 {
     /** @use HasFactory<PlayerFactory> */
     use HasFactory;
@@ -32,6 +33,11 @@ class Player extends Model
             'number' => 'integer',
             'position' => Position::class,
         ];
+    }
+
+    public function channelId(): ?int
+    {
+        return $this->team->channel_id;
     }
 
     /** @return BelongsTo<Team, $this> */

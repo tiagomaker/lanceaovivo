@@ -26,15 +26,29 @@ class TeamResolver
     /** @var array<int, array<string, Player>> team id => external id => player, for this run */
     private array $linked = [];
 
+    /** Whose teams to look in and create: a channel's, or the main site's (null). */
+    private ?int $channelId = null;
+
     public function __construct(private readonly CrestDownloader $crests) {}
+
+    public function inChannel(?int $channelId): static
+    {
+        if ($channelId !== $this->channelId) {
+            $this->channelId = $channelId;
+            $this->squads = [];
+            $this->linked = [];
+        }
+
+        return $this;
+    }
 
     public function team(TeamData $data): Team
     {
-        $team = Team::query()->where('external_id', $data->externalId)->first();
+        $team = Team::query()->inChannel($this->channelId)->where('external_id', $data->externalId)->first();
 
         if (! $team) {
             $wanted = $this->normalize($data->name);
-            $team = Team::query()->get()->first(fn (Team $t) => $this->normalize($t->name) === $wanted);
+            $team = Team::query()->inChannel($this->channelId)->get()->first(fn (Team $t) => $this->normalize($t->name) === $wanted);
             if ($team && $team->external_id === null) {
                 $team->forceFill(['external_id' => $data->externalId])->save();
             }
@@ -49,6 +63,7 @@ class TeamResolver
                 'crest_link' => $data->logoUrl,
             ]);
             $team->external_id = $data->externalId;
+            $team->channel_id = $this->channelId;
             $team->save();
         }
 

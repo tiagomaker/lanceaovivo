@@ -25,6 +25,8 @@ class SyncFeeds extends Command
             ->with('game')
             ->when($this->option('game'), fn ($q, $game) => $q->where('game_id', $game))
             ->unless($this->option('game'), fn ($q) => $q->where('enabled', true))
+            // A suspended channel's matches stop following their source.
+            ->whereDoesntHave('game.channel', fn ($q) => $q->whereNotNull('suspended_at'))
             ->unless($this->option('game') || $this->option('all'), fn ($q) => $q->where(
                 fn ($q) => $q->whereNull('next_sync_at')->orWhere('next_sync_at', '<=', now()),
             ))

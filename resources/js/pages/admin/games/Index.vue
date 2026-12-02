@@ -240,7 +240,7 @@ const LiveClock = defineComponent({
                                 class="size-8"
                             >
                                 <a
-                                    :href="matchUrl(game).url"
+                                    :href="matchUrl(game)"
                                     target="_blank"
                                     rel="noopener"
                                     aria-label="Abrir página pública"

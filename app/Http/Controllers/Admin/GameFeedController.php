@@ -8,6 +8,7 @@ use App\Feeds\FeedSynchronizer;
 use App\Http\Controllers\Controller;
 use App\Models\Game;
 use App\Models\GameFeed;
+use App\Support\ChannelLimits;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -34,9 +35,13 @@ class GameFeedController extends Controller
             ->where('provider', $reference->provider)
             ->where('external_id', $reference->externalId)
             ->where('game_id', '!=', $game->id)
+            ->whereHas('game', fn ($q) => $q->inChannel($game->channel_id))
             ->exists();
         if ($taken) {
             throw ValidationException::withMessages(['url' => 'Esse jogo da fonte já está ligado a outra partida do painel.']);
+        }
+        if (! $game->feed?->enabled && ($limit = ChannelLimits::reached($request->user(), 'feeds'))) {
+            throw ValidationException::withMessages(['url' => $limit]);
         }
 
         $game->feed()->delete();
@@ -71,6 +76,12 @@ class GameFeedController extends Controller
         }
 
         if (($data['enabled'] ?? false) && ! $feed->enabled) {
+            if ($limit = ChannelLimits::reached($request->user(), 'feeds')) {
+                Inertia::flash('toast', ['type' => 'error', 'message' => $limit]);
+
+                return back();
+            }
+
             $data += ['failures' => 0, 'last_error' => null];
             $data['next_sync_at'] = now();
         }

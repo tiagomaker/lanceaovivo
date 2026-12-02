@@ -27,6 +27,7 @@ The interface is in Brazilian Portuguese. Code, docs and commit history are in E
 - **Live everywhere.** Score, clock state, events, lineups and stats are broadcast over WebSockets with [Laravel Reverb](https://reverb.laravel.com). Open the same match on a phone and a laptop and watch both move together.
 - **Narrator panel.** One screen to run a match: start, pause and end each half, log goals, cards, substitutions and free-text plays, and fix mistakes as they happen.
 - **Automatic narration.** "Buscar jogos online" lists a competition's fixtures for any day and imports a match with its teams, squads and crests. From then on the scoreboard, clock, key events, play-by-play, lineups and stats fill in on their own every 1 or 2 minutes. You can also paste the match link from ESPN, ge or UOL. The narrator keeps typing their own lances in the same timeline, and imported lances they edit or delete stay that way. See [Automatic narration](#automatic-narration).
+- **Channels: public sign-ups.** Anyone can create a channel on the hosted domain (`meu.<your domain>/their-name`) and run their own teams, lineups and narration with everything the main site has, team members included. The main site keeps working as before; its master can suspend or delete channels.
 - **League table, live.** The match page shows the competition's table from ESPN with both teams highlighted. During the round it applies the live scores and shows where everyone would finish if the games ended now, refreshing every minute. Matches from ge, UOL or created by hand find their table by competition name.
 - **The crowd joins in.** The public page has a "Quem vence?" poll, a "Craque do jogo" vote that opens in the second half, and emoji reactions under each lance, all counted live. Visitors stay anonymous: only a keyed hash of a cookie is stored. The narrator sees the numbers in the control room and can switch it all off per match.
 - **Goal alerts on the phone.** "Avisar gols no celular" subscribes the browser to one match with Web Push. Every goal sends a notification with the score and the scorer, whether the narrator typed it or the automatic narration brought it in. On iPhone this needs the site added to the home screen first.
@@ -98,6 +99,18 @@ The first account created by the seeder is the **master**. It always has every p
 | `manage_users` | Invite people to the panel and choose what each one can do.        |
 
 Anyone with `narrate` or `manage_games` can see the match list. Permissions are enforced with Laravel gates on the routes and mirrored in the UI.
+
+## Channels
+
+The hosted domain (`HOSTED_DOMAIN`, by default `meu.` plus the host of `APP_URL`) is where public sign-ups live:
+
+- `/` explains channels and links to sign-up; `/cadastro` creates a channel and its master account, and the panel opens once the e-mail address is confirmed, so mail must be configured.
+- `/{slug}` lists a channel's games, and `/{slug}/{id}/{match-slug}` is a match page, with the same live updates, polls, alerts and previews as the main site.
+- The panel, login and settings use the same paths as on the main site. An account belongs to one domain: main site accounts sign in on the main domain, channel accounts on the hosted one, and every panel route only reaches records of the user's own channel.
+- Whoever signs up is the channel's master and can invite people with the usual permissions. Limits per channel (`CHANNEL_MAX_TEAMS`, `CHANNEL_MAX_GAMES`, `CHANNEL_MAX_MEMBERS`, `CHANNEL_MAX_FEEDS`) keep one sign-up from filling the server.
+- The main site's master sees every channel under **Canais**, and can suspend one (the page goes offline, its team is signed out and its feeds stop) or delete it with everything in it.
+
+Point the hosted domain at the same app (a DNS record and, behind a web server, the same document root). Locally, `meu.localhost` resolves to your machine in most browsers.
 
 ## Local development
 

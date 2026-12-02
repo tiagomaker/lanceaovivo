@@ -233,7 +233,7 @@ const TYPE_DOT: Partial<Record<EventTypeCode, string>> = {
                     <div class="flex items-center gap-2">
                         <ConnectionPill />
                         <a
-                            :href="matchUrl(game).url"
+                            :href="matchUrl(game)"
                             target="_blank"
                             rel="noopener"
                             class="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs text-chalk/80 hover:bg-white/10 hover:text-chalk focus-visible:ring-2 focus-visible:ring-flood focus-visible:outline-none"

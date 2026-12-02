@@ -83,10 +83,11 @@ class FeedSynchronizer
     {
         $result = ['created' => 0, 'updated' => 0, 'deleted' => 0, 'changed' => false];
         $teams = ['home' => $game->homeTeam, 'away' => $game->awayTeam];
+        $this->resolver->inChannel($game->channel_id);
 
         foreach ($teams as $side => $team) {
             $data = $snapshot->{$side};
-            if ($team->external_id === null && ! Team::query()->where('external_id', $data->externalId)->exists()) {
+            if ($team->external_id === null && ! Team::query()->inChannel($game->channel_id)->where('external_id', $data->externalId)->exists()) {
                 $team->forceFill(['external_id' => $data->externalId])->save();
             }
             $this->resolver->syncSquad($team, $data->players);

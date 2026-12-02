@@ -17,7 +17,8 @@ class GameSummaryUpdated implements ShouldBroadcastNow
     /** @return list<Channel> */
     public function broadcastOn(): array
     {
-        return [new Channel('games')];
+        // Each channel's list only hears its own games; the main site hears the rest.
+        return [new Channel($this->game->channel_id ? "channel.{$this->game->channel_id}.games" : 'games')];
     }
 
     public function broadcastAs(): string

@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\CrestShape;
+use App\Models\Concerns\BelongsToChannel;
+use App\Models\Concerns\InChannel;
 use Carbon\CarbonImmutable;
 use Database\Factories\TeamFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,6 +14,8 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * @property int $id
+ * @property int|null $channel_id
+ * @property-read Channel|null $channel
  * @property string $name
  * @property string $short_name
  * @property string|null $city
@@ -25,10 +29,10 @@ use Illuminate\Support\Facades\Storage;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-class Team extends Model
+class Team extends Model implements BelongsToChannel
 {
     /** @use HasFactory<TeamFactory> */
-    use HasFactory;
+    use HasFactory, InChannel;
 
     protected $fillable = [
         'name', 'short_name', 'city', 'coach', 'primary_color', 'secondary_color',

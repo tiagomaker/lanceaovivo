@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToChannel;
+use App\Models\Concerns\InChannel;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -14,6 +16,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 
 /**
  * @property int $id
+ * @property int|null $channel_id
+ * @property-read Channel|null $channel
  * @property string $name
  * @property string $email
  * @property CarbonImmutable|null $email_verified_at
@@ -29,14 +33,15 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  */
 #[Fillable(['name', 'email', 'password', 'permissions'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements BelongsToChannel, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, TwoFactorAuthenticatable;
+    use HasFactory, InChannel, Notifiable, TwoFactorAuthenticatable;
 
     /**
      * What a panel user can be allowed to do. The master account always has
-     * every permission and cannot be deleted.
+     * every permission and cannot be deleted. A channel's master (whoever
+     * signed it up) is master only inside that channel.
      */
     public const PERMISSIONS = [
         'narrate' => [

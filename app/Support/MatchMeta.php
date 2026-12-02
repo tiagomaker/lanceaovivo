@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Enums\EventType;
 use App\Enums\GameStatus;
+use App\Models\Channel;
 use App\Models\Game;
 use App\Models\GameEvent;
 use Illuminate\Support\Str;
@@ -83,6 +84,40 @@ final class MatchMeta
             'title' => config('app.name').': futebol narrado minuto a minuto',
             'description' => 'Placar em tempo real, narração lance a lance, escalações e estatísticas das partidas.'.$now,
             'url' => route('home'),
+            'image' => url('og-image.png'),
+            'image_alt' => config('app.name').': narração de futebol ao vivo',
+            'type' => 'website',
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public static function forChannel(Channel $channel, int $liveCount): array
+    {
+        $now = match ($liveCount) {
+            0 => '',
+            1 => ' Um jogo ao vivo agora.',
+            default => " {$liveCount} jogos ao vivo agora.",
+        };
+
+        return [
+            'document_title' => $channel->name,
+            'title' => "{$channel->name}: jogos narrados ao vivo",
+            'description' => "Placar em tempo real, narração lance a lance e escalações dos jogos de {$channel->name}.".$now,
+            'url' => $channel->url(),
+            'image' => url('og-image.png'),
+            'image_alt' => "{$channel->name} no ".config('app.name'),
+            'type' => 'website',
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public static function forHosted(): array
+    {
+        return [
+            'document_title' => 'Crie sua transmissão',
+            'title' => 'Narre seus jogos ao vivo no '.config('app.name'),
+            'description' => 'Crie seu canal de graça: cadastre times e escalações, narre lance a lance e compartilhe a página do jogo com placar em tempo real.',
+            'url' => route('hosted.home'),
             'image' => url('og-image.png'),
             'image_alt' => config('app.name').': narração de futebol ao vivo',
             'type' => 'website',

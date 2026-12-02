@@ -23,9 +23,11 @@ class GameImporter
      *
      * @throws FeedException
      */
-    public function import(FeedReference $reference): array
+    public function import(FeedReference $reference, ?int $channelId = null): array
     {
+        // Each channel imports its own copy of a match; null is the main site.
         $existing = GameFeed::query()
+            ->whereHas('game', fn ($q) => $q->inChannel($channelId))
             ->where('provider', $reference->provider)
             ->where('external_id', $reference->externalId)
             ->with('game')
@@ -39,7 +41,9 @@ class GameImporter
         $snapshot = $provider->fetch($reference->externalId, $reference->league, $reference->url);
         $league = $snapshot->league ?? $reference->league;
 
-        [$game, $feed] = DB::transaction(function () use ($reference, $snapshot, $provider, $league) {
+        $this->resolver->inChannel($channelId);
+
+        [$game, $feed] = DB::transaction(function () use ($reference, $snapshot, $provider, $league, $channelId) {
             $home = $this->resolver->team($snapshot->home);
             $away = $this->resolver->team($snapshot->away);
 
@@ -52,7 +56,7 @@ class GameImporter
             $formations = config('lanceaovivo.formations');
             $formation = fn (string $side, string $fallback) => ($f = $snapshot->lineups[$side]?->formation) && LineupBuilder::isValidFormation($f) ? $f : $fallback;
 
-            $game = Game::create([
+            $game = new Game([
                 'home_team_id' => $home->id,
                 'away_team_id' => $away->id,
                 'competition' => mb_substr($snapshot->competition ?? config('feeds.leagues', [])[$league] ?? 'Futebol', 0, 80),
@@ -65,6 +69,8 @@ class GameImporter
                 'away_formation' => $formation('away', $formations[1] ?? $formations[0]),
                 'stats' => Game::defaultStats(),
             ]);
+            $game->channel_id = $channelId;
+            $game->save();
 
             foreach ([[$home, $game->home_formation], [$away, $game->away_formation]] as [$team, $f]) {
                 $pick = LineupBuilder::suggest($team, $f);

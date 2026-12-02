@@ -6,6 +6,9 @@ use App\Enums\EventType;
 use App\Enums\GameStatus;
 use App\Events\GameSummaryUpdated;
 use App\Events\GameUpdated;
+use App\Models\Concerns\BelongsToChannel;
+use App\Models\Concerns\InChannel;
+use App\Support\Hosted;
 use Carbon\CarbonImmutable;
 use Database\Factories\GameFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -19,6 +22,8 @@ use Throwable;
 
 /**
  * @property int $id
+ * @property int|null $channel_id
+ * @property-read Channel|null $channel
  * @property int $home_team_id
  * @property int $away_team_id
  * @property string $competition
@@ -38,10 +43,10 @@ use Throwable;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-class Game extends Model
+class Game extends Model implements BelongsToChannel
 {
     /** @use HasFactory<GameFactory> */
-    use HasFactory;
+    use HasFactory, InChannel;
 
     public const STAT_KEYS = ['possession', 'shots', 'shots_on_target', 'corners', 'fouls', 'offsides'];
 
@@ -194,10 +199,28 @@ class Game extends Model
         return $slug !== '' ? $slug : 'jogo';
     }
 
-    /** The public match page: /5/gremio-x-mirassol-campeonato-brasileiro */
+    /**
+     * The public match page: /5/gremio-x-mirassol-campeonato-brasileiro on the
+     * main site, meu.lanceaovivo.com.br/canal/5/... for a channel's game.
+     */
     public function publicUrl(bool $absolute = true): string
     {
-        return route('games.show', ['game' => $this->id, 'slug' => $this->slug()], $absolute);
+        if ($this->channel_id !== null) {
+            return route('channels.games.show', [
+                'channel' => $this->channel->slug,
+                'game' => $this->id,
+                'slug' => $this->slug(),
+            ], $absolute);
+        }
+
+        $parameters = ['game' => $this->id, 'slug' => $this->slug()];
+
+        // Main-site games live on the main domain, even when asked from the hosted one.
+        if ($absolute && Hosted::is(request())) {
+            return rtrim((string) config('app.url'), '/').route('games.show', $parameters, false);
+        }
+
+        return route('games.show', $parameters, $absolute);
     }
 
     /** @return array<string, mixed> */
@@ -208,6 +231,8 @@ class Game extends Model
         return [
             'id' => $this->id,
             'slug' => $this->slug(),
+            // Path only: the page that lists the game is on the game's own domain.
+            'url' => $this->publicUrl(false),
             'competition' => $this->competition,
             'round' => $this->round,
             'venue' => $this->venue,

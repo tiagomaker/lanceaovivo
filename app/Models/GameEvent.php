@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EventType;
 use App\Enums\GameStatus;
+use App\Models\Concerns\BelongsToChannel;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,7 +26,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
-class GameEvent extends Model
+class GameEvent extends Model implements BelongsToChannel
 {
     protected $fillable = [
         'game_id', 'team_id', 'player_id', 'related_player_id',
@@ -42,6 +43,11 @@ class GameEvent extends Model
             'extra_minute' => 'integer',
             'locked' => 'boolean',
         ];
+    }
+
+    public function channelId(): ?int
+    {
+        return $this->game->channel_id;
     }
 
     /** @return BelongsTo<Game, $this> */
