@@ -9,6 +9,10 @@
 </p>
 
 <p align="center">
+  <b>Live at <a href="https://lanceaovivo.com.br">lanceaovivo.com.br</a></b> · create your own channel at <a href="https://meu.lanceaovivo.com.br">meu.lanceaovivo.com.br</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/tiagomaker/lanceaovivo/actions/workflows/tests.yml"><img src="https://github.com/tiagomaker/lanceaovivo/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
   <img src="https://img.shields.io/badge/PHP-8.4%2B-777BB4?logo=php&logoColor=white" alt="PHP 8.4+">
   <img src="https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white" alt="Laravel 13">
