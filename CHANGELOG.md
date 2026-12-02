@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Caching for heavy traffic: match pages, fan poll counts and games lists are shared between visitors for a few seconds and refreshed as soon as the narrator saves; SQLite runs in WAL mode; long browser caching for built assets, crests and icons; the unused WebSocket path no longer starts PHP. See "Running under heavy traffic" in the README.
 - Channels: public sign-ups on the hosted domain (`meu.lanceaovivo.com.br/slug`). Each channel has its own teams, games, narration and team of narrators, with the same features as the main site, separate logins and limits per channel. The main site's master can open any channel under **Canais** to edit or delete its accounts, teams and games, and suspend or delete the channel.
 - League table on the match page ("Classificação", the "Tabela" tab on phones), from ESPN, with the match's teams highlighted, zones and group stages. While the round is being played, live scores are applied on top ("if it ended now"), with up and down arrows, refreshed every minute.
 - Readable match addresses: `/5/gremio-x-mirassol-campeonato-brasileiro`. The old `/jogos/5` links and outdated slugs redirect there permanently.

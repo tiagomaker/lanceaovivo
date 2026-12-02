@@ -7,6 +7,7 @@ use App\Models\Game;
 use App\Models\Team;
 use App\Support\ChannelLimits;
 use App\Support\LineupBuilder;
+use App\Support\LiveCache;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -98,6 +99,7 @@ class GameController extends Controller
     public function destroy(Request $request, Game $game): RedirectResponse
     {
         $game->delete();
+        LiveCache::forget($game);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Jogo excluído.']);
 

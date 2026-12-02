@@ -155,6 +155,18 @@ Goal alerts need a VAPID key pair. The Docker image creates one in the data volu
 > [!NOTE]
 > Laravel Herd Lite's PHP looks for `openssl.cnf` in a folder that doesn't exist, so it can't create the keys that Web Push needs. Start PHP with `OPENSSL_CONF=/etc/ssl/openssl.cnf` (for example `export OPENSSL_CONF=/etc/ssl/openssl.cnf` in your shell profile) for `push:keys` and for the queue worker that sends the alerts.
 
+## Running under heavy traffic
+
+Without a WebSocket server (shared hosting), every open match page reloads its data every 15 seconds. The app is built so that a busy match costs little:
+
+- **Shared copies of live data.** The match page (score, lineups, narration), the fan poll counts and the games lists are cached for a few seconds and shared by every visitor (`App\Support\LiveCache`). Anything the narrator or a feed saves clears the copy at once, so nobody waits for the expiry.
+- **SQLite in WAL mode** with a busy timeout, so visitors keep reading while votes and narration are written (`DB_JOURNAL_MODE`, `DB_BUSY_TIMEOUT`, `DB_SYNCHRONOUS`).
+- **File cache and sessions** in production (`CACHE_STORE=file`, `SESSION_DRIVER=file`): no database write on each page view.
+- **Browser caching** in `public/.htaccess`: built assets and crests are kept for a year (their names change when they do), icons for a week. The dead WebSocket path is answered by Apache without starting PHP.
+- `php artisan optimize` after each deploy caches the config, routes, events and views.
+
+With WAL, recent writes can sit in `database.sqlite-wal` for a while: back up with `sqlite3 database.sqlite ".backup copy.sqlite"`, or run `PRAGMA wal_checkpoint(TRUNCATE)` before copying the file.
+
 ## Tests and checks
 
 ```bash

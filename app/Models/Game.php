@@ -9,6 +9,7 @@ use App\Events\GameUpdated;
 use App\Models\Concerns\BelongsToChannel;
 use App\Models\Concerns\InChannel;
 use App\Support\Hosted;
+use App\Support\LiveCache;
 use Carbon\CarbonImmutable;
 use Database\Factories\GameFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -175,6 +176,8 @@ class Game extends Model implements BelongsToChannel
     /** Push the current state of the match to everyone watching. */
     public function broadcastChange(): void
     {
+        LiveCache::forget($this);
+
         try {
             $game = $this->fresh();
             GameUpdated::dispatch($game);

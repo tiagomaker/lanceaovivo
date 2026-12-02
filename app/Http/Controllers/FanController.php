@@ -7,6 +7,7 @@ use App\Models\Game;
 use App\Models\GameEvent;
 use App\Models\GameVote;
 use App\Support\FanInteractions;
+use App\Support\LiveCache;
 use App\Support\Visitor;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -71,8 +72,11 @@ class FanController extends Controller
     {
         FanInteractions::broadcast($game);
 
+        $tallies = FanInteractions::tallies($game);
+        LiveCache::putInteractions($game, $tallies);
+
         return response()->json([
-            'interactions' => FanInteractions::tallies($game),
+            'interactions' => $tallies,
             'mine' => FanInteractions::mine($game, Visitor::id($request)),
         ]);
     }

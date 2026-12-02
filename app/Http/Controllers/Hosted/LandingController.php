@@ -6,6 +6,7 @@ use App\Enums\GameStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Game;
 use App\Support\Hosted;
+use App\Support\LiveCache;
 use App\Support\MatchMeta;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -15,7 +16,7 @@ class LandingController extends Controller
 {
     public function __invoke(): Response
     {
-        $live = Game::query()
+        $live = LiveCache::channelsLive(fn () => Game::query()
             ->whereNotNull('channel_id')
             ->whereHas('channel', fn ($q) => $q->whereNull('suspended_at'))
             ->whereIn('status', [GameStatus::FirstHalf, GameStatus::HalfTime, GameStatus::SecondHalf])
@@ -24,7 +25,8 @@ class LandingController extends Controller
             ->limit(6)
             ->get()
             ->map(fn (Game $game) => [...$game->toSummary(), 'channel_name' => $game->channel?->name])
-            ->values();
+            ->values()
+            ->all());
 
         return Inertia::render('hosted/Landing', [
             'domain' => Hosted::domain(),

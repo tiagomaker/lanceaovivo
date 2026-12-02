@@ -8,6 +8,7 @@ use App\Models\Channel;
 use App\Models\EventReaction;
 use App\Models\Game;
 use App\Support\FanInteractions;
+use App\Support\LiveCache;
 use App\Support\MatchMeta;
 use App\Support\Visitor;
 use Illuminate\Http\RedirectResponse;
@@ -43,9 +44,9 @@ class GameController extends Controller
         }
 
         return Inertia::render('games/Show', [
-            'game' => $game->toPayload(),
+            'game' => fn () => LiveCache::game($game),
             'channel' => $game->channel?->toSummary(),
-            'interactions' => fn () => FanInteractions::tallies($game),
+            'interactions' => fn () => LiveCache::interactions($game),
             'mine' => fn () => FanInteractions::mine($game, Visitor::id($request)),
             'reactionEmojis' => EventReaction::EMOJIS,
             'pushKey' => SendGoalNotification::enabled() ? config('push.public_key') : null,
