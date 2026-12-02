@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import {
     CalendarDays,
     ExternalLink,
+    ChartColumn,
     RadioTower,
     Shield,
     Users,
@@ -22,6 +23,7 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { dashboard, home } from '@/routes';
+import { analytics } from '@/routes/admin';
 import { index as channels } from '@/routes/admin/channels';
 import { index as games } from '@/routes/admin/games';
 import { index as teams } from '@/routes/admin/teams';
@@ -53,6 +55,11 @@ const mainNavItems = computed<NavItem[]>(() => {
 
     if (can.manage_channels) {
         items.push({ title: 'Canais', href: channels(), icon: RadioTower });
+        items.push({
+            title: 'Analytics',
+            href: analytics(),
+            icon: ChartColumn,
+        });
     }
 
     return items;

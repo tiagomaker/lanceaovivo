@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- **Analytics** page for the site master: people online now and on which page, today's peak, views per hour and visitors per day, top pages, traffic sources and devices, and per match the audience, poll split, man-of-the-match ranking, reactions and goal alerts. Refreshed at most once a minute; robots, link previews and logged-in users are not counted, and visitors are stored only as an anonymous hash.
+- "Importar" on the search list imports in the background, several at a time; each button turns into "Já importado: narrar".
 - Terra as a source for automatic narration: paste a match's "ao vivo" link (`terra.com.br/…/ao-vivo/…/12345/`) to import it and keep it in sync. Score, period, goals, cards, subs and the minute-by-minute narration come from the page; lineups, stats, venue and referee from the data Terra loads with it, when the page names the match there.
 - In production, old addresses and `www` redirect to `APP_URL` keeping the path, and HTTP redirects to HTTPS.
 - Caching for heavy traffic: match pages, fan poll counts and games lists are shared between visitors for a few seconds and refreshed as soon as the narrator saves; SQLite runs in WAL mode; long browser caching for built assets, crests and icons; the unused WebSocket path no longer starts PHP. See "Running under heavy traffic" in the README.

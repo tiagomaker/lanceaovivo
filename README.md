@@ -160,13 +160,19 @@ Goal alerts need a VAPID key pair. The Docker image creates one in the data volu
 > [!NOTE]
 > Laravel Herd Lite's PHP looks for `openssl.cnf` in a folder that doesn't exist, so it can't create the keys that Web Push needs. Start PHP with `OPENSSL_CONF=/etc/ssl/openssl.cnf` (for example `export OPENSSL_CONF=/etc/ssl/openssl.cnf` in your shell profile) for `push:keys` and for the queue worker that sends the alerts.
 
+## Analytics
+
+The main site's master gets an **Analytics** page in the panel: people online now (active in the last 5 minutes) and on which page, today's peak, page views per hour and visitors per day, the most viewed pages, where visitors come from and on what device, and, for each match, its audience, the "Quem vence?" poll split, the "Craque do jogo" ranking, reactions and goal alerts. The numbers are rebuilt at most once a minute.
+
+Only the public pages count, and only people: robots, link previews (WhatsApp, social networks) and anyone logged in to the panel are left out. Visitors are stored as an HMAC of their anonymous cookie, never an IP address. An opened page writes a few small rows after the response has gone out; a live page refreshing in the background writes at most once a minute per visitor, to keep them online. The scheduler counts who is online every minute and prunes old detail every night (page views per hour are kept for good). `ANALYTICS_ENABLED=false` stops the counting.
+
 ## Running under heavy traffic
 
 Without a WebSocket server (shared hosting), every open match page reloads its data every 15 seconds. The app is built so that a busy match costs little:
 
 - **Shared copies of live data.** The match page (score, lineups, narration), the fan poll counts and the games lists are cached for a few seconds and shared by every visitor (`App\Support\LiveCache`). Anything the narrator or a feed saves clears the copy at once, so nobody waits for the expiry.
 - **SQLite in WAL mode** with a busy timeout, so visitors keep reading while votes and narration are written (`DB_JOURNAL_MODE`, `DB_BUSY_TIMEOUT`, `DB_SYNCHRONOUS`).
-- **File cache and sessions** in production (`CACHE_STORE=file`, `SESSION_DRIVER=file`): no database write on each page view.
+- **File cache and sessions** in production (`CACHE_STORE=file`, `SESSION_DRIVER=file`): the only database writes on a page view are the analytics, after the response is sent and at most once a minute per visitor for live pages.
 - **Browser caching** in `public/.htaccess`: built assets and crests are kept for a year (their names change when they do), icons for a week. The dead WebSocket path is answered by Apache without starting PHP.
 - `php artisan optimize` after each deploy caches the config, routes, events and views.
 

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\ChannelController as AdminChannelController;
 use App\Http\Controllers\Admin\GameController as AdminGameController;
 use App\Http\Controllers\Admin\GameEventController;
@@ -103,6 +104,7 @@ Route::middleware(['auth', 'verified', EnsureChannelAccess::class])->group(funct
         });
 
         Route::middleware('can:manage_channels')->group(function () {
+            Route::get('analytics', AnalyticsController::class)->name('analytics');
             Route::get('canais', [AdminChannelController::class, 'index'])->name('channels.index');
             Route::get('canais/{channel}', [AdminChannelController::class, 'show'])->name('channels.show');
             Route::put('canais/{channel}/suspender', [AdminChannelController::class, 'suspend'])->name('channels.suspend');

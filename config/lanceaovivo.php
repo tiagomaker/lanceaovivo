@@ -8,6 +8,11 @@ return [
     'timezone' => env('APP_DISPLAY_TIMEZONE', 'America/Sao_Paulo'),
 
     /*
+    | Count visits to the public pages for the site master's analytics.
+    */
+    'analytics' => (bool) env('ANALYTICS_ENABLED', true),
+
+    /*
     | Formations offered in the match form. Each must add up to 10 outfield players.
     */
     'formations' => ['4-3-3', '4-4-2', '4-2-3-1', '3-5-2', '3-4-3', '5-3-2', '4-1-4-1', '4-5-1'],
