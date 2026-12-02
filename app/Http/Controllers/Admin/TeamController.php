@@ -79,7 +79,7 @@ class TeamController extends Controller
         return back();
     }
 
-    public function destroy(Team $team): RedirectResponse
+    public function destroy(Request $request, Team $team): RedirectResponse
     {
         if (Game::where('home_team_id', $team->id)->orWhere('away_team_id', $team->id)->exists()) {
             Inertia::flash('toast', ['type' => 'error', 'message' => 'Este time tem jogos cadastrados. Exclua os jogos antes.']);
@@ -91,7 +91,7 @@ class TeamController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Time excluído.']);
 
-        return to_route('admin.teams.index');
+        return $team->channel_id !== $request->user()->channel_id ? back() : to_route('admin.teams.index');
     }
 
     /** @return array<string, mixed> */

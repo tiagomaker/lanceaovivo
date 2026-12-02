@@ -45,7 +45,7 @@ const mainNavItems = computed<NavItem[]>(() => {
 
     if (can.manage_users) {
         items.push({
-            title: page.props.channel ? 'Equipe' : 'Usuários',
+            title: page.props.userChannel ? 'Equipe' : 'Usuários',
             href: users(),
             icon: Users,
         });
@@ -60,10 +60,10 @@ const mainNavItems = computed<NavItem[]>(() => {
 
 // A channel's team goes to the channel's page; the main site's to the home page.
 const footerNavItems = computed<NavItem[]>(() => [
-    page.props.channel
+    page.props.userChannel
         ? {
               title: 'Ver página do canal',
-              href: page.props.channel.url,
+              href: page.props.userChannel.url,
               icon: ExternalLink,
           }
         : { title: 'Ver site público', href: home(), icon: ExternalLink },

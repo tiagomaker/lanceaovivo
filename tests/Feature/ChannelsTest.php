@@ -191,6 +191,41 @@ class ChannelsTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_the_site_master_can_change_or_remove_anything_in_any_channel(): void
+    {
+        $channel = Channel::factory()->create();
+        $owner = $this->member($channel, ['is_master' => true]);
+        $narrator = $this->member($channel, ['permissions' => ['narrate']]);
+        $game = $this->game($channel);
+        $spare = Team::factory()->create(['channel_id' => $channel->id, 'name' => 'Sem Jogos']);
+        $master = User::factory()->create(['is_master' => true]);
+
+        $this->actingAs($master)->get($this->main("/admin/canais/{$channel->id}"))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page->component('admin/channels/Show')
+                ->has('users', 2)->has('teams', 3)->has('games', 1)
+                ->where('games.0.public_url', $game->publicUrl()));
+
+        // Their screens open for the site master: narrate, edit a team, edit the channel's owner.
+        $this->get($this->main("/admin/jogos/{$game->id}/ao-vivo"))->assertOk();
+        $this->get($this->main("/admin/times/{$spare->id}"))->assertOk();
+        $this->get($this->main("/admin/usuarios/{$owner->id}/editar"))->assertOk();
+
+        $this->delete($this->main("/admin/usuarios/{$narrator->id}"))->assertRedirect();
+        $this->delete($this->main("/admin/times/{$spare->id}"))->assertRedirect();
+        $this->delete($this->main("/admin/jogos/{$game->id}"))->assertRedirect();
+        $this->assertModelMissing($narrator);
+        $this->assertModelMissing($spare);
+        $this->assertModelMissing($game);
+
+        // The person who created the channel leaves only with the channel.
+        $this->delete($this->main("/admin/usuarios/{$owner->id}"))->assertSessionHas('inertia.flash_data.toast.type', 'error');
+        $this->assertModelExists($owner);
+
+        // Other main-site accounts keep to the main site, whatever their permissions.
+        $this->actingAs(User::factory()->create())->get($this->main("/admin/times/{$game->home_team_id}"))->assertNotFound();
+    }
+
     public function test_a_channel_cannot_go_past_its_limits(): void
     {
         config(['lanceaovivo.channel_limits.teams' => 1]);

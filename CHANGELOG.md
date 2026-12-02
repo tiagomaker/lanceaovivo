@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- Channels: public sign-ups on the hosted domain (`meu.lanceaovivo.com.br/slug`). Each channel has its own teams, games, narration and team of narrators, with the same features as the main site, separate logins and limits per channel. The main site's master can suspend or delete channels under **Canais**.
+- Channels: public sign-ups on the hosted domain (`meu.lanceaovivo.com.br/slug`). Each channel has its own teams, games, narration and team of narrators, with the same features as the main site, separate logins and limits per channel. The main site's master can open any channel under **Canais** to edit or delete its accounts, teams and games, and suspend or delete the channel.
 - League table on the match page ("Classificação", the "Tabela" tab on phones), from ESPN, with the match's teams highlighted, zones and group stages. While the round is being played, live scores are applied on top ("if it ended now"), with up and down arrows, refreshed every minute.
 - Readable match addresses: `/5/gremio-x-mirassol-campeonato-brasileiro`. The old `/jogos/5` links and outdated slugs redirect there permanently.
 - Crowd features on the public match page: a "Quem vence?" poll, a "Craque do jogo" vote from the second half on and emoji reactions under each lance, counted live over Reverb. The narrator follows the numbers in a new **Torcida** card and can switch them off per match.

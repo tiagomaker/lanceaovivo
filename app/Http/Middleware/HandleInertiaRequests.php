@@ -50,7 +50,8 @@ class HandleInertiaRequests extends Middleware
                     ->all(),
             ],
             // Where the panel's "public page" link goes: the user's channel, or the main site.
-            'channel' => fn () => $user?->channel?->toSummary(),
+            // Not "channel": pages about a channel send their own prop by that name.
+            'userChannel' => fn () => $user?->channel?->toSummary(),
             'hosted' => fn () => ['domain' => Hosted::domain(), 'active' => Hosted::is($request)],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

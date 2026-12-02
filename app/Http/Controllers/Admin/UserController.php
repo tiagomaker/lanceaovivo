@@ -102,12 +102,16 @@ class UserController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Usuário atualizado.']);
 
-        return to_route('admin.users.index');
+        // The site master editing a channel's account goes back to that channel.
+        return $user->channel_id !== $request->user()->channel_id
+            ? to_route('admin.channels.show', $user->channel_id)
+            : to_route('admin.users.index');
     }
 
     public function destroy(Request $request, User $user): RedirectResponse
     {
         $message = match (true) {
+            $user->is_master && $user->channel_id !== null => 'Essa conta é de quem criou o canal. Para removê-la, exclua o canal.',
             $user->is_master => 'O usuário master não pode ser excluído.',
             $user->is($request->user()) => 'Você não pode excluir a própria conta por aqui.',
             default => null,
@@ -123,15 +127,20 @@ class UserController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "{$user->name} não tem mais acesso ao painel."]);
 
-        return to_route('admin.users.index');
+        return $user->channel_id !== $request->user()->channel_id ? back() : to_route('admin.users.index');
     }
 
     /**
-     * Only the master edits the master account.
+     * Only the master edits the master account; the site master may also
+     * edit a channel's master.
      */
     private function guardMaster(Request $request, User $user): void
     {
-        abort_if($user->is_master && ! $user->is($request->user()), 403, 'Só o próprio master pode alterar a conta master.');
+        $allowed = ! $user->is_master
+            || $user->is($request->user())
+            || ($user->channel_id !== null && $request->user()->isSiteMaster());
+
+        abort_unless($allowed, 403, 'Só o próprio master pode alterar a conta master.');
     }
 
     /**

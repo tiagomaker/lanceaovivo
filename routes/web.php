@@ -104,6 +104,7 @@ Route::middleware(['auth', 'verified', EnsureChannelAccess::class])->group(funct
 
         Route::middleware('can:manage_channels')->group(function () {
             Route::get('canais', [AdminChannelController::class, 'index'])->name('channels.index');
+            Route::get('canais/{channel}', [AdminChannelController::class, 'show'])->name('channels.show');
             Route::put('canais/{channel}/suspender', [AdminChannelController::class, 'suspend'])->name('channels.suspend');
             Route::put('canais/{channel}/reativar', [AdminChannelController::class, 'restore'])->name('channels.restore');
             Route::delete('canais/{channel}', [AdminChannelController::class, 'destroy'])->name('channels.destroy');

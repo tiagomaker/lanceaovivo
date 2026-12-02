@@ -4,7 +4,7 @@ import AppLogoIcon from '@/components/AppLogoIcon.vue';
 
 const page = usePage();
 // A channel's panel carries the channel's name; the main panel the app's.
-const name = page.props.channel?.name ?? page.props.name;
+const name = page.props.userChannel?.name ?? page.props.name;
 </script>
 
 <template>
@@ -22,7 +22,7 @@ const name = page.props.channel?.name ?? page.props.name;
             name
         }}</span>
         <span
-            v-if="page.props.channel"
+            v-if="page.props.userChannel"
             class="truncate text-xs leading-tight opacity-70"
             >no Lance ao Vivo</span
         >

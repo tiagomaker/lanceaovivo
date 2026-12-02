@@ -89,7 +89,7 @@ Put overrides in a `.env` file next to `docker-compose.yml`, or export them in t
 
 ## Roles and permissions
 
-The first account created by the seeder is the **master**. It always has every permission and can't be deleted. Everyone else gets a combination of:
+The first account created by the seeder is the **master**. It always has every permission, can't be deleted, and also oversees every channel (see [Channels](#channels)). Change its e-mail and password before going live. A channel's creator is the master of that channel only. Everyone else gets a combination of:
 
 | Permission     | Lets the user                                                      |
 | -------------- | ------------------------------------------------------------------ |
@@ -108,7 +108,7 @@ The hosted domain (`HOSTED_DOMAIN`, by default `meu.` plus the host of `APP_URL`
 - `/{slug}` lists a channel's games, and `/{slug}/{id}/{match-slug}` is a match page, with the same live updates, polls, alerts and previews as the main site.
 - The panel, login and settings use the same paths as on the main site. An account belongs to one domain: main site accounts sign in on the main domain, channel accounts on the hosted one, and every panel route only reaches records of the user's own channel.
 - Whoever signs up is the channel's master and can invite people with the usual permissions. Limits per channel (`CHANNEL_MAX_TEAMS`, `CHANNEL_MAX_GAMES`, `CHANNEL_MAX_MEMBERS`, `CHANNEL_MAX_FEEDS`) keep one sign-up from filling the server.
-- The main site's master sees every channel under **Canais**, and can suspend one (the page goes offline, its team is signed out and its feeds stop) or delete it with everything in it.
+- The main site's master sees every channel under **Canais**. Opening one lists its accounts, teams and games, and the master can edit or delete any of them, narrate its matches, suspend the channel (the page goes offline, its team is signed out and its feeds stop) or delete it with everything in it. Other main-site accounts never reach channel records, whatever their permissions.
 
 Point the hosted domain at the same app (a DNS record and, behind a web server, the same document root). Locally, `meu.localhost` resolves to your machine in most browsers.
 

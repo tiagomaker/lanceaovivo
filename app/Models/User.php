@@ -75,6 +75,15 @@ class User extends Authenticatable implements BelongsToChannel, MustVerifyEmail
         return $options;
     }
 
+    /**
+     * The main site's master: oversees every channel and can change or delete
+     * anything in them, besides running the main site.
+     */
+    public function isSiteMaster(): bool
+    {
+        return $this->is_master && $this->channel_id === null;
+    }
+
     public function hasPermission(string $permission): bool
     {
         return $this->is_master || in_array($permission, $this->permissions ?? [], true);

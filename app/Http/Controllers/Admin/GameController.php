@@ -27,7 +27,7 @@ class GameController extends Controller
     {
         return Inertia::render('admin/games/Form', [
             'game' => null,
-            'teams' => $this->teamOptions($request),
+            'teams' => $this->teamOptions($request->user()->channel_id),
             'formations' => $this->formations(),
         ]);
     }
@@ -68,14 +68,14 @@ class GameController extends Controller
                 'away_formation' => $game->away_formation,
                 'kickoff_local' => $game->kickoff_at->timezone(config('lanceaovivo.timezone'))->format('Y-m-d\TH:i'),
             ],
-            'teams' => $this->teamOptions($request),
+            'teams' => $this->teamOptions($game->channel_id),
             'formations' => $this->formations(),
         ]);
     }
 
     public function update(Request $request, Game $game): RedirectResponse
     {
-        $data = $this->validated($request);
+        $data = $this->validated($request, $game);
         $teamsChanged = $data['home_team_id'] != $game->home_team_id || $data['away_team_id'] != $game->away_team_id;
 
         if ($teamsChanged && $game->events()->exists()) {
@@ -95,19 +95,21 @@ class GameController extends Controller
         return to_route('admin.games.live', $game);
     }
 
-    public function destroy(Game $game): RedirectResponse
+    public function destroy(Request $request, Game $game): RedirectResponse
     {
         $game->delete();
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Jogo excluído.']);
 
-        return to_route('admin.games.index');
+        // The site master deleting a channel's game stays on that channel's page.
+        return $game->channel_id !== $request->user()->channel_id ? back() : to_route('admin.games.index');
     }
 
     /** @return array<string, mixed> */
-    private function validated(Request $request): array
+    private function validated(Request $request, ?Game $game = null): array
     {
-        $channelId = $request->user()->channel_id;
+        // Teams come from the game's own channel (the site master may edit any).
+        $channelId = $game ? $game->channel_id : $request->user()->channel_id;
         $ownTeam = Rule::exists('teams', 'id')->where(fn ($q) => $channelId === null ? $q->whereNull('channel_id') : $q->where('channel_id', $channelId));
 
         $data = $request->validate([
@@ -142,9 +144,9 @@ class GameController extends Controller
     }
 
     /** @return list<array<string, mixed>> */
-    private function teamOptions(Request $request): array
+    private function teamOptions(?int $channelId): array
     {
-        return array_values(Team::query()->inChannel($request->user()->channel_id)->withCount('players')->orderBy('name')->get()
+        return array_values(Team::query()->inChannel($channelId)->withCount('players')->orderBy('name')->get()
             ->map(fn (Team $team) => [...$team->toSummary(), 'players_count' => $team->players_count])
             ->all());
     }

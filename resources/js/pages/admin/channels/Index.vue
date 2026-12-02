@@ -1,12 +1,18 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
+import { Head, Link, router } from '@inertiajs/vue3';
 import { ExternalLink, Pause, Play, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import ConfirmDelete from '@/components/admin/ConfirmDelete.vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { destroy, index, restore, suspend } from '@/routes/admin/channels';
+import {
+    destroy,
+    index,
+    restore,
+    show,
+    suspend,
+} from '@/routes/admin/channels';
 import type { ChannelSummary } from '@/types';
 
 type ChannelRow = ChannelSummary & {
@@ -58,7 +64,7 @@ const created = (iso: string | null) =>
     <div class="mx-auto w-full max-w-5xl space-y-8 p-4 md:p-6">
         <Heading
             title="Canais"
-            description="Transmissões que as pessoas criaram pelo cadastro público. Suspender tira a página do ar e impede a equipe de entrar; excluir apaga o canal com todos os times, jogos e contas."
+            description="Transmissões que as pessoas criaram pelo cadastro público. Abra um canal para editar ou excluir as contas, os times e os jogos dele. Suspender tira a página do ar e impede a equipe de entrar; excluir apaga o canal com tudo o que há nele."
         />
 
         <p
@@ -77,7 +83,11 @@ const created = (iso: string | null) =>
             >
                 <div class="min-w-0 flex-1">
                     <p class="flex flex-wrap items-center gap-2 font-semibold">
-                        <span class="truncate">{{ channel.name }}</span>
+                        <Link
+                            :href="show(channel.id)"
+                            class="truncate hover:underline"
+                            >{{ channel.name }}</Link
+                        >
                         <Badge v-if="channel.suspended" variant="destructive">
                             Suspenso
                         </Badge>

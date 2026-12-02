@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Channel;
+use App\Models\Game;
+use App\Models\Team;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -35,6 +38,32 @@ class ChannelController extends Controller
         ]);
     }
 
+    /** Everything in one channel, for the site master to change or remove. */
+    public function show(Channel $channel): Response
+    {
+        return Inertia::render('admin/channels/Show', [
+            'channel' => [
+                ...$channel->toSummary(),
+                'suspended' => $channel->isSuspended(),
+                'created_at' => $channel->created_at?->toIso8601String(),
+            ],
+            'users' => $channel->users()->orderByDesc('is_master')->orderBy('name')->get()
+                ->map(fn (User $user) => [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'is_master' => $user->is_master,
+                    'verified' => $user->email_verified_at !== null,
+                    'permissions' => $user->is_master ? array_keys(User::PERMISSIONS) : ($user->permissions ?? []),
+                ]),
+            'teams' => $channel->teams()->withCount('players')->orderBy('name')->get()
+                ->map(fn (Team $team) => [...$team->toSummary(), 'players_count' => $team->players_count]),
+            'games' => $channel->games()->with('homeTeam', 'awayTeam', 'channel')->orderByDesc('kickoff_at')->get()
+                ->map(fn (Game $game) => [...$game->toSummary(), 'public_url' => $game->publicUrl()]),
+            'permissions' => User::permissionOptions(),
+        ]);
+    }
+
     public function suspend(Channel $channel): RedirectResponse
     {
         $channel->forceFill(['suspended_at' => now()])->save();
@@ -62,6 +91,6 @@ class ChannelController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => "{$name} e tudo o que era dele foram excluídos."]);
 
-        return back();
+        return to_route('admin.channels.index');
     }
 }

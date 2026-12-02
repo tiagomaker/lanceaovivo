@@ -21,7 +21,7 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             /** The signed-in user's channel; null on the main site. */
-            channel: ChannelSummary | null;
+            userChannel: ChannelSummary | null;
             /** The domain channels live on, and whether this page is on it. */
             hosted: { domain: string; active: boolean };
             sidebarOpen: boolean;
