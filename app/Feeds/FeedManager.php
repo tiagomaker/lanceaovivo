@@ -5,6 +5,7 @@ namespace App\Feeds;
 use App\Feeds\Data\FeedReference;
 use App\Feeds\Providers\EspnProvider;
 use App\Feeds\Providers\GeProvider;
+use App\Feeds\Providers\TerraProvider;
 use App\Feeds\Providers\UolProvider;
 use Illuminate\Contracts\Container\Container;
 
@@ -16,6 +17,7 @@ class FeedManager
         'espn' => EspnProvider::class,
         'ge' => GeProvider::class,
         'uol' => UolProvider::class,
+        'terra' => TerraProvider::class,
     ];
 
     public function __construct(private readonly Container $container) {}
@@ -38,7 +40,8 @@ class FeedManager
 
         throw new FeedException(
             'Esse link não é de uma fonte suportada. Funcionam links da página do jogo na ESPN '
-            .'(espn.com.br/futebol/partida/...), no ge (ge.globo.com/.../jogo/...) e no UOL (placar.uol.com.br/...-x-....htm).'
+            .'(espn.com.br/futebol/partida/...), no ge (ge.globo.com/.../jogo/...), no UOL (placar.uol.com.br/...-x-....htm) '
+            .'e no Terra (terra.com.br/esportes/.../ao-vivo/.../12345/).'
         );
     }
 }

@@ -69,6 +69,7 @@ const SOURCE_LABELS: Record<string, string> = {
     espn: 'ESPN',
     ge: 'ge',
     uol: 'UOL',
+    terra: 'Terra',
 };
 
 defineOptions({

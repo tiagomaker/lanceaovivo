@@ -151,9 +151,9 @@ const intervalLabel = (seconds: number) =>
         <!-- Not connected yet. -->
         <form v-if="!feed" class="space-y-3 p-4" @submit.prevent="connect">
             <p class="text-sm text-muted-foreground">
-                Cole o link deste jogo na ESPN, no ge ou no UOL. Placar, lances,
-                narração, escalações e estatísticas passam a entrar sozinhos, e
-                você continua narrando junto.
+                Cole o link deste jogo na ESPN, no ge, no UOL ou no Terra.
+                Placar, lances, narração, escalações e estatísticas passam a
+                entrar sozinhos, e você continua narrando junto.
             </p>
             <div class="grid gap-1.5">
                 <Input

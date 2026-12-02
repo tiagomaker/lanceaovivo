@@ -30,9 +30,9 @@ The interface is in Brazilian Portuguese. Code, docs and commit history are in E
 
 - **Live everywhere.** Score, clock state, events, lineups and stats are broadcast over WebSockets with [Laravel Reverb](https://reverb.laravel.com). Open the same match on a phone and a laptop and watch both move together.
 - **Narrator panel.** One screen to run a match: start, pause and end each half, log goals, cards, substitutions and free-text plays, and fix mistakes as they happen.
-- **Automatic narration.** "Buscar jogos online" lists a competition's fixtures for any day and imports a match with its teams, squads and crests. From then on the scoreboard, clock, key events, play-by-play, lineups and stats fill in on their own every 1 or 2 minutes. You can also paste the match link from ESPN, ge or UOL. The narrator keeps typing their own lances in the same timeline, and imported lances they edit or delete stay that way. See [Automatic narration](#automatic-narration).
+- **Automatic narration.** "Buscar jogos online" lists a competition's fixtures for any day and imports a match with its teams, squads and crests. From then on the scoreboard, clock, key events, play-by-play, lineups and stats fill in on their own every 1 or 2 minutes. You can also paste the match link from ESPN, ge, UOL or Terra. The narrator keeps typing their own lances in the same timeline, and imported lances they edit or delete stay that way. See [Automatic narration](#automatic-narration).
 - **Channels: public sign-ups.** Anyone can create a channel on the hosted domain (`meu.<your domain>/their-name`) and run their own teams, lineups and narration with everything the main site has, team members included. The main site keeps working as before; its master can suspend or delete channels.
-- **League table, live.** The match page shows the competition's table from ESPN with both teams highlighted. During the round it applies the live scores and shows where everyone would finish if the games ended now, refreshing every minute. Matches from ge, UOL or created by hand find their table by competition name.
+- **League table, live.** The match page shows the competition's table from ESPN with both teams highlighted. During the round it applies the live scores and shows where everyone would finish if the games ended now, refreshing every minute. Matches from ge, UOL, Terra or created by hand find their table by competition name.
 - **The crowd joins in.** The public page has a "Quem vence?" poll, a "Craque do jogo" vote that opens in the second half, and emoji reactions under each lance, all counted live. Visitors stay anonymous: only a keyed hash of a cookie is stored. The narrator sees the numbers in the control room and can switch it all off per match.
 - **Goal alerts on the phone.** "Avisar gols no celular" subscribes the browser to one match with Web Push. Every goal sends a notification with the score and the scorer, whether the narrator typed it or the automatic narration brought it in. On iPhone this needs the site added to the home screen first.
 - **Lineups on a pitch.** Starters are drawn in formation, with the bench underneath.
@@ -132,11 +132,12 @@ Then open http://localhost:8000.
 
 A match can follow an online source by itself. In the panel, **Jogos → Buscar jogos online** lists the fixtures of a competition on a given day (Brasileirão A and B, Copa do Brasil, Libertadores, Sul-Americana, state leagues, the big European leagues and more). **Importar** creates the match with both clubs, their squads and crests, and switches the feed on. A link pasted on that screen, or on the live screen of a match you already created, works too.
 
-| Source | How to use it                                                         | What it brings                                                                                         |
-| ------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| ESPN   | Fixture list, or a link like `espn.com.br/futebol/partida/_/jogoId/…` | Score, clock, key events, play-by-play in Portuguese, lineups with formation, stats, venue and referee |
-| ge     | Link to the match's "tempo real" page (`ge.globo.com/…/jogo/…`)       | Score, period, key events, the ge narration, lineups with formation, stats, venue and referee          |
-| UOL    | Link to the match page on `placar.uol.com.br`                         | Score, period, goals, cards and subs, the UOL narration and lineups                                    |
+| Source | How to use it                                                          | What it brings                                                                                         |
+| ------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| ESPN   | Fixture list, or a link like `espn.com.br/futebol/partida/_/jogoId/…`  | Score, clock, key events, play-by-play in Portuguese, lineups with formation, stats, venue and referee |
+| ge     | Link to the match's "tempo real" page (`ge.globo.com/…/jogo/…`)        | Score, period, key events, the ge narration, lineups with formation, stats, venue and referee          |
+| UOL    | Link to the match page on `placar.uol.com.br`                          | Score, period, goals, cards and subs, the UOL narration and lineups                                    |
+| Terra  | Link to the match's "ao vivo" page (`terra.com.br/…/ao-vivo/…/12345/`) | Score, period, goals, cards and subs, the Terra narration, lineups, stats, venue and referee           |
 
 How it behaves:
 
@@ -200,7 +201,7 @@ This runs the same steps as CI:
 
 ```text
 app/Http/Controllers/Admin   narrator panel, match import, teams, users
-app/Feeds                    automatic narration: sources (ESPN, ge, UOL), sync, import
+app/Feeds                    automatic narration: sources (ESPN, ge, UOL, Terra), sync, import
 app/Events                   broadcast events for live updates
 app/Models                   Game, GameEvent, Team, Player, User
 resources/js/pages           Inertia pages (public site and panel)

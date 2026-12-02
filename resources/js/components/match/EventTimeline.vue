@@ -31,6 +31,7 @@ const SOURCE_NAMES: Record<string, string> = {
     espn: 'ESPN',
     ge: 'ge',
     uol: 'UOL',
+    terra: 'Terra',
 };
 
 // Credit the sites the automatic narration came from.

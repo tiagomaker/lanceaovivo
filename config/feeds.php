@@ -24,6 +24,7 @@ return [
         ],
         'ge' => ['label' => 'ge'],
         'uol' => ['label' => 'UOL'],
+        'terra' => ['label' => 'Terra'],
     ],
 
     /*
@@ -46,7 +47,7 @@ return [
             'bra.2' => [[1, 4, 'Acesso à Série A', '#22c55e'], [17, 20, 'Rebaixamento', '#ef4444']],
         ],
 
-        // Matches imported from ge or UOL, or created by hand, find their
+        // Matches imported from ge, UOL or Terra, or created by hand, find their
         // table by competition name (compared without accents or case).
         'aliases' => [
             'bra.1' => ['brasileirao', 'brasileirao serie a', 'campeonato brasileiro', 'campeonato brasileiro serie a', 'serie a'],

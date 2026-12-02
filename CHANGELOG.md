@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Terra as a source for automatic narration: paste a match's "ao vivo" link (`terra.com.br/…/ao-vivo/…/12345/`) to import it and keep it in sync. Score, period, goals, cards, subs and the minute-by-minute narration come from the page; lineups, stats, venue and referee from the data Terra loads with it, when the page names the match there.
 - In production, old addresses and `www` redirect to `APP_URL` keeping the path, and HTTP redirects to HTTPS.
 - Caching for heavy traffic: match pages, fan poll counts and games lists are shared between visitors for a few seconds and refreshed as soon as the narrator saves; SQLite runs in WAL mode; long browser caching for built assets, crests and icons; the unused WebSocket path no longer starts PHP. See "Running under heavy traffic" in the README.
 - Channels: public sign-ups on the hosted domain (`meu.lanceaovivo.com.br/slug`). Each channel has its own teams, games, narration and team of narrators, with the same features as the main site, separate logins and limits per channel. The main site's master can open any channel under **Canais** to edit or delete its accounts, teams and games, and suspend or delete the channel.

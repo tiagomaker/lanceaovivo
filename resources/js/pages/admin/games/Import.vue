@@ -231,8 +231,8 @@ const crestOf = (team: MatchListing['home']) => ({
                     {{ linking ? 'Importando…' : 'Importar pelo link' }}
                 </Button>
                 <p class="text-xs text-muted-foreground">
-                    Aceita a página do jogo na ESPN, no ge (tempo real) e no
-                    placar do UOL.
+                    Aceita a página do jogo na ESPN, no ge (tempo real), no
+                    placar do UOL e no Terra (ao vivo).
                 </p>
             </form>
         </div>
