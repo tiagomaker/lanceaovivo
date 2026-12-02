@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Models\GameFeed;
 use App\Support\ChannelLimits;
 use Carbon\CarbonImmutable;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -59,7 +60,7 @@ class GameImportController extends Controller
         ]);
     }
 
-    public function store(Request $request, FeedManager $feeds, GameImporter $importer): RedirectResponse
+    public function store(Request $request, FeedManager $feeds, GameImporter $importer): RedirectResponse|JsonResponse
     {
         $data = $request->validate([
             'url' => ['nullable', 'required_without:external_id', 'url:http,https', 'max:2048'],
@@ -84,11 +85,21 @@ class GameImportController extends Controller
             throw ValidationException::withMessages([filled($data['url'] ?? null) ? 'url' : 'external_id' => $e->getMessage()]);
         }
 
-        Inertia::flash('toast', match (true) {
-            ! $created => ['type' => 'success', 'message' => 'Esse jogo já estava importado. Abrindo a narração.'],
-            $error !== null => ['type' => 'error', 'message' => "Jogo criado, mas a primeira atualização falhou: {$error}"],
-            default => ['type' => 'success', 'message' => 'Jogo importado. A narração automática já está ligada.'],
-        });
+        $game->loadMissing('homeTeam', 'awayTeam');
+        $match = "{$game->homeTeam->name} x {$game->awayTeam->name}";
+        $toast = match (true) {
+            ! $created => ['type' => 'success', 'message' => "{$match} já estava importado."],
+            $error !== null => ['type' => 'error', 'message' => "{$match} foi criado, mas a primeira atualização falhou: {$error}"],
+            default => ['type' => 'success', 'message' => "{$match} importado. A narração automática já está ligada."],
+        };
+
+        // The search list imports several matches side by side with plain
+        // requests and stays put; each button turns into "Já importado: narrar".
+        if ($request->wantsJson()) {
+            return response()->json(['game_id' => $game->id, 'created' => $created, 'toast' => $toast]);
+        }
+
+        Inertia::flash('toast', $created ? $toast : ['type' => 'success', 'message' => 'Esse jogo já estava importado. Abrindo a narração.']);
 
         return to_route('admin.games.live', $game);
     }

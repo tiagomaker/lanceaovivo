@@ -2,6 +2,7 @@
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import { CloudDownload, Link2, Radio, Search } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import { toast } from 'vue-sonner';
 import AlertError from '@/components/AlertError.vue';
 import NativeSelect from '@/components/admin/NativeSelect.vue';
 import Heading from '@/components/Heading.vue';
@@ -11,10 +12,18 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Spinner } from '@/components/ui/spinner';
+import { jsonRequest } from '@/lib/json';
 import { formatKickoff, TIMEZONE } from '@/lib/match';
 import { importMethod, index, live } from '@/routes/admin/games';
 import { store as importStore } from '@/routes/admin/games/import';
 import type { MatchListing, Option } from '@/types';
+
+type ImportResult = {
+    game_id: number;
+    created: boolean;
+    toast: { type: 'success' | 'error'; message: string };
+};
 
 const props = defineProps<{
     leagues: Option[];
@@ -88,21 +97,54 @@ const groups = computed(() => [
     },
 ]);
 
-// One import at a time; the button of the match being imported shows it.
-const importing = ref<string | null>(null);
+// Imports run side by side as plain requests: each button shows its own
+// progress and turns into "Já importado: narrar" when its match is in.
+const importing = ref(new Set<string>());
+const importedNow = ref<Record<string, number>>({});
+const importErrors = ref<Record<string, string>>({});
 
-function importMatch(match: MatchListing) {
-    router.post(
-        importStore().url,
-        { external_id: match.external_id, league: match.league },
-        {
-            onStart: () => (importing.value = match.external_id),
-            onFinish: () => (importing.value = null),
-        },
-    );
+const gameIdOf = (match: MatchListing) =>
+    match.game_id ?? importedNow.value[match.external_id] ?? null;
+
+async function importMatch(match: MatchListing) {
+    const id = match.external_id;
+    importing.value = new Set(importing.value).add(id);
+    delete importErrors.value[id];
+
+    try {
+        const result = await jsonRequest<ImportResult>(
+            importStore().url,
+            'post',
+            { external_id: id, league: match.league },
+            'Não foi possível importar esse jogo agora.',
+        );
+        if (result) {
+            importedNow.value = { ...importedNow.value, [id]: result.game_id };
+            notify(result.toast);
+        }
+    } catch (error) {
+        importErrors.value = {
+            ...importErrors.value,
+            [id]:
+                error instanceof Error
+                    ? error.message
+                    : 'Não foi possível importar esse jogo agora.',
+        };
+    } finally {
+        const next = new Set(importing.value);
+        next.delete(id);
+        importing.value = next;
+    }
 }
 
-// A failed import from the list comes back as a validation error on the page.
+function notify(message: { type: 'success' | 'error'; message: string }) {
+    if (message.type === 'error') {
+        toast.error(message.message);
+    } else {
+        toast.success(message.message);
+    }
+}
+
 // Failed imports come back as validation errors on the page.
 const page = usePage();
 const errors = computed(() => page.props.errors as Record<string, string>);
@@ -238,12 +280,6 @@ const crestOf = (team: MatchListing['home']) => ({
         </div>
 
         <AlertError
-            v-if="errors.external_id"
-            :errors="[errors.external_id]"
-            title="Não foi possível importar esse jogo."
-        />
-
-        <AlertError
             v-if="error"
             :errors="[error]"
             title="Não foi possível buscar a lista agora."
@@ -341,14 +377,16 @@ const crestOf = (team: MatchListing['home']) => ({
                             </span>
                         </div>
 
-                        <div class="flex justify-center sm:justify-end">
+                        <div
+                            class="flex flex-col items-center gap-1 sm:items-end"
+                        >
                             <Button
-                                v-if="match.game_id"
+                                v-if="gameIdOf(match)"
                                 as-child
                                 variant="outline"
                                 size="sm"
                             >
-                                <Link :href="live(match.game_id)">
+                                <Link :href="live(gameIdOf(match)!)">
                                     <Radio class="size-4" />
                                     Já importado: narrar
                                 </Link>
@@ -356,16 +394,27 @@ const crestOf = (team: MatchListing['home']) => ({
                             <Button
                                 v-else
                                 size="sm"
-                                :disabled="importing !== null"
+                                :disabled="importing.has(match.external_id)"
+                                :data-test="`import-${match.external_id}`"
                                 @click="importMatch(match)"
                             >
-                                <CloudDownload class="size-4" />
+                                <Spinner
+                                    v-if="importing.has(match.external_id)"
+                                />
+                                <CloudDownload v-else class="size-4" />
                                 {{
-                                    importing === match.external_id
+                                    importing.has(match.external_id)
                                         ? 'Importando…'
                                         : 'Importar'
                                 }}
                             </Button>
+                            <p
+                                v-if="importErrors[match.external_id]"
+                                class="max-w-xs text-center text-xs text-destructive sm:text-right"
+                                role="alert"
+                            >
+                                {{ importErrors[match.external_id] }}
+                            </p>
                         </div>
                     </li>
                 </ul>

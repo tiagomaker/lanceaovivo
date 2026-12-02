@@ -108,6 +108,32 @@ class GameFeedTest extends TestCase
         $this->assertNull($game->feed->last_error);
     }
 
+    public function test_the_search_list_imports_in_place_and_several_at_once(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        // The list sends plain JSON requests and stays on the page.
+        $first = $this->postJson(route('admin.games.import.store'), ['external_id' => '9001', 'league' => 'bra.1'])
+            ->assertOk()
+            ->assertJsonPath('created', true)
+            ->assertJsonPath('toast.type', 'success');
+        $game = Game::query()->sole();
+        $this->assertSame($game->id, $first->json('game_id'));
+
+        $this->postJson(route('admin.games.import.store'), ['external_id' => '9001', 'league' => 'bra.1'])
+            ->assertOk()
+            ->assertJsonPath('game_id', $game->id)
+            ->assertJsonPath('created', false);
+
+        $this->postJson(route('admin.games.import.store'), ['league' => 'bra.1'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('external_id');
+
+        // The search page then shows it as imported.
+        $this->get(route('admin.games.import', ['league' => 'bra.1', 'date' => '2026-12-02']))
+            ->assertInertia(fn (Assert $page) => $page->where('matches.0.game_id', $game->id));
+    }
+
     public function test_syncing_again_changes_nothing_and_importing_twice_reuses_the_game(): void
     {
         $game = $this->import();
