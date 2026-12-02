@@ -4,6 +4,15 @@ cd /app
 
 role="${1:-web}"
 
+# Goal alerts (Web Push) need one VAPID key pair for the life of the volume.
+load_vapid() {
+  if [ -z "$VAPID_PUBLIC_KEY" ] && [ -s /data/vapid.env ]; then
+    set -a
+    . /data/vapid.env
+    set +a
+  fi
+}
+
 case "$role" in
   web)
     mkdir -p /data
@@ -22,6 +31,11 @@ case "$role" in
       touch "$DB_DATABASE"
       fresh=1
     fi
+
+    if [ -z "$VAPID_PUBLIC_KEY" ] && [ ! -s /data/vapid.env ]; then
+      php artisan push:keys --plain --no-interaction > /data/vapid.env
+    fi
+    load_vapid
 
     php artisan migrate --force --no-interaction
     if [ "$fresh" = 1 ]; then
@@ -43,6 +57,17 @@ case "$role" in
     ;;
   reverb)
     exec php artisan reverb:start --host=0.0.0.0 --port=8090
+    ;;
+  scheduler)
+    # Drives the automatic match feeds (feeds:sync every minute). The web
+    # container runs migrations, so wait until the database is there.
+    until [ -f "$DB_DATABASE" ] && [ -s /data/app.key -o -n "$APP_KEY" ]; do sleep 2; done
+    if [ -z "$APP_KEY" ]; then
+      APP_KEY="$(cat /data/app.key)"
+      export APP_KEY
+    fi
+    load_vapid
+    exec php artisan schedule:work
     ;;
   *)
     exec "$@"

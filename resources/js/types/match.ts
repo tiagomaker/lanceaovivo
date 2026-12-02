@@ -81,6 +81,10 @@ export type GameEvent = {
     player: Player | null;
     related_player: Player | null;
     created_at: string | null;
+    /** Online source the lance was imported from (espn, ge, uol); null when typed in the panel. */
+    source: string | null;
+    /** An imported lance the narrator edited; syncs no longer overwrite it. */
+    locked: boolean;
 };
 
 export type GameSummary = {
@@ -106,8 +110,75 @@ export type GamePayload = GameSummary & {
     away_formation: string;
     stats: { home: SideStats; away: SideStats };
     show_stats: boolean;
+    interactions_enabled: boolean;
     lineups: { home: Lineup; away: Lineup };
     events: GameEvent[];
 };
 
 export type Side = 'home' | 'away';
+
+export type FeedOption =
+    | 'score'
+    | 'events'
+    | 'narration'
+    | 'lineups'
+    | 'stats'
+    | 'details';
+
+/** The automatic narration attached to a match (admin only). */
+export type GameFeed = {
+    id: number;
+    provider: string;
+    provider_label: string;
+    source_url: string | null;
+    enabled: boolean;
+    interval_seconds: number;
+    options: Record<FeedOption, boolean>;
+    last_synced_at: string | null;
+    next_sync_at: string | null;
+    last_error: string | null;
+    dismissed_count: number;
+};
+
+type ListingTeam = {
+    name: string;
+    short_name: string;
+    logo: string | null;
+    score: number | null;
+};
+
+/** A match on an online source's fixture list, before it is imported. */
+export type MatchListing = {
+    provider: string;
+    external_id: string;
+    league: string;
+    kickoff_at: string;
+    state: 'pre' | 'in' | 'post';
+    status_label: string;
+    home: ListingTeam;
+    away: ListingTeam;
+    venue: string | null;
+    /** Local game already created from this match, if any. */
+    game_id: number | null;
+};
+
+export type WinnerChoice = 'home' | 'draw' | 'away';
+
+export type FanInteractions = {
+    winner: Record<WinnerChoice, number> & { total: number };
+    mvp: {
+        total: number;
+        top: (Player & { votes: number })[];
+    };
+    /** event id => emoji key => count */
+    reactions: Record<string, Record<string, number>>;
+};
+
+export type FanChoices = {
+    winner: WinnerChoice | null;
+    mvp: number | null;
+    /** "eventId:emoji" */
+    reactions: string[];
+};
+
+export type GoalAlerts = { enabled: boolean; followers: number };

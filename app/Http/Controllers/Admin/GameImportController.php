@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Feeds\Data\FeedReference;
+use App\Feeds\Data\MatchListing;
+use App\Feeds\FeedException;
+use App\Feeds\FeedManager;
+use App\Feeds\GameImporter;
+use App\Http\Controllers\Controller;
+use App\Models\GameFeed;
+use Carbon\CarbonImmutable;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/** "Buscar jogos": lists fixtures from an online source and imports them with a live feed. */
+class GameImportController extends Controller
+{
+    public function index(Request $request, FeedManager $feeds): Response
+    {
+        /** @var array<string, string> $leagues */
+        $leagues = config('feeds.leagues');
+        $timezone = config('lanceaovivo.timezone');
+
+        $league = $request->string('league')->toString();
+        $league = array_key_exists($league, $leagues) ? $league : array_key_first($leagues);
+
+        $date = rescue(fn () => CarbonImmutable::createFromFormat('!Y-m-d', $request->string('date')->toString(), $timezone), null, false)
+            ?: CarbonImmutable::now($timezone)->startOfDay();
+
+        $matches = [];
+        $error = null;
+        try {
+            $matches = $feeds->provider('espn')->matches($league, $date);
+        } catch (FeedException $e) {
+            $error = $e->getMessage();
+        }
+
+        $imported = GameFeed::query()
+            ->where('provider', 'espn')
+            ->whereIn('external_id', array_map(fn (MatchListing $m) => $m->externalId, $matches))
+            ->pluck('game_id', 'external_id');
+
+        return Inertia::render('admin/games/Import', [
+            'leagues' => array_map(fn (string $value, string $label) => compact('value', 'label'), array_keys($leagues), $leagues),
+            'league' => $league,
+            'date' => $date->format('Y-m-d'),
+            'matches' => array_map(fn (MatchListing $m) => [
+                ...$m->toArray(),
+                'game_id' => $imported[$m->externalId] ?? null,
+            ], $matches),
+            'error' => $error,
+        ]);
+    }
+
+    public function store(Request $request, FeedManager $feeds, GameImporter $importer): RedirectResponse
+    {
+        $data = $request->validate([
+            'url' => ['nullable', 'required_without:external_id', 'url:http,https', 'max:2048'],
+            'external_id' => ['nullable', 'required_without:url', 'string', 'max:64', 'regex:/^[A-Za-z0-9_.-]+$/'],
+            'league' => ['nullable', 'string', Rule::in(array_keys(config('feeds.leagues')))],
+        ], [], ['url' => 'link', 'external_id' => 'jogo']);
+
+        try {
+            $reference = filled($data['url'] ?? null)
+                ? $feeds->resolve($data['url'])
+                : new FeedReference('espn', $data['external_id'], $data['league'] ?? null);
+
+            ['game' => $game, 'created' => $created, 'error' => $error] = $importer->import($reference);
+        } catch (FeedException $e) {
+            throw ValidationException::withMessages([filled($data['url'] ?? null) ? 'url' : 'external_id' => $e->getMessage()]);
+        }
+
+        Inertia::flash('toast', match (true) {
+            ! $created => ['type' => 'success', 'message' => 'Esse jogo já estava importado. Abrindo a narração.'],
+            $error !== null => ['type' => 'error', 'message' => "Jogo criado, mas a primeira atualização falhou: {$error}"],
+            default => ['type' => 'success', 'message' => 'Jogo importado. A narração automática já está ligada.'],
+        });
+
+        return to_route('admin.games.live', $game);
+    }
+}

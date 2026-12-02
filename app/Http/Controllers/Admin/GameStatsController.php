@@ -45,4 +45,15 @@ class GameStatsController extends Controller
 
         return back();
     }
+
+    /** Polls and reactions on the public page; switching off keeps the votes. */
+    public function interactions(Request $request, Game $game): RedirectResponse
+    {
+        $data = $request->validate(['interactions_enabled' => ['required', 'boolean']]);
+
+        $game->update(['interactions_enabled' => $data['interactions_enabled']]);
+        $game->broadcastChange();
+
+        return back();
+    }
 }

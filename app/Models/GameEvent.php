@@ -19,6 +19,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $minute
  * @property int|null $extra_minute
  * @property string|null $text
+ * @property string|null $source
+ * @property string|null $external_id
+ * @property bool $locked
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
@@ -27,6 +30,7 @@ class GameEvent extends Model
     protected $fillable = [
         'game_id', 'team_id', 'player_id', 'related_player_id',
         'type', 'period', 'minute', 'extra_minute', 'text',
+        'source', 'external_id', 'locked',
     ];
 
     protected function casts(): array
@@ -36,6 +40,7 @@ class GameEvent extends Model
             'period' => GameStatus::class,
             'minute' => 'integer',
             'extra_minute' => 'integer',
+            'locked' => 'boolean',
         ];
     }
 
@@ -69,6 +74,8 @@ class GameEvent extends Model
             'minute' => $this->minute,
             'extra_minute' => $this->extra_minute,
             'text' => $this->text,
+            'source' => $this->source,
+            'locked' => (bool) $this->locked,
             'player' => $this->player?->toSummary(),
             'related_player' => $this->relatedPlayer?->toSummary(),
             'created_at' => $this->created_at?->toIso8601String(),

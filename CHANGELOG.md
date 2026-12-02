@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Crowd features on the public match page: a "Quem vence?" poll, a "Craque do jogo" vote from the second half on and emoji reactions under each lance, counted live over Reverb. The narrator follows the numbers in a new **Torcida** card and can switch them off per match.
+- Goal alerts with Web Push: "Avisar gols no celular" follows one match, and every goal (typed or imported) sends a notification. `php artisan push:keys` generates the VAPID keys; the Docker image creates them on first boot.
+- Automatic narration. "Buscar jogos online" lists fixtures from ESPN by competition and day and imports a match with teams, squads and crests. A scheduled `feeds:sync` keeps the score, clock, key events, play-by-play, lineups and stats up to date every 1 or 2 minutes. Matches can also follow a pasted ESPN, ge or UOL link, and the narrator's own lances, edits and deletions are kept.
 - Public match pages with a live scoreboard, play-by-play, lineups drawn on a pitch and match stats, all updated over WebSockets with Laravel Reverb.
 - Narrator panel to run a match: halves, goals, cards, substitutions and free-text plays.
 - Toggle that shows or hides match stats on the public page.

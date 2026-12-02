@@ -1,7 +1,14 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { useEchoPublic } from '@laravel/echo-vue';
-import { CalendarPlus, ExternalLink, Pencil, Radio, Trash2 } from '@lucide/vue';
+import {
+    CalendarPlus,
+    CloudDownload,
+    ExternalLink,
+    Pencil,
+    Radio,
+    Trash2,
+} from '@lucide/vue';
 import { computed, defineComponent, ref, watch } from 'vue';
 import ConfirmDelete from '@/components/admin/ConfirmDelete.vue';
 import Heading from '@/components/Heading.vue';
@@ -10,7 +17,14 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useMatchClock } from '@/composables/useMatchClock';
 import { formatKickoff } from '@/lib/match';
-import { create, destroy, edit, index, live } from '@/routes/admin/games';
+import {
+    create,
+    destroy,
+    edit,
+    importMethod,
+    index,
+    live,
+} from '@/routes/admin/games';
 import { show } from '@/routes/games';
 import type { GameSummary } from '@/types';
 
@@ -69,12 +83,20 @@ const LiveClock = defineComponent({
                 title="Jogos"
                 description="Escolha uma partida para narrar ou cadastre a próxima."
             />
-            <Button v-if="can.manage_games" as-child>
-                <Link :href="create()">
-                    <CalendarPlus class="size-4" />
-                    Novo jogo
-                </Link>
-            </Button>
+            <div v-if="can.manage_games" class="flex flex-wrap gap-2">
+                <Button as-child variant="outline">
+                    <Link :href="importMethod()">
+                        <CloudDownload class="size-4" />
+                        Buscar jogos online
+                    </Link>
+                </Button>
+                <Button as-child>
+                    <Link :href="create()">
+                        <CalendarPlus class="size-4" />
+                        Novo jogo
+                    </Link>
+                </Button>
+            </div>
         </div>
 
         <p

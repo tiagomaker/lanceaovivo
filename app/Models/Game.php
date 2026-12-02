@@ -11,7 +11,9 @@ use Database\Factories\GameFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Throwable;
 
 /**
@@ -31,6 +33,7 @@ use Throwable;
  * @property string $away_formation
  * @property array{home?: array<string, int>, away?: array<string, int>}|null $stats
  * @property bool $show_stats
+ * @property bool $interactions_enabled
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
@@ -44,7 +47,7 @@ class Game extends Model
     protected $fillable = [
         'home_team_id', 'away_team_id', 'competition', 'round', 'venue', 'referee',
         'kickoff_at', 'status', 'period_started_at', 'home_score', 'away_score',
-        'home_formation', 'away_formation', 'stats', 'show_stats',
+        'home_formation', 'away_formation', 'stats', 'show_stats', 'interactions_enabled',
     ];
 
     protected function casts(): array
@@ -57,6 +60,7 @@ class Game extends Model
             'away_score' => 'integer',
             'stats' => 'array',
             'show_stats' => 'boolean',
+            'interactions_enabled' => 'boolean',
         ];
     }
 
@@ -82,6 +86,18 @@ class Game extends Model
     public function events(): HasMany
     {
         return $this->hasMany(GameEvent::class);
+    }
+
+    /** @return BelongsToMany<PushSubscription, $this> */
+    public function pushSubscriptions(): BelongsToMany
+    {
+        return $this->belongsToMany(PushSubscription::class)->withTimestamps();
+    }
+
+    /** @return HasOne<GameFeed, $this> */
+    public function feed(): HasOne
+    {
+        return $this->hasOne(GameFeed::class);
     }
 
     /** @return array{home: array<string, int>, away: array<string, int>} */
@@ -231,6 +247,7 @@ class Game extends Model
             'away_formation' => $this->away_formation,
             'stats' => $this->statsWithDefaults(),
             'show_stats' => $this->show_stats ?? true,
+            'interactions_enabled' => $this->interactions_enabled ?? true,
             'lineups' => [
                 'home' => $lineup($this->home_team_id),
                 'away' => $lineup($this->away_team_id),

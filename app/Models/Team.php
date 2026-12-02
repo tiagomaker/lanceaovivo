@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Storage;
  * @property CrestShape $crest_shape
  * @property string|null $crest_path
  * @property string|null $crest_link
+ * @property string|null $external_id
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */

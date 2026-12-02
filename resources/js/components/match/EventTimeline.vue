@@ -1,10 +1,47 @@
 <script setup lang="ts">
 import { CircleX, Hand, MonitorPlay, Plus, Target } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
+import EventReactions from '@/components/match/EventReactions.vue';
 import { eventMinute, isGoal } from '@/lib/match';
 import type { GameEvent, GamePayload, Team } from '@/types';
 
-const props = defineProps<{ game: GamePayload }>();
+const props = defineProps<{
+    game: GamePayload;
+    /** Reactions from the public; omitted, the timeline is read-only. */
+    reactions?: Record<string, Record<string, number>>;
+    myReactions?: string[];
+    emojis?: Record<string, string>;
+}>();
+
+const emit = defineEmits<{ react: [eventId: number, emoji: string] }>();
+
+const mine = computed(() => new Set(props.myReactions ?? []));
+
+// Narration lines and whistles stay clean; reactions go under the real lances.
+function reactable(event: GameEvent): boolean {
+    return (
+        !!props.emojis &&
+        props.game.interactions_enabled &&
+        event.type !== 'comment' &&
+        event.type !== 'whistle'
+    );
+}
+
+const SOURCE_NAMES: Record<string, string> = {
+    espn: 'ESPN',
+    ge: 'ge',
+    uol: 'UOL',
+};
+
+// Credit the sites the automatic narration came from.
+const sources = computed(() => [
+    ...new Set(
+        props.game.events
+            .map((e) => e.source)
+            .filter((s): s is string => !!s)
+            .map((s) => SOURCE_NAMES[s] ?? s),
+    ),
+]);
 
 // Highlight only what arrives after the page was opened.
 const seen = ref(new Set(props.game.events.map((e) => e.id)));
@@ -177,6 +214,14 @@ function iconFor(event: GameEvent) {
                         >
                             {{ event.text }}
                         </p>
+                        <EventReactions
+                            v-if="reactable(event)"
+                            :emojis="emojis!"
+                            :counts="reactions?.[event.id]"
+                            :mine="mine"
+                            :event-id="event.id"
+                            @toggle="(emoji) => emit('react', event.id, emoji)"
+                        />
                     </div>
                 </div>
 
@@ -271,9 +316,21 @@ function iconFor(event: GameEvent) {
                         >
                             {{ event.text }}
                         </p>
+                        <EventReactions
+                            v-if="reactable(event)"
+                            :emojis="emojis!"
+                            :counts="reactions?.[event.id]"
+                            :mine="mine"
+                            :event-id="event.id"
+                            @toggle="(emoji) => emit('react', event.id, emoji)"
+                        />
                     </div>
                 </div>
             </li>
         </ol>
+
+        <p v-if="sources.length" class="mt-4 text-xs text-chalk/50">
+            Parte da narração com dados de {{ sources.join(', ') }}.
+        </p>
     </section>
 </template>

@@ -5,6 +5,8 @@ import { ChevronDown, Clock, ExternalLink, Pencil, Trash2 } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import ConfirmDelete from '@/components/admin/ConfirmDelete.vue';
 import EventComposer from '@/components/admin/live/EventComposer.vue';
+import FanPanel from '@/components/admin/live/FanPanel.vue';
+import FeedPanel from '@/components/admin/live/FeedPanel.vue';
 import LineupEditor from '@/components/admin/live/LineupEditor.vue';
 import StatsEditor from '@/components/admin/live/StatsEditor.vue';
 import InputError from '@/components/InputError.vue';
@@ -38,8 +40,12 @@ import { destroy as destroyEvent } from '@/routes/admin/games/events';
 import { show } from '@/routes/games';
 import type {
     EventTypeCode,
+    FanInteractions,
+    FeedOption,
     GameEvent,
+    GameFeed,
     GamePayload,
+    GoalAlerts,
     GameStatus,
     Option,
     Player,
@@ -53,7 +59,18 @@ const props = defineProps<{
     eventTypes: Option<EventTypeCode>[];
     positions: Option<PositionCode>[];
     formations: string[];
+    feed: GameFeed | null;
+    feedOptions: Option<FeedOption>[];
+    feedIntervals: number[];
+    interactions: FanInteractions;
+    goalAlerts: GoalAlerts;
 }>();
+
+const SOURCE_LABELS: Record<string, string> = {
+    espn: 'ESPN',
+    ge: 'ge',
+    uol: 'UOL',
+};
 
 defineOptions({
     layout: {
@@ -472,6 +489,22 @@ const TYPE_DOT: Partial<Record<EventTypeCode, string>> = {
                                                 .short_name
                                         }}
                                     </span>
+                                    <span
+                                        v-if="event.source"
+                                        class="rounded border px-1.5 py-px text-[0.625rem] font-medium tracking-wide uppercase"
+                                        :title="
+                                            event.locked
+                                                ? 'Importado e editado por você: a fonte não altera mais este lance.'
+                                                : 'Entrou pela narração automática.'
+                                        "
+                                    >
+                                        {{
+                                            SOURCE_LABELS[event.source] ??
+                                            event.source
+                                        }}<template v-if="event.locked">
+                                            · editado</template
+                                        >
+                                    </span>
                                 </p>
                                 <p class="mt-1 text-sm leading-relaxed">
                                     {{ event.text }}
@@ -518,6 +551,17 @@ const TYPE_DOT: Partial<Record<EventTypeCode, string>> = {
             </div>
 
             <aside class="space-y-6">
+                <FeedPanel
+                    :game-id="game.id"
+                    :feed="feed"
+                    :options="feedOptions"
+                    :intervals="feedIntervals"
+                />
+                <FanPanel
+                    :game="game"
+                    :interactions="interactions"
+                    :goal-alerts="goalAlerts"
+                />
                 <StatsEditor :game="game" />
                 <div class="rounded-xl border bg-card p-4 text-sm">
                     <h2 class="font-semibold">Ficha</h2>

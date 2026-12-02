@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Admin\GameController as AdminGameController;
 use App\Http\Controllers\Admin\GameEventController;
+use App\Http\Controllers\Admin\GameFeedController;
+use App\Http\Controllers\Admin\GameImportController;
 use App\Http\Controllers\Admin\GameLineupController;
 use App\Http\Controllers\Admin\GameLiveController;
 use App\Http\Controllers\Admin\GameStatsController;
@@ -9,9 +11,11 @@ use App\Http\Controllers\Admin\HomeController as AdminHomeController;
 use App\Http\Controllers\Admin\PlayerController;
 use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\FanController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\GameShareImageController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PushSubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
@@ -19,6 +23,15 @@ Route::get('jogos/{game}', [GameController::class, 'show'])->name('games.show');
 Route::get('jogos/{game}/imagem.png', GameShareImageController::class)
     ->middleware('throttle:60,1')
     ->name('games.image');
+
+// Fans on the public match page: polls, reactions and goal alerts.
+Route::middleware('throttle:60,1')->prefix('jogos/{game}')->name('games.')->group(function () {
+    Route::post('palpite', [FanController::class, 'winner'])->name('vote.winner');
+    Route::post('craque', [FanController::class, 'mvp'])->name('vote.mvp');
+    Route::post('lances/{event}/reacao', [FanController::class, 'react'])->name('react');
+    Route::post('avisos', [PushSubscriptionController::class, 'store'])->name('push.store');
+    Route::delete('avisos', [PushSubscriptionController::class, 'destroy'])->name('push.destroy');
+});
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', AdminHomeController::class)->name('dashboard');
@@ -30,6 +43,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
         Route::middleware('can:manage_games')->group(function () {
             Route::get('jogos/novo', [AdminGameController::class, 'create'])->name('games.create');
+            Route::get('jogos/buscar', [GameImportController::class, 'index'])->name('games.import');
+            Route::post('jogos/buscar', [GameImportController::class, 'store'])->middleware('throttle:20,1')->name('games.import.store');
             Route::post('jogos', [AdminGameController::class, 'store'])->name('games.store');
             Route::get('jogos/{game}/editar', [AdminGameController::class, 'edit'])->name('games.edit');
             Route::put('jogos/{game}', [AdminGameController::class, 'update'])->name('games.update');
@@ -42,6 +57,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
             Route::put('jogos/{game}/escalacao', [GameLineupController::class, 'update'])->name('games.lineup');
             Route::put('jogos/{game}/estatisticas', [GameStatsController::class, 'update'])->name('games.stats');
             Route::put('jogos/{game}/estatisticas/exibir', [GameStatsController::class, 'visibility'])->name('games.statsVisibility');
+            Route::put('jogos/{game}/torcida', [GameStatsController::class, 'interactions'])->name('games.interactions');
+
+            Route::post('jogos/{game}/fonte', [GameFeedController::class, 'store'])->middleware('throttle:20,1')->name('games.feed.store');
+            Route::put('jogos/{game}/fonte', [GameFeedController::class, 'update'])->name('games.feed.update');
+            Route::post('jogos/{game}/fonte/sincronizar', [GameFeedController::class, 'sync'])->middleware('throttle:30,1')->name('games.feed.sync');
+            Route::delete('jogos/{game}/fonte', [GameFeedController::class, 'destroy'])->name('games.feed.destroy');
 
             Route::post('jogos/{game}/lances', [GameEventController::class, 'store'])->name('games.events.store');
             Route::put('jogos/{game}/lances/{event}', [GameEventController::class, 'update'])->name('games.events.update');

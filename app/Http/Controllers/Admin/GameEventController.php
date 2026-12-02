@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\EventType;
 use App\Enums\GameStatus;
 use App\Http\Controllers\Controller;
+use App\Jobs\SendGoalNotification;
 use App\Models\Game;
 use App\Models\GameEvent;
 use App\Models\Player;
 use App\Models\Team;
+use App\Support\EventNarration;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -26,8 +28,12 @@ class GameEventController extends Controller
         $data['period'] ??= $game->status->value;
         $data['text'] = filled($data['text']) ? $data['text'] : $this->defaultText($game, $data);
 
-        $game->events()->create($data);
+        $event = $game->events()->create($data);
         $this->afterChange($game);
+
+        if ($event->type->isGoal() && $game->status->isLive()) {
+            SendGoalNotification::dispatch($event->id);
+        }
 
         return back();
     }
@@ -41,7 +47,8 @@ class GameEventController extends Controller
         $data['period'] ??= $event->period?->value;
         $data['text'] = filled($data['text']) ? $data['text'] : $this->defaultText($game, $data);
 
-        $event->update($data);
+        // An imported lance the narrator corrected stays corrected: the feed stops overwriting it.
+        $event->update([...$data, 'locked' => $event->source !== null]);
         $this->afterChange($game);
 
         return back();
@@ -50,6 +57,11 @@ class GameEventController extends Controller
     public function destroy(Game $game, GameEvent $event): RedirectResponse
     {
         abort_unless($event->game_id === $game->id, 404);
+
+        // Remember deleted imported lances, so the next sync doesn't bring them back.
+        if ($event->source && $event->external_id) {
+            $game->feed?->dismiss($event->external_id);
+        }
 
         $event->delete();
         $this->afterChange($game);
@@ -136,28 +148,11 @@ class GameEventController extends Controller
      */
     private function defaultText(Game $game, array $data): string
     {
-        $team = $data['team_id'] ? Team::query()->find((int) $data['team_id'])?->name : null;
-        $player = $data['player_id'] ? Player::query()->find((int) $data['player_id'])?->name : null;
-        $related = $data['related_player_id'] ? Player::query()->find((int) $data['related_player_id'])?->name : null;
-        $who = $player ?? $team ?? 'o time';
-
-        return match (EventType::from($data['type'])) {
-            EventType::Goal => $related
-                ? "GOOOL do {$team}! {$player} recebe de {$related} e manda para o fundo da rede."
-                : "GOOOL do {$team}! ".($player ? "{$player} balança a rede." : 'Bola no fundo da rede.'),
-            EventType::PenaltyGoal => "GOOOL do {$team}! ".($player ? "{$player} cobra com categoria" : 'Cobrança perfeita').' e converte o pênalti.',
-            EventType::OwnGoal => ($player ? "Gol contra de {$player}." : 'Gol contra.').' Que azar para o '.($team ?? 'time').'.',
-            EventType::PenaltyMissed => ($player ? "{$player} perde o pênalti!" : 'Pênalti desperdiçado!').' A torcida não acredita.',
-            EventType::YellowCard => "Cartão amarelo para {$who}.",
-            EventType::SecondYellow => "Segundo amarelo para {$who}. Está expulso!",
-            EventType::RedCard => "Cartão vermelho direto para {$who}! Expulso.",
-            EventType::Substitution => "Substituição no {$team}: entra {$player}, sai {$related}.",
-            EventType::Chance => $player ? "Que chance! {$player} assusta o goleiro." : 'Que chance! Quase o gol.',
-            EventType::Save => $player ? "Defesaça de {$player}!" : 'Grande defesa do goleiro!',
-            EventType::Var => 'O árbitro vai ao VAR para revisar o lance.',
-            EventType::Injury => $player ? "{$player} sente e recebe atendimento em campo." : 'Jogo parado para atendimento médico.',
-            EventType::Whistle => 'Apita o árbitro.',
-            EventType::Comment => '',
-        };
+        return EventNarration::make(
+            EventType::from($data['type']),
+            $data['team_id'] ? Team::query()->find((int) $data['team_id'])?->name : null,
+            $data['player_id'] ? Player::query()->find((int) $data['player_id'])?->name : null,
+            $data['related_player_id'] ? Player::query()->find((int) $data['related_player_id'])?->name : null,
+        );
     }
 }

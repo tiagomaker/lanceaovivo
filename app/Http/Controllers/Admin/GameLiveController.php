@@ -6,8 +6,11 @@ use App\Enums\EventType;
 use App\Enums\GameStatus;
 use App\Enums\Position;
 use App\Http\Controllers\Controller;
+use App\Jobs\SendGoalNotification;
 use App\Models\Game;
+use App\Models\GameFeed;
 use App\Models\Player;
+use App\Support\FanInteractions;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -37,6 +40,14 @@ class GameLiveController extends Controller
             'eventTypes' => EventType::options(),
             'positions' => Position::options(),
             'formations' => config('lanceaovivo.formations'),
+            'feed' => fn () => $game->feed?->toPanel(),
+            'feedOptions' => collect(GameFeed::OPTIONS)->map(fn (string $label, string $value) => compact('value', 'label'))->values(),
+            'feedIntervals' => GameFeed::INTERVALS,
+            'interactions' => fn () => FanInteractions::tallies($game),
+            'goalAlerts' => fn () => [
+                'enabled' => SendGoalNotification::enabled(),
+                'followers' => $game->pushSubscriptions()->count(),
+            ],
         ]);
     }
 

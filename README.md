@@ -26,6 +26,9 @@ The interface is in Brazilian Portuguese. Code, docs and commit history are in E
 
 - **Live everywhere.** Score, clock state, events, lineups and stats are broadcast over WebSockets with [Laravel Reverb](https://reverb.laravel.com). Open the same match on a phone and a laptop and watch both move together.
 - **Narrator panel.** One screen to run a match: start, pause and end each half, log goals, cards, substitutions and free-text plays, and fix mistakes as they happen.
+- **Automatic narration.** "Buscar jogos online" lists a competition's fixtures for any day and imports a match with its teams, squads and crests. From then on the scoreboard, clock, key events, play-by-play, lineups and stats fill in on their own every 1 or 2 minutes. You can also paste the match link from ESPN, ge or UOL. The narrator keeps typing their own lances in the same timeline, and imported lances they edit or delete stay that way. See [Automatic narration](#automatic-narration).
+- **The crowd joins in.** The public page has a "Quem vence?" poll, a "Craque do jogo" vote that opens in the second half, and emoji reactions under each lance, all counted live. Visitors stay anonymous: only a keyed hash of a cookie is stored. The narrator sees the numbers in the control room and can switch it all off per match.
+- **Goal alerts on the phone.** "Avisar gols no celular" subscribes the browser to one match with Web Push. Every goal sends a notification with the score and the scorer, whether the narrator typed it or the automatic narration brought it in. On iPhone this needs the site added to the home screen first.
 - **Lineups on a pitch.** Starters are drawn in formation, with the bench underneath.
 - **Match stats with a visibility switch.** Possession, shots, corners and the rest save as you type. A checkbox decides whether the public page shows them.
 - **Club crests your way.** Draw one from six shapes and two colours, upload an image, or point to an image URL.
@@ -58,7 +61,7 @@ docker compose up -d --build
 | WebSocket server | ws://localhost:8090                   |
 | Demo login       | `admin@lanceaovivo.test` / `password` |
 
-Compose starts two containers from the same image: `app` (FrankenPHP on port 8000) and `reverb` (WebSocket server on port 8090). The SQLite database lives in the `data` volume. Migrations and demo data run on the first boot: four teams, a small tournament and a few matches.
+Compose starts three containers from the same image: `app` (FrankenPHP on port 8000), `reverb` (WebSocket server on port 8090) and `scheduler` (runs the automatic narration every minute). The SQLite database lives in the `data` volume. Migrations and demo data run on the first boot: four teams, a small tournament and a few matches.
 
 ```bash
 docker compose down      # stop everything, keep the database
@@ -77,6 +80,7 @@ Put overrides in a `.env` file next to `docker-compose.yml`, or export them in t
 | `REVERB_APP_ID` / `REVERB_APP_KEY` / `REVERB_APP_SECRET` | demo values                       | Change these for anything that isn't your own machine.                                                                                   |
 | `APP_URL`                                                | from `PUBLIC_HOST` and `APP_PORT` | Public address of the site, used in e-mails and console output.                                                                          |
 | `TRUSTED_PROXIES`                                        | empty                             | Set to your reverse proxy's IP (or `*`) when it terminates HTTPS, so shared links and preview images use `https://` and the public host. |
+| `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`                 | generated on first boot           | Keys for goal alerts, stored in the data volume. Changing them drops every subscription. Generate your own with `php artisan push:keys`. |
 
 > [!IMPORTANT]
 > The defaults are for local use. Before exposing the app, change the Reverb credentials, sign in as the master account and replace its e-mail and password, and put both ports behind HTTPS.
@@ -101,10 +105,41 @@ Requirements: PHP 8.4+, Composer, Node 22+ and SQLite.
 ```bash
 composer setup   # install deps, create .env, generate key, migrate, build assets
 php artisan db:seed
-composer dev     # Laravel server, queue, Reverb and Vite together
+composer dev     # Laravel server, queue, scheduler, Reverb and Vite together
 ```
 
 Then open http://localhost:8000.
+
+## Automatic narration
+
+A match can follow an online source by itself. In the panel, **Jogos → Buscar jogos online** lists the fixtures of a competition on a given day (Brasileirão A and B, Copa do Brasil, Libertadores, Sul-Americana, state leagues, the big European leagues and more). **Importar** creates the match with both clubs, their squads and crests, and switches the feed on. A link pasted on that screen, or on the live screen of a match you already created, works too.
+
+| Source | How to use it                                                         | What it brings                                                                                         |
+| ------ | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| ESPN   | Fixture list, or a link like `espn.com.br/futebol/partida/_/jogoId/…` | Score, clock, key events, play-by-play in Portuguese, lineups with formation, stats, venue and referee |
+| ge     | Link to the match's "tempo real" page (`ge.globo.com/…/jogo/…`)       | Score, period, key events, the ge narration, lineups with formation, stats, venue and referee          |
+| UOL    | Link to the match page on `placar.uol.com.br`                         | Score, period, goals, cards and subs, the UOL narration and lineups                                    |
+
+How it behaves:
+
+- `php artisan schedule:work` runs `feeds:sync` every minute. Each match polls every 1, 2 or 5 minutes while it is live, every 10 to 30 minutes before kickoff, and stops one pass after full time.
+- The **Narração automática** card on the live screen shows the source and the last update. It can pause the feed, change the interval, run an update now and pick what the feed may touch: score and clock, key events, play-by-play, lineups, stats, venue and referee.
+- Lances typed in the panel are never touched. An imported lance the narrator edits is no longer overwritten, and one they delete doesn't come back. A key event that disappears from the source, like a goal ruled out by VAR, is removed, and the source's score always wins.
+- Clubs and players are matched by name (and shirt number) before anything is created, so the same club imported from two sites stays one team.
+- Failures back off and show on the card; after 10 in a row the feed pauses itself.
+
+`php artisan feeds:sync --game=ID` updates one match on demand. `FEEDS_ENABLED=false` switches every feed off.
+
+None of these sources offers an official public API, so a site change can break a source until its reader is updated. The narration text belongs to each site. Check their terms before you republish it on a public site, or switch **Narração lance a lance** off and keep only the facts: score, events, lineups and stats.
+
+## Polls, reactions and goal alerts
+
+Polls and reactions are on for every match. Untick **Enquetes e reações na página pública** in the **Torcida** card on the narration screen to hide them; the votes already cast are kept.
+
+Goal alerts need a VAPID key pair. The Docker image creates one in the data volume on first boot. For local development, run `php artisan push:keys` once and paste the two lines into `.env`. Browsers only allow Web Push on `https://` or `localhost`.
+
+> [!NOTE]
+> Laravel Herd Lite's PHP looks for `openssl.cnf` in a folder that doesn't exist, so it can't create the keys that Web Push needs. Start PHP with `OPENSSL_CONF=/etc/ssl/openssl.cnf` (for example `export OPENSSL_CONF=/etc/ssl/openssl.cnf` in your shell profile) for `push:keys` and for the queue worker that sends the alerts.
 
 ## Tests and checks
 
@@ -118,7 +153,7 @@ This runs the same steps as CI:
 - TypeScript type checks;
 - Pint;
 - PHPStan (Larastan);
-- the PHPUnit suite, which covers match flow, crests, auth and user management.
+- the PHPUnit suite, which covers match flow, automatic narration, crests, auth and user management.
 
 ## Tech stack
 
@@ -132,7 +167,8 @@ This runs the same steps as CI:
 ## Project layout
 
 ```text
-app/Http/Controllers/Admin   narrator panel, teams, users
+app/Http/Controllers/Admin   narrator panel, match import, teams, users
+app/Feeds                    automatic narration: sources (ESPN, ge, UOL), sync, import
 app/Events                   broadcast events for live updates
 app/Models                   Game, GameEvent, Team, Player, User
 resources/js/pages           Inertia pages (public site and panel)

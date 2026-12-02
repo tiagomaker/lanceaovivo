@@ -4,6 +4,8 @@ import { useEchoPublic } from '@laravel/echo-vue';
 import { ChevronLeft } from '@lucide/vue';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import EventTimeline from '@/components/match/EventTimeline.vue';
+import FanPolls from '@/components/match/FanPolls.vue';
+import GoalAlerts from '@/components/match/GoalAlerts.vue';
 import GoalOverlay from '@/components/match/GoalOverlay.vue';
 import PitchLineup from '@/components/match/PitchLineup.vue';
 import PublicShell from '@/components/match/PublicShell.vue';
@@ -12,11 +14,27 @@ import StatsBars from '@/components/match/StatsBars.vue';
 import TeamCrest from '@/components/match/TeamCrest.vue';
 import { useLiveFallback } from '@/composables/useLiveFallback';
 import { useMatchClock } from '@/composables/useMatchClock';
+import { fanRequest, FanError } from '@/lib/fan';
+import type { FanResponse } from '@/lib/fan';
 import { formatKickoff, scorers } from '@/lib/match';
 import { home } from '@/routes';
-import type { GamePayload, Team } from '@/types';
+import { react as reactRoute } from '@/routes/games';
+import { mvp as mvpRoute, winner as winnerRoute } from '@/routes/games/vote';
+import type {
+    FanChoices,
+    FanInteractions,
+    GamePayload,
+    Team,
+    WinnerChoice,
+} from '@/types';
 
-const props = defineProps<{ game: GamePayload }>();
+const props = defineProps<{
+    game: GamePayload;
+    interactions: FanInteractions;
+    mine: FanChoices;
+    reactionEmojis: Record<string, string>;
+    pushKey: string | null;
+}>();
 
 const game = ref<GamePayload>(props.game);
 
@@ -34,7 +52,76 @@ useEchoPublic<{ game: GamePayload }>(
     },
 );
 
-useLiveFallback(['game']);
+useLiveFallback(['game', 'interactions']);
+
+/* Polls and reactions from the people watching. */
+const interactions = ref<FanInteractions>(props.interactions);
+const mine = ref<FanChoices>(props.mine);
+const fanError = ref<string | null>(null);
+const voting = ref(false);
+
+watch(
+    () => props.interactions,
+    (value) => (interactions.value = value),
+);
+
+useEchoPublic<{ interactions: FanInteractions }>(
+    `games.${props.game.id}`,
+    '.interactions.updated',
+    (event) => {
+        interactions.value = event.interactions;
+    },
+);
+
+async function sendFan(url: string, body: Record<string, unknown>) {
+    fanError.value = null;
+
+    try {
+        const data = await fanRequest<FanResponse>(url, 'post', body);
+        if (data) {
+            interactions.value = data.interactions;
+            mine.value = data.mine;
+        }
+    } catch (e) {
+        fanError.value =
+            e instanceof FanError ? e.message : 'Sem conexão. Tente de novo.';
+    }
+}
+
+async function voteWinner(choice: WinnerChoice) {
+    voting.value = true;
+    await sendFan(winnerRoute(game.value.id).url, { choice });
+    voting.value = false;
+}
+
+async function voteMvp(playerId: number) {
+    voting.value = true;
+    await sendFan(mvpRoute(game.value.id).url, { player_id: playerId });
+    voting.value = false;
+}
+
+// Reactions answer at once; the server's count arrives right after.
+function react(eventId: number, emoji: string) {
+    const key = `${eventId}:${emoji}`;
+    const had = mine.value.reactions.includes(key);
+    const counts = { ...interactions.value.reactions[eventId] };
+
+    counts[emoji] = Math.max(0, (counts[emoji] ?? 0) + (had ? -1 : 1));
+    interactions.value = {
+        ...interactions.value,
+        reactions: { ...interactions.value.reactions, [eventId]: counts },
+    };
+    mine.value = {
+        ...mine.value,
+        reactions: had
+            ? mine.value.reactions.filter((r) => r !== key)
+            : [...mine.value.reactions, key],
+    };
+
+    sendFan(reactRoute({ game: game.value.id, event: eventId }).url, {
+        emoji,
+    });
+}
 
 const clock = useMatchClock(game);
 const goals = computed(() => scorers(game.value, game.value.events));
@@ -80,6 +167,7 @@ onBeforeUnmount(() => clearTimeout(celebrationTimer));
 /* Mobile tabs; on large screens every panel is visible. */
 const allTabs = [
     { id: 'narracao', label: 'Narração' },
+    { id: 'torcida', label: 'Torcida' },
     { id: 'escalacoes', label: 'Escalações' },
     { id: 'estatisticas', label: 'Estatísticas' },
 ] as const;
@@ -88,19 +176,20 @@ type TabId = (typeof allTabs)[number]['id'];
 
 // The narrator can hide the stats from the public at any moment.
 const tabs = computed(() =>
-    allTabs.filter((t) => t.id !== 'estatisticas' || game.value.show_stats),
+    allTabs.filter(
+        (t) =>
+            (t.id !== 'estatisticas' || game.value.show_stats) &&
+            (t.id !== 'torcida' || game.value.interactions_enabled),
+    ),
 );
 
 const tab = ref<TabId>('narracao');
 
-watch(
-    () => game.value.show_stats,
-    (shown) => {
-        if (!shown && tab.value === 'estatisticas') {
-            tab.value = 'narracao';
-        }
-    },
-);
+watch(tabs, (list) => {
+    if (!list.some((t) => t.id === tab.value)) {
+        tab.value = 'narracao';
+    }
+});
 
 function moveTab(step: number) {
     const list = tabs.value;
@@ -285,6 +374,13 @@ function moveTab(step: number) {
                     :game="game"
                     :clock-label="clock.label.value"
                 />
+
+                <GoalAlerts
+                    v-if="pushKey && game.status !== 'finished'"
+                    class="mt-4"
+                    :game-id="game.id"
+                    :public-key="pushKey"
+                />
             </div>
         </section>
 
@@ -340,10 +436,34 @@ function moveTab(step: number) {
                 >
                     Lance a lance
                 </h2>
-                <EventTimeline :game="game" />
+                <EventTimeline
+                    :game="game"
+                    :reactions="interactions.reactions"
+                    :my-reactions="mine.reactions"
+                    :emojis="reactionEmojis"
+                    @react="react"
+                />
             </div>
 
             <div class="space-y-10 lg:sticky lg:top-24 lg:self-start">
+                <div
+                    v-if="game.interactions_enabled"
+                    id="panel-torcida"
+                    role="tabpanel"
+                    aria-labelledby="tab-torcida"
+                    class="lg:block"
+                    :class="{ hidden: tab !== 'torcida' }"
+                >
+                    <FanPolls
+                        :game="game"
+                        :interactions="interactions"
+                        :mine="mine"
+                        :error="fanError"
+                        :busy="voting"
+                        @winner="voteWinner"
+                        @mvp="voteMvp"
+                    />
+                </div>
                 <div
                     id="panel-escalacoes"
                     role="tabpanel"

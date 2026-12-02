@@ -59,6 +59,28 @@ services:
             retries: 3
             start_period: 30s
 
+    # Runs the scheduler, which polls the online sources of matches with
+    # automatic narration (ESPN, ge, UOL) every minute.
+    scheduler:
+        <<: *app
+        command: scheduler
+        environment:
+            <<: *reverb-credentials
+            APP_LOCALE: pt_BR
+            APP_DISPLAY_TIMEZONE: America/Sao_Paulo
+            CACHE_STORE: database
+            BROADCAST_CONNECTION: reverb
+            REVERB_HOST: reverb
+            REVERB_PORT: 8090
+            REVERB_SCHEME: http
+            FEEDS_ENABLED: ${FEEDS_ENABLED:-true}
+        volumes:
+            - data:/data
+        depends_on:
+            - app
+        healthcheck:
+            disable: true
+
     reverb:
         <<: *app
         command: reverb
