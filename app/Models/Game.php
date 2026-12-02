@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Str;
 use Throwable;
 
 /**
@@ -179,6 +180,26 @@ class Game extends Model
         }
     }
 
+    /** "gremio-x-mirassol-campeonato-brasileiro": the readable part of the public address. */
+    public function slug(): string
+    {
+        $this->loadMissing('homeTeam', 'awayTeam');
+
+        $slug = Str::of("{$this->homeTeam->name} x {$this->awayTeam->name} {$this->competition}")
+            ->slug('-', 'pt')
+            ->limit(120, '')
+            ->rtrim('-')
+            ->toString();
+
+        return $slug !== '' ? $slug : 'jogo';
+    }
+
+    /** The public match page: /5/gremio-x-mirassol-campeonato-brasileiro */
+    public function publicUrl(bool $absolute = true): string
+    {
+        return route('games.show', ['game' => $this->id, 'slug' => $this->slug()], $absolute);
+    }
+
     /** @return array<string, mixed> */
     public function toSummary(): array
     {
@@ -186,6 +207,7 @@ class Game extends Model
 
         return [
             'id' => $this->id,
+            'slug' => $this->slug(),
             'competition' => $this->competition,
             'round' => $this->round,
             'venue' => $this->venue,

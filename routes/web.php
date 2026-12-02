@@ -19,7 +19,8 @@ use App\Http\Controllers\PushSubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
-Route::get('jogos/{game}', [GameController::class, 'show'])->name('games.show');
+// Old address of the match page; links shared before the readable URLs keep working.
+Route::get('jogos/{game}', [GameController::class, 'legacy'])->name('games.legacy');
 Route::get('jogos/{game}/imagem.png', GameShareImageController::class)
     ->middleware('throttle:60,1')
     ->name('games.image');
@@ -94,3 +95,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+
+// Public match page: /5/gremio-x-mirassol-campeonato-brasileiro. Last, so it never shadows other routes.
+Route::get('{game}/{slug?}', [GameController::class, 'show'])
+    ->whereNumber('game')
+    ->where('slug', '[a-z0-9-]+')
+    ->name('games.show');

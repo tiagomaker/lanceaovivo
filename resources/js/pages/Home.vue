@@ -6,8 +6,7 @@ import LiveStrip from '@/components/match/LiveStrip.vue';
 import PublicShell from '@/components/match/PublicShell.vue';
 import TeamCrest from '@/components/match/TeamCrest.vue';
 import { useLiveFallback } from '@/composables/useLiveFallback';
-import { formatKickoff } from '@/lib/match';
-import { show } from '@/routes/games';
+import { formatKickoff, matchUrl } from '@/lib/match';
 import type { GameSummary } from '@/types';
 
 const props = defineProps<{
@@ -117,7 +116,7 @@ const nothingYet = computed(() => all.value.length === 0);
                 <ul class="divide-y divide-white/[0.08]">
                     <li v-for="game in upcoming" :key="game.id">
                         <Link
-                            :href="show(game.id)"
+                            :href="matchUrl(game)"
                             class="-mx-3 grid grid-cols-[4.5rem_1fr] items-center gap-4 rounded-lg px-3 py-3.5 transition-colors hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:outline-flood"
                         >
                             <span class="leading-tight">
@@ -178,7 +177,7 @@ const nothingYet = computed(() => all.value.length === 0);
                 <ul class="divide-y divide-white/[0.08]">
                     <li v-for="game in finished" :key="game.id">
                         <Link
-                            :href="show(game.id)"
+                            :href="matchUrl(game)"
                             class="-mx-3 block rounded-lg px-3 py-3.5 transition-colors hover:bg-white/[0.04] focus-visible:outline-2 focus-visible:outline-flood"
                         >
                             <span

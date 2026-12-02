@@ -43,7 +43,7 @@ class FanInteractionsTest extends TestCase
     {
         $game = Game::factory()->live()->create();
 
-        $this->get(route('games.show', $game))
+        $this->get($game->publicUrl())
             ->assertOk()
             ->assertCookie(Visitor::COOKIE)
             ->assertInertia(fn (Assert $page) => $page
@@ -68,7 +68,7 @@ class FanInteractionsTest extends TestCase
             ->assertJsonPath('mine.winner', 'draw');
 
         Event::assertDispatched(GameInteractionsUpdated::class, 3);
-        $this->as(self::ALICE)->get(route('games.show', $game))
+        $this->as(self::ALICE)->get($game->publicUrl())
             ->assertInertia(fn (Assert $page) => $page->where('mine.winner', 'draw')->where('interactions.winner.total', 2));
     }
 
@@ -167,7 +167,7 @@ class FanInteractionsTest extends TestCase
 
         $this->assertSame(1, PushSubscription::query()->count());
         $this->assertSame(1, $game->pushSubscriptions()->count());
-        $this->get(route('games.show', $game))->assertInertia(fn (Assert $page) => $page->where('pushKey', 'BPublicKey'));
+        $this->get($game->publicUrl())->assertInertia(fn (Assert $page) => $page->where('pushKey', 'BPublicKey'));
 
         $this->deleteJson(route('games.push.destroy', $game), ['endpoint' => $subscription['endpoint']])->assertNoContent();
         $this->assertSame(0, $game->pushSubscriptions()->count());
@@ -217,7 +217,7 @@ class FanInteractionsTest extends TestCase
             "{$game->homeTeam->short_name} 2 x 1 {$game->awayTeam->short_name} · 45+2' · Zé Gol (contra)",
             $payload['body'],
         );
-        $this->assertSame(route('games.show', $game, absolute: false), $payload['url']);
+        $this->assertSame($game->publicUrl(absolute: false), $payload['url']);
         $this->assertSame('/icon-192.png', $payload['icon']);
     }
 }

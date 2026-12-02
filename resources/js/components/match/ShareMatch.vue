@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { Check, Link as LinkIcon, Share2 } from '@lucide/vue';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { formatKickoff } from '@/lib/match';
-import { show } from '@/routes/games';
+import { formatKickoff, matchUrl } from '@/lib/match';
 import type { GamePayload } from '@/types';
 
 const props = defineProps<{ game: GamePayload; clockLabel: string }>();
@@ -19,7 +18,7 @@ const marks = {
 };
 
 const pageUrl = computed(
-    () => `${window.location.origin}${show.url(props.game.id)}`,
+    () => `${window.location.origin}${matchUrl(props.game).url}`,
 );
 
 /* What the message says depends on the moment: kickoff time, live score or result. */

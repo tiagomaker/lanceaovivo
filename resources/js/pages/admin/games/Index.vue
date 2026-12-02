@@ -16,7 +16,7 @@ import TeamCrest from '@/components/match/TeamCrest.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useMatchClock } from '@/composables/useMatchClock';
-import { formatKickoff } from '@/lib/match';
+import { formatKickoff, matchUrl } from '@/lib/match';
 import {
     create,
     destroy,
@@ -25,7 +25,6 @@ import {
     index,
     live,
 } from '@/routes/admin/games';
-import { show } from '@/routes/games';
 import type { GameSummary } from '@/types';
 
 defineOptions({ layout: { breadcrumbs: [{ title: 'Jogos', href: index() }] } });
@@ -241,7 +240,7 @@ const LiveClock = defineComponent({
                                 class="size-8"
                             >
                                 <a
-                                    :href="show(game.id).url"
+                                    :href="matchUrl(game).url"
                                     target="_blank"
                                     rel="noopener"
                                     aria-label="Abrir página pública"

@@ -64,7 +64,7 @@ class GameFlowTest extends TestCase
                 ->has('upcoming', 1)
                 ->has('finished', 1));
 
-        $this->get(route('games.show', $live))
+        $this->get($live->publicUrl())
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('games/Show')
@@ -184,7 +184,7 @@ class GameFlowTest extends TestCase
     {
         $game = Game::factory()->live()->create();
 
-        $this->get(route('games.show', $game))
+        $this->get($game->publicUrl())
             ->assertInertia(fn (Assert $page) => $page->where('game.show_stats', true));
 
         $this->put(route('admin.games.statsVisibility', $game), ['show_stats' => false])
@@ -201,7 +201,7 @@ class GameFlowTest extends TestCase
             ->assertSessionHasNoErrors();
         $this->assertFalse($game->fresh()->show_stats);
 
-        $this->get(route('games.show', $game))
+        $this->get($game->publicUrl())
             ->assertInertia(fn (Assert $page) => $page->where('game.show_stats', false));
 
         $this->put(route('admin.games.statsVisibility', $game), ['show_stats' => true])

@@ -34,10 +34,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useLiveFallback } from '@/composables/useLiveFallback';
 import { useMatchClock } from '@/composables/useMatchClock';
-import { eventMinute, formatKickoff, isGoal } from '@/lib/match';
+import { eventMinute, formatKickoff, isGoal, matchUrl } from '@/lib/match';
 import { index, live, status as statusRoute } from '@/routes/admin/games';
 import { destroy as destroyEvent } from '@/routes/admin/games/events';
-import { show } from '@/routes/games';
 import type {
     EventTypeCode,
     FanInteractions,
@@ -234,7 +233,7 @@ const TYPE_DOT: Partial<Record<EventTypeCode, string>> = {
                     <div class="flex items-center gap-2">
                         <ConnectionPill />
                         <a
-                            :href="show(game.id).url"
+                            :href="matchUrl(game).url"
                             target="_blank"
                             rel="noopener"
                             class="inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs text-chalk/80 hover:bg-white/10 hover:text-chalk focus-visible:ring-2 focus-visible:ring-flood focus-visible:outline-none"

@@ -2,7 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import TeamCrest from '@/components/match/TeamCrest.vue';
 import { useMatchClock } from '@/composables/useMatchClock';
-import { show } from '@/routes/games';
+import { matchUrl } from '@/lib/match';
 import type { GameSummary } from '@/types';
 
 const props = defineProps<{ game: GameSummary }>();
@@ -12,7 +12,7 @@ const clock = useMatchClock(() => props.game);
 
 <template>
     <Link
-        :href="show(game.id)"
+        :href="matchUrl(game)"
         class="group relative block overflow-hidden rounded-xl border border-white/10 bg-turf transition-colors hover:border-flood/60 hover:bg-turf-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-flood"
     >
         <!-- team colour edges -->

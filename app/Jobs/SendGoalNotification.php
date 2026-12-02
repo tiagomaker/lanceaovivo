@@ -90,7 +90,7 @@ class SendGoalNotification implements ShouldQueue
         return [
             'title' => "⚽ GOL do {$scorerName}!",
             'body' => "{$game->homeTeam->short_name} {$game->home_score} x {$game->away_score} {$game->awayTeam->short_name} · {$minute}{$who}",
-            'url' => route('games.show', $game, absolute: false),
+            'url' => $game->publicUrl(absolute: false),
             'tag' => "game-{$game->id}",
             'icon' => $crest ?? '/icon-192.png',
         ];

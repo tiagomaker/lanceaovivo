@@ -49,7 +49,7 @@ final class MatchMeta
                 ."Acompanhe a narração lance a lance, {$extras}.",
         };
 
-        $url = route('games.show', $game);
+        $url = $game->publicUrl();
         $image = extension_loaded('gd')
             ? route('games.image', ['game' => $game, 'v' => self::imageVersion($game)])
             : url('og-image.png');

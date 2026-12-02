@@ -6,6 +6,7 @@ import type {
     PositionCode,
     StatKey,
 } from '@/types';
+import { show } from '@/routes/games';
 
 export const TIMEZONE = 'America/Sao_Paulo';
 
@@ -227,4 +228,9 @@ export function surname(name: string): string {
     const parts = name.trim().split(/\s+/);
 
     return parts.length > 1 ? parts.slice(1).join(' ') : parts[0];
+}
+
+/** Public match page: /5/gremio-x-mirassol-campeonato-brasileiro */
+export function matchUrl(game: Pick<GameSummary, 'id' | 'slug'>) {
+    return show({ game: game.id, slug: game.slug });
 }

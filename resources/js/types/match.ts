@@ -89,6 +89,8 @@ export type GameEvent = {
 
 export type GameSummary = {
     id: number;
+    /** Readable part of the public address: gremio-x-mirassol-campeonato-brasileiro */
+    slug: string;
     competition: string;
     round: string | null;
     venue: string | null;

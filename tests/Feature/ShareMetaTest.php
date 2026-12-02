@@ -45,10 +45,10 @@ class ShareMetaTest extends TestCase
         Carbon::setTestNow('2026-12-01 12:00:00');
         $game = $this->game(['kickoff_at' => Carbon::parse('2026-12-05 22:00:00', 'UTC')]);
 
-        $response = $this->get(route('games.show', $game))->assertOk();
+        $response = $this->get($game->publicUrl())->assertOk();
 
         $response->assertSee('<meta property="og:title" content="Juventude x Caxias">', false)
-            ->assertSee('<link rel="canonical" href="'.route('games.show', $game).'">', false)
+            ->assertSee('<link rel="canonical" href="'.$game->publicUrl().'">', false)
             ->assertSee('<meta name="twitter:card" content="summary_large_image">', false)
             ->assertSee('Copa Serra Gaúcha, Rodada 3. Sábado, 05/12 às 19h (Brasília) no Estádio Alfredo Jaconi.')
             ->assertSee('<title>Juventude x Caxias - '.config('app.name').'</title>', false)
@@ -76,7 +76,7 @@ class ShareMetaTest extends TestCase
         ]);
         $game->update(['home_score' => 1]);
 
-        $this->get(route('games.show', $game))
+        $this->get($game->publicUrl())
             ->assertOk()
             ->assertSee('<meta property="og:title" content="Ao vivo: Juventude 1 x 0 Caxias">', false)
             ->assertSee('Placar ao vivo pela Copa Serra Gaúcha, Rodada 3')
@@ -88,7 +88,7 @@ class ShareMetaTest extends TestCase
     {
         $game = $this->game(['home_score' => 3, 'away_score' => 1], fn ($f) => $f->finished());
 
-        $this->get(route('games.show', $game))
+        $this->get($game->publicUrl())
             ->assertOk()
             ->assertSee('<meta property="og:title" content="Fim de jogo: Juventude 3 x 1 Caxias">', false)
             ->assertSee('Fim de jogo pela Copa Serra Gaúcha, Rodada 3 no Estádio Alfredo Jaconi.')
@@ -154,7 +154,7 @@ class ShareMetaTest extends TestCase
     public function test_links_use_the_public_https_address_behind_a_trusted_proxy(): void
     {
         $game = $this->game();
-        $path = route('games.show', $game, absolute: false);
+        $path = $game->publicUrl(absolute: false);
         $headers = ['X-Forwarded-Proto' => 'https', 'X-Forwarded-Host' => 'placar.example', 'X-Forwarded-Port' => '443'];
 
         $this->withHeaders($headers)->get($path)
@@ -167,5 +167,29 @@ class ShareMetaTest extends TestCase
             ->assertOk()
             ->assertSee('<link rel="canonical" href="https://placar.example'.$path.'">', false)
             ->assertSee('<meta property="og:url" content="https://placar.example'.$path.'">', false);
+    }
+
+    public function test_match_pages_have_a_readable_address_and_old_links_still_work(): void
+    {
+        $game = Game::factory()
+            ->for(Team::factory()->state(['name' => 'Grêmio']), 'homeTeam')
+            ->for(Team::factory()->state(['name' => 'São Paulo']), 'awayTeam')
+            ->create(['competition' => 'Campeonato Brasileiro']);
+        $url = url("/{$game->id}/gremio-x-sao-paulo-campeonato-brasileiro");
+
+        $this->assertSame($url, $game->publicUrl());
+        $this->get($url)->assertOk();
+
+        // Missing, wrong or outdated slug, and the old /jogos/ID address, all move to the one address.
+        $this->get("/{$game->id}")->assertMovedPermanently()->assertRedirect($url);
+        $this->get("/{$game->id}/flamengo-x-vasco")->assertMovedPermanently()->assertRedirect($url);
+        $this->get("/jogos/{$game->id}")->assertMovedPermanently()->assertRedirect($url);
+        $this->get("/{$game->id}/x?utm_source=whatsapp")->assertRedirect("{$url}?utm_source=whatsapp");
+
+        $game->homeTeam->update(['name' => 'Grêmio FBPA']);
+        $this->get($url)->assertRedirect(url("/{$game->id}/gremio-fbpa-x-sao-paulo-campeonato-brasileiro"));
+
+        $this->get('/999999/qualquer-coisa')->assertNotFound();
+        $this->get(route('home'))->assertOk();
     }
 }
