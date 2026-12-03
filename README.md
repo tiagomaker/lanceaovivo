@@ -26,6 +26,27 @@
 
 The interface is in Brazilian Portuguese. Code, docs and commit history are in English.
 
+## What's new
+
+<!-- changelog:start generated from CHANGELOG.md by `php artisan changelog:readme`: edit the changelog, not this list -->
+
+**[1.3.0](CHANGELOG.md#130---2026-12-03)** · 3 Dec 2026
+
+- Added: Error pages in the site's look · Account e-mails with the site's identity · Especial Grenal · Importação automática · More competitions on "Buscar jogos"
+- Fixed: Importing during the automatic import · No technical errors on screen · Odd input answered with a message
+
+**[1.2.0](CHANGELOG.md#120---2026-12-02)** · 2 Dec 2026
+
+- Added: Channels · Caching for heavy traffic · One address for the site · Terra as a source · Import several matches at once · Analytics · Match updates without a per-minute cron
+- Fixed: ESPN from hosting servers · Repeated player in a source's lineup
+
+**[1.1.0](CHANGELOG.md#110---2026-12-01)** · 1 Dec 2026
+
+- Added: Automatic narration · Crowd features · Goal alerts · League table · Readable match addresses · Link previews · Share buttons · `TRUSTED_PROXIES` setting
+
+Every version, with the details, is in [CHANGELOG.md](CHANGELOG.md).
+<!-- changelog:end -->
+
 ## Features
 
 - **Live everywhere.** Score, clock state, events, lineups and stats are broadcast over WebSockets with [Laravel Reverb](https://reverb.laravel.com). Open the same match on a phone and a laptop and watch both move together.

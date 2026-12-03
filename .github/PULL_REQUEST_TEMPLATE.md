@@ -15,4 +15,4 @@
 - [ ] `composer ci:check` passes locally
 - [ ] Tests added or updated for changed behaviour
 - [ ] User-facing text is in Brazilian Portuguese
-- [ ] CHANGELOG.md updated under "Unreleased"
+- [ ] CHANGELOG.md updated under "Unreleased", with a bold title, and `php artisan changelog:readme` run
