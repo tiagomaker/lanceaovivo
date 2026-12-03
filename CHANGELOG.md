@@ -6,6 +6,10 @@ Each entry starts with a short **bold title**: the "What's new" section of the R
 
 ## [Unreleased]
 
+### Changed
+
+- **Dependencies up to date**: PHPUnit 13, VueUse 15, vue-input-otp 0.4 and the Rollup binaries. TypeScript 7 and the Node.js 26 types wait: the type check doesn't run on TypeScript 7 yet, and the project runs on Node.js 22.
+
 ## [1.3.0] - 2026-12-03
 
 ### Added

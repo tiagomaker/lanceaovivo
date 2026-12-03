@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link, router, useForm, usePage, usePoll } from '@inertiajs/vue3';
-import { useNow } from '@vueuse/core';
+import { useIntervalFn, useNow } from '@vueuse/core';
 import { ExternalLink, RefreshCw, Satellite, Unplug } from '@lucide/vue';
 import { computed, ref, watch } from 'vue';
 import ConfirmDelete from '@/components/admin/ConfirmDelete.vue';
@@ -38,7 +38,7 @@ watch(
     { immediate: true },
 );
 
-const now = useNow({ interval: 5_000 });
+const now = useNow({ scheduler: (tick) => useIntervalFn(tick, 5_000) });
 
 function ago(iso: string | null): string {
     if (!iso) {

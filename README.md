@@ -30,6 +30,10 @@ The interface is in Brazilian Portuguese. Code, docs and commit history are in E
 
 <!-- changelog:start generated from CHANGELOG.md by `php artisan changelog:readme`: edit the changelog, not this list -->
 
+**[Unreleased](CHANGELOG.md#unreleased)** · on `main`, not released yet
+
+- Changed: Dependencies up to date
+
 **[1.3.0](CHANGELOG.md#130---2026-12-03)** · 3 Dec 2026
 
 - Added: Error pages in the site's look · Account e-mails with the site's identity · Especial Grenal · Importação automática · More competitions on "Buscar jogos"
@@ -39,10 +43,6 @@ The interface is in Brazilian Portuguese. Code, docs and commit history are in E
 
 - Added: Channels · Caching for heavy traffic · One address for the site · Terra as a source · Import several matches at once · Analytics · Match updates without a per-minute cron
 - Fixed: ESPN from hosting servers · Repeated player in a source's lineup
-
-**[1.1.0](CHANGELOG.md#110---2026-12-01)** · 1 Dec 2026
-
-- Added: Automatic narration · Crowd features · Goal alerts · League table · Readable match addresses · Link previews · Share buttons · `TRUSTED_PROXIES` setting
 
 Every version, with the details, is in [CHANGELOG.md](CHANGELOG.md).
 <!-- changelog:end -->
