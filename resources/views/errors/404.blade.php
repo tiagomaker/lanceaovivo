@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', '404')
+@section('kicker', 'Bola pra fora')
+@section('title', 'Página não encontrada')
+@section('message', 'Esse endereço não existe ou a página saiu de campo. Confira se digitou certo ou siga para os jogos.')

@@ -192,7 +192,7 @@ Only the public pages count, and only people: robots, link previews (WhatsApp, s
 Without a WebSocket server (shared hosting), every open match page reloads its data every 15 seconds. The app is built so that a busy match costs little:
 
 - **Shared copies of live data.** The match page (score, lineups, narration), the fan poll counts and the games lists are cached for a few seconds and shared by every visitor (`App\Support\LiveCache`). Anything the narrator or a feed saves clears the copy at once, so nobody waits for the expiry.
-- **SQLite in WAL mode** with a busy timeout, so visitors keep reading while votes and narration are written (`DB_JOURNAL_MODE`, `DB_BUSY_TIMEOUT`, `DB_SYNCHRONOUS`).
+- **SQLite in WAL mode** with a busy timeout, so visitors keep reading while votes and narration are written (`DB_JOURNAL_MODE`, `DB_BUSY_TIMEOUT`, `DB_SYNCHRONOUS`). Transactions start `IMMEDIATE` (`DB_TRANSACTION_MODE`): each one takes its turn to write when it begins and waits behind another writer, instead of failing halfway with "database is locked". Nothing is fetched from a source while a transaction is open (squads before the import, crests after it).
 - **File cache and sessions** in production (`CACHE_STORE=file`, `SESSION_DRIVER=file`): the only database writes on a page view are the analytics, after the response is sent and at most once a minute per visitor for live pages.
 - **Browser caching** in `public/.htaccess`: built assets and crests are kept for a year (their names change when they do), icons for a week. The dead WebSocket path is answered by Apache without starting PHP.
 - `php artisan optimize` after each deploy caches the config, routes, events and views.
@@ -200,6 +200,21 @@ Without a WebSocket server (shared hosting), every open match page reloads its d
 In production the site answers only on `APP_URL` and the channels domain (`HOSTED_DOMAIN`): any other name pointing at the server (an old address, `www`) is sent to `APP_URL` with a 301 keeping the path, and plain HTTP moves to HTTPS (`RedirectToCanonicalHost`).
 
 With WAL, recent writes can sit in `database.sqlite-wal` for a while: back up with `sqlite3 database.sqlite ".backup copy.sqlite"`, or run `PRAGMA wal_checkpoint(TRUNCATE)` before copying the file.
+
+## Errors and e-mails
+
+People never see a technical error. Inside the app's screens (`App\Http\Errors\FriendlyErrors`):
+
+- A form that fails goes back to its page with a plain message (a refusal keeps the reason written for people, such as "Só o próprio master pode alterar a conta master.").
+- A page that can't be shown (gone, no access) loads in full as the site's own error page, never as Laravel's page in a pop-up.
+- A background refresh that fails is left alone: the page waits for the next one.
+- Votes, reactions, goal alerts and imports from the search list (`resources/js/lib/json.ts`) say what happened: no connection, page open too long, too many tries, or a failure on our side.
+
+The error pages (`resources/views/errors`, 401 to 503 plus `4xx`/`5xx`) are plain HTML in the site's look, with no Vite and no database, so they show even when the app itself is broken. With `APP_DEBUG=true`, developers keep Laravel's own screens for server errors.
+
+The account e-mails (confirm the address, reset the password) go out in the site's voice: the person's first name, their channel's name, how long the link lasts. The look (pitch green header with the logo, amber button, footer) lives in `resources/views/vendor/mail`; the texts in `AppServiceProvider::configureAccountEmails()`. They are sent from `MAIL_FROM_ADDRESS` as `MAIL_FROM_NAME`.
+
+`tests/Feature/BadInputTest.php` sends odd input to every form and page of the site (lists in place of text, huge text and numbers, impossible dates, unknown ids) and fails on any server error.
 
 ## Tests and checks
 

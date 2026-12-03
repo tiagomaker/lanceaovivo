@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', '405')
+@section('kicker', 'Lance anulado')
+@section('title', 'Caminho errado')
+@section('message', 'Este endereço não aceita esse tipo de acesso. Volte para a página anterior e tente pelo botão de lá.')

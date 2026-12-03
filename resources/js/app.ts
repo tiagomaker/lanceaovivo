@@ -3,7 +3,10 @@ import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
-import { initializeFlashToast } from '@/lib/flashToast';
+import {
+    initializeErrorHandling,
+    initializeFlashToast,
+} from '@/lib/flashToast';
 import { configureEcho } from '@laravel/echo-vue';
 
 configureEcho({
@@ -48,3 +51,6 @@ initializeTheme();
 
 // This will listen for flash toast data from the server...
 initializeFlashToast();
+
+// Errors never show up as Laravel's page in a pop-up...
+initializeErrorHandling();

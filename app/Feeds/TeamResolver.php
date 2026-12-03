@@ -8,6 +8,7 @@ use App\Feeds\Data\TeamData;
 use App\Models\Player;
 use App\Models\Team;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
@@ -69,8 +70,10 @@ class TeamResolver
 
         // Keep a copy of the source's crest, so shared links show it. A crest
         // the narrator chose (uploaded, linked elsewhere or drawn) stays.
+        // Downloaded once the current transaction is saved, never while it
+        // holds the database (at once when there is none).
         if (! $team->crest_path && $data->logoUrl && $team->crest_link === $data->logoUrl) {
-            $this->crests->adopt($team);
+            DB::afterCommit(fn () => $this->crests->adopt($team));
         }
 
         return $team;

@@ -40,10 +40,15 @@ return [
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
             // WAL lets visitors keep reading while a vote or a narration is
             // written; a busy writer makes the next one wait instead of failing.
-            'busy_timeout' => env('DB_BUSY_TIMEOUT', 5000),
+            'busy_timeout' => env('DB_BUSY_TIMEOUT', 10000),
             'journal_mode' => env('DB_JOURNAL_MODE', 'wal'),
             'synchronous' => env('DB_SYNCHRONOUS', 'normal'),
-            'transaction_mode' => 'DEFERRED',
+            // IMMEDIATE: a transaction takes its turn to write when it starts,
+            // waiting (busy_timeout) behind another writer. With DEFERRED, one
+            // that read first and wrote later failed at once with "database is
+            // locked" whenever someone else wrote in between (an import from the
+            // search list while the automatic import was saving its matches).
+            'transaction_mode' => env('DB_TRANSACTION_MODE', 'IMMEDIATE'),
         ],
 
         'mysql' => [

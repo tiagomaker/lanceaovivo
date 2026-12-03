@@ -6,10 +6,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Importing a match from the search list while the automatic import was saving its own matches failed with "Não foi possível importar esse jogo agora" (the database refused a second writer). Transactions now wait for their turn to write, an import no longer holds the database while it downloads squads or crests, and if the database is still busy the search list says so.
+- Errors never reach people as Laravel's page in a pop-up or as a database message: a form goes back with a plain message, a page that can't be shown opens the site's error page, a background refresh fails quietly. Requests made by votes, alerts and imports say what went wrong (no connection, page open too long, too many tries).
+- Odd input no longer ends in a server error: the search list's address filters, the sign-in rate limit, the password change and the channel sign-up all answered 500 to a field sent as a list.
 - A match whose source listed the same player twice failed every update with a database error (no score, no lances). Each player now counts once, a lineup that can't be saved no longer blocks the rest of the update, and the narrator sees a plain message instead of the database error.
 
 ### Added
 
+- The site's own error pages (404, 403, 419, 429, 500, 503 and the rest), in Portuguese and in the site's look, standing alone so they show even when the app is broken.
+- Account e-mails with the site's identity: logo and colors, the person's name, the channel's name, how long the link lasts, and a footer with the site's address.
 - **Especial Grenal** at `/grenal`: the last round of Grêmio (stayed up) and Inter (relegated), from the Grêmio side, with the matches and goals, the bottom of the table, a satire section, news headlines and YouTube videos from public feeds of the clubs, Porto Alegre radios and fans, today's schedule of football shows on TV, radio and YouTube, and the radios to listen live.
 - **Importação automática** for the site master: tick competitions (Brazilian, main European leagues, national teams, with a **Seleção Brasileira** option that follows Brazil in every competition) and the site imports their matches for today and the next days by itself, with automatic narration on. A few matches per turn, each one only once; deleted matches don't come back. **Buscar agora** searches right away.
 - Eliminatórias Sul-Americanas, Copa América and international friendlies on the "Buscar jogos" list.

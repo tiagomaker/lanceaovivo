@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', (string) ($exception?->getStatusCode() ?? 400))
+@section('kicker', 'Lance anulado')
+@section('title', 'Não deu para abrir')
+@section('message', 'Não foi possível abrir esta página assim. Volte e tente de novo pelo caminho de sempre.')

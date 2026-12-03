@@ -33,15 +33,17 @@ class RegisterController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $request->merge(['channel_slug' => strtolower(trim((string) $request->input('channel_slug')))]);
+        $slug = $request->input('channel_slug');
+        $request->merge(['channel_slug' => is_string($slug) ? strtolower(trim($slug)) : $slug]);
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)],
-            'password' => ['required', 'string', Password::defaults(), 'confirmed'],
+            // "bail": a field that isn't text stops at the first message, before the checks that need text.
+            'email' => ['bail', 'required', 'string', 'lowercase', 'email', 'max:255', Rule::unique(User::class)],
+            'password' => ['bail', 'required', 'string', Password::defaults(), 'confirmed'],
             'channel_name' => ['required', 'string', 'max:80'],
             'channel_slug' => [
-                'required', 'string', 'min:3', 'max:30', 'regex:/^'.Channel::SLUG_PATTERN.'$/',
+                'bail', 'required', 'string', 'min:3', 'max:30', 'regex:/^'.Channel::SLUG_PATTERN.'$/',
                 Rule::unique(Channel::class, 'slug'),
                 function (string $attribute, mixed $value, Closure $fail) {
                     if (Channel::isReserved((string) $value)) {

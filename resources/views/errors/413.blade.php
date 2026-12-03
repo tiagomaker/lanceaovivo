@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('code', '413')
+@section('kicker', 'Peso demais')
+@section('title', 'Arquivo grande demais')
+@section('message', 'O que você enviou passou do tamanho que o site aceita. Volte e tente com um arquivo menor.')

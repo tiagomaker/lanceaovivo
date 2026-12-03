@@ -43,14 +43,21 @@ class GameImporter
 
         $this->resolver->inChannel($channelId);
 
-        [$game, $feed] = DB::transaction(function () use ($reference, $snapshot, $provider, $league, $channelId) {
+        // Before lineups are announced the match lists nobody, so bring in the
+        // whole squad. Fetched before the transaction: the database is never
+        // held while waiting on the source.
+        $squads = [];
+        foreach (['home', 'away'] as $side) {
+            $data = $snapshot->{$side};
+            $squads[$side] = $data->players ?: rescue(fn () => $provider->squad($data->externalId, $league), [], false);
+        }
+
+        [$game, $feed] = DB::transaction(function () use ($reference, $snapshot, $squads, $league, $channelId) {
             $home = $this->resolver->team($snapshot->home);
             $away = $this->resolver->team($snapshot->away);
 
-            foreach ([[$home, $snapshot->home], [$away, $snapshot->away]] as [$team, $data]) {
-                // Before lineups are announced the match lists nobody, so bring in the whole squad.
-                $players = $data->players ?: rescue(fn () => $provider->squad($data->externalId, $league), [], false);
-                $this->resolver->syncSquad($team, $players);
+            foreach (['home' => $home, 'away' => $away] as $side => $team) {
+                $this->resolver->syncSquad($team, $squads[$side]);
             }
 
             $formations = config('lanceaovivo.formations');

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Errors\FriendlyErrors;
 use App\Http\Middleware\EnsureUserMatchesHost;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -38,4 +39,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        $exceptions->respond(FriendlyErrors::respond(...));
     })->create();

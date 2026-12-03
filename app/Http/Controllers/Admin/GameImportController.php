@@ -11,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Models\GameFeed;
 use App\Support\ChannelLimits;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,10 +29,11 @@ class GameImportController extends Controller
         $leagues = config('feeds.leagues');
         $timezone = config('lanceaovivo.timezone');
 
-        $league = $request->string('league')->toString();
+        // From the address bar: anything odd falls back to the defaults.
+        $league = (string) (is_string($request->query('league')) ? $request->query('league') : '');
         $league = array_key_exists($league, $leagues) ? $league : array_key_first($leagues);
 
-        $date = rescue(fn () => CarbonImmutable::createFromFormat('!Y-m-d', $request->string('date')->toString(), $timezone), null, false)
+        $date = rescue(fn () => CarbonImmutable::createFromFormat('!Y-m-d', is_string($request->query('date')) ? $request->query('date') : '', $timezone), null, false)
             ?: CarbonImmutable::now($timezone)->startOfDay();
 
         $matches = [];
@@ -82,7 +84,14 @@ class GameImportController extends Controller
 
             ['game' => $game, 'created' => $created, 'error' => $error] = $importer->import($reference, $request->user()->channel_id);
         } catch (FeedException $e) {
-            throw ValidationException::withMessages([filled($data['url'] ?? null) ? 'url' : 'external_id' => $e->getMessage()]);
+            throw ValidationException::withMessages([$field => $e->getMessage()]);
+        } catch (QueryException $e) {
+            if (! str_contains($e->getMessage(), 'database is locked')) {
+                throw $e;
+            }
+            report($e);
+
+            throw ValidationException::withMessages([$field => 'O site estava ocupado salvando outros jogos e não deu tempo. Clique em Importar de novo.']);
         }
 
         $game->loadMissing('homeTeam', 'awayTeam');
