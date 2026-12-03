@@ -29,6 +29,15 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 5
+    ignore:
+      # vue-tsc (the type check in CI) still runs on TypeScript's JavaScript
+      # compiler, which TypeScript 7 no longer ships.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # The types follow the Node.js the project runs on (22 in CI), not the
+      # newest Node.js.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       npm-minor-patch:
         update-types:
