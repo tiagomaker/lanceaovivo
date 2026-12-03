@@ -162,6 +162,16 @@ The main site's master can let the site find and import matches by itself under 
 
 None of these sources offers an official public API, so a site change can break a source until its reader is updated. The narration text belongs to each site. Check their terms before you republish it on a public site, or switch **Narração lance a lance** off and keep only the facts: score, events, lineups and stats.
 
+## Especial Grenal (`/grenal`)
+
+A special page about Grêmio and Inter after the last round of the 2026 Brasileirão (Grêmio stayed in Série A, Inter went down), told from the Grêmio side and with a satire section marked as such. It brings together:
+
+- The last match of each club from the site itself, with the goals and a link to the play-by-play, and the bottom of the Série A table from ESPN.
+- News headlines from public RSS feeds (ge RS per club, Rádio Guaíba, Rádio Grenal and Google News for GZH, Correio do Povo and others) and videos from the clubs', radios' and fans' YouTube channels, read from their public feeds. Headlines only link to the source. General sources only bring items that name a club, and the same headline from two feeds shows once. The list is kept and refreshed every 10 minutes after a page view, so nobody waits for the sources; a source that fails keeps its last items.
+- Today's schedule of football shows on TV, radio and YouTube (national and RS), with what is on air now, and links to listen to the Porto Alegre radios live.
+
+Everything is configured in `config/grenal.php`: feeds, channels, radios and the weekly schedule (with one-off shows by date). Its share image is `public/og-grenal.png`.
+
 ## Polls, reactions and goal alerts
 
 Polls and reactions are on for every match. Untick **Enquetes e reações na página pública** in the **Torcida** card on the narration screen to hide them; the votes already cast are kept.

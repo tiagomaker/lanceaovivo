@@ -16,7 +16,7 @@ final readonly class Visit
 {
     /** Public pages counted, by route name. */
     public const ROUTES = [
-        'home', 'games.show', 'channels.show', 'channels.games.show', 'hosted.home', 'hosted.register',
+        'home', 'grenal', 'games.show', 'channels.show', 'channels.games.show', 'hosted.home', 'hosted.register',
     ];
 
     private const BOTS = '/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|discord|slack|embedly|curl|wget|python|httpclient|java\/|go-http|headless|lighthouse|pingdom|uptime|monitor|scan/i';

@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- **Especial Grenal** at `/grenal`: the last round of Grêmio (stayed up) and Inter (relegated), from the Grêmio side, with the matches and goals, the bottom of the table, a satire section, news headlines and YouTube videos from public feeds of the clubs, Porto Alegre radios and fans, today's schedule of football shows on TV, radio and YouTube, and the radios to listen live.
 - **Importação automática** for the site master: tick competitions (Brazilian, main European leagues, national teams, with a **Seleção Brasileira** option that follows Brazil in every competition) and the site imports their matches for today and the next days by itself, with automatic narration on. A few matches per turn, each one only once; deleted matches don't come back. **Buscar agora** searches right away.
 - Eliminatórias Sul-Americanas, Copa América and international friendlies on the "Buscar jogos" list.
 - Match updates run through a queue, one match at a time, and the site's traffic gives it a short turn every few seconds (after the response is sent), so feeds keep moving when the host's cron runs only every 15 to 30 minutes. The search list imports several clicked matches one after the other ("Na fila").

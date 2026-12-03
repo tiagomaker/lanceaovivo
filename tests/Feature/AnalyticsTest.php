@@ -61,7 +61,7 @@ class AnalyticsTest extends TestCase
         $this->asVisitor('b')->get($game->publicUrl(false))->assertOk();
 
         $this->assertSame(1, (int) DB::table('analytics_hourly')->where('page', 'home')->value('views'));
-        $this->assertSame(2, (int) DB::table('analytics_hourly')->where('page', "game:{$game->id}")->value('views'));
+        $this->assertSame(2, (int) DB::table('analytics_hourly')->where('page', "game:{$game->id}")->sum('views'));
         $this->assertSame(2, DB::table('analytics_visitors')->count());
         $this->assertSame('google', DB::table('analytics_visitors')->where('first_page', 'home')->value('source'));
         $this->assertSame('mobile', DB::table('analytics_visitors')->value('device'));
@@ -71,7 +71,7 @@ class AnalyticsTest extends TestCase
         // poll() opens the page once more (3 views), then refreshes it: the refresh is not a view.
         $this->travel(2)->minutes();
         $this->poll($game, 'b');
-        $this->assertSame(3, (int) DB::table('analytics_hourly')->where('page', "game:{$game->id}")->value('views'));
+        $this->assertSame(3, (int) DB::table('analytics_hourly')->where('page', "game:{$game->id}")->sum('views'));
         $this->assertSame(2, DB::table('analytics_page_visitors')->where('page', "game:{$game->id}")->count());
 
         // Later, only the refreshes keep "b" online.

@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\FanController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\GameShareImageController;
+use App\Http\Controllers\GrenalController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Hosted\ChannelController;
 use App\Http\Controllers\Hosted\LandingController;
@@ -40,6 +41,7 @@ Route::domain(Hosted::domain())->group(function () {
 });
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('grenal', GrenalController::class)->name('grenal');
 // Old address of the match page; links shared before the readable URLs keep working.
 Route::get('jogos/{game}', [GameController::class, 'legacy'])->name('games.legacy');
 Route::get('jogos/{game}/imagem.png', GameShareImageController::class)

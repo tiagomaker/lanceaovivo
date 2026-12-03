@@ -424,6 +424,7 @@ class Dashboard
                     ? ['label' => "Canal {$channel->name}", 'url' => $channel->url(), 'kind' => 'channel']
                     : ['label' => "Canal apagado (#{$id})", 'url' => null, 'kind' => 'channel'],
                 'home' => ['label' => 'Página inicial', 'url' => route('home'), 'kind' => 'site'],
+                'grenal' => ['label' => 'Especial Grenal', 'url' => route('grenal'), 'kind' => 'site'],
                 'hosted.home' => ['label' => 'Canais: página inicial', 'url' => route('hosted.home'), 'kind' => 'site'],
                 'hosted.register' => ['label' => 'Cadastro de canal', 'url' => route('hosted.register'), 'kind' => 'site'],
                 default => ['label' => $page, 'url' => null, 'kind' => 'site'],
