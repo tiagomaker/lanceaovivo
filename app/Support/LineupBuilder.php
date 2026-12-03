@@ -71,6 +71,9 @@ class LineupBuilder
      */
     public static function save(Game $game, int $teamId, array $starters, array $bench, ?int $captainId = null): void
     {
+        // Each player once, starters first, so a repeated id never breaks the save.
+        $starters = array_values(array_unique($starters));
+        $bench = array_values(array_diff(array_unique($bench), $starters));
         $players = Player::whereIn('id', [...$starters, ...$bench])->get()->keyBy('id');
 
         $ordered = collect($starters)

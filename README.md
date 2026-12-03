@@ -141,11 +141,13 @@ A match can follow an online source by itself. In the panel, **Jogos → Buscar 
 
 How it behaves:
 
-- `php artisan schedule:work` runs `feeds:sync` every minute. Each match polls every 1, 2 or 5 minutes while it is live, every 10 to 30 minutes before kickoff, and stops one pass after full time.
+- Due matches wait in a queue and are updated one at a time (`App\Feeds\FeedQueue`). `php artisan schedule:work` (or a cron calling `schedule:run`) works through it every minute. Each match polls every 1, 2 or 5 minutes while it is live, every 10 to 30 minutes before kickoff, and stops one pass after full time.
+- Shared hosting often lets cron run only every 15 to 30 minutes, so the site's own traffic also gives the queue a turn: every 15 seconds at most, after a response has gone out, one request updates up to 4 due matches for up to 20 seconds, and only one turn runs at a time (`RunDueWork`; `BACKGROUND_WORK*` in `.env`). With a live match open, its visitors keep it moving.
+- The same match is never updated twice at once: the queue, **Atualizar agora** and an import share a lock. On the search list, several **Importar** clicks wait in line ("Na fila") and are imported one after the other.
 - The **Narração automática** card on the live screen shows the source and the last update. It can pause the feed, change the interval, run an update now and pick what the feed may touch: score and clock, key events, play-by-play, lineups, stats, venue and referee.
 - Lances typed in the panel are never touched. An imported lance the narrator edits is no longer overwritten, and one they delete doesn't come back. A key event that disappears from the source, like a goal ruled out by VAR, is removed, and the source's score always wins.
 - Clubs and players are matched by name (and shirt number) before anything is created, so the same club imported from two sites stays one team.
-- Failures back off and show on the card; after 10 in a row the feed pauses itself.
+- Failures back off and show on the card; after 10 in a row the feed pauses itself. A lineup that can't be saved is logged and skipped, and the rest of the update (score, lances, stats) still goes in; a player listed twice by the source counts once.
 
 `php artisan feeds:sync --game=ID` updates one match on demand. `FEEDS_ENABLED=false` switches every feed off.
 

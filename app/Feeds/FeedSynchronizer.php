@@ -15,6 +15,7 @@ use App\Support\EventNarration;
 use App\Support\LineupBuilder;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -26,6 +27,9 @@ use Throwable;
  */
 class FeedSynchronizer
 {
+    /** Shown to the narrator when something other than the source fails; the details go to the log. */
+    public const UNEXPECTED = 'Não foi possível gravar a atualização desta partida agora. O erro foi registrado e a próxima atualização tenta de novo.';
+
     /** @var list<int> goals created by the current sync */
     private array $newGoals = [];
 
@@ -41,6 +45,26 @@ class FeedSynchronizer
      */
     public function sync(GameFeed $feed, ?MatchSnapshot $snapshot = null): array
     {
+        // The queue, the narrator's "Atualizar" and an import never update the same match at once.
+        $lock = Cache::lock("feeds:sync:{$feed->id}", 120);
+        if (! $lock->get()) {
+            throw new FeedException('Essa partida já está sendo atualizada agora. Tente de novo em alguns segundos.');
+        }
+
+        try {
+            return $this->syncNow($feed, $snapshot);
+        } finally {
+            $lock->release();
+        }
+    }
+
+    /**
+     * @return array{created: int, updated: int, deleted: int, changed: bool}
+     *
+     * @throws FeedException
+     */
+    private function syncNow(GameFeed $feed, ?MatchSnapshot $snapshot): array
+    {
         $game = $feed->game()->with('homeTeam', 'awayTeam')->firstOrFail();
         $wasFinished = $game->status === GameStatus::Finished;
 
@@ -50,7 +74,7 @@ class FeedSynchronizer
         } catch (Throwable $e) {
             $this->failed($feed, $e);
 
-            throw $e instanceof FeedException ? $e : new FeedException('Falha ao sincronizar: '.$e->getMessage(), 0, $e);
+            throw $e instanceof FeedException ? $e : new FeedException(self::UNEXPECTED, 0, $e);
         }
 
         if ($result['changed']) {
@@ -102,7 +126,7 @@ class FeedSynchronizer
         }
 
         if ($feed->wants('lineups')) {
-            $result['changed'] = $this->syncLineups($feed, $game, $snapshot, $teams);
+            $result['changed'] = $this->syncLineupsSafely($feed, $game, $snapshot, $teams);
         }
 
         $eventsChanged = false;
@@ -157,10 +181,12 @@ class FeedSynchronizer
             }
 
             $byExternal = collect($snapshot->{$side}->players)->keyBy('externalId');
-            $ids = fn (array $externalIds) => array_values(array_filter(array_map(
+            // Two source entries can land on the same player (a repeated name, a
+            // player listed twice): each player counts once, starters first.
+            $ids = fn (array $externalIds) => array_values(array_unique(array_filter(array_map(
                 fn (string $ext) => $byExternal->has($ext) ? $this->resolver->player($team, $byExternal[$ext])->id : null,
                 $externalIds,
-            )));
+            ))));
 
             $starters = $ids($lineup->starters);
             if (count($starters) !== 11) {
@@ -170,7 +196,7 @@ class FeedSynchronizer
             $plan[$side] = [
                 'team' => $team,
                 'starters' => $starters,
-                'bench' => array_slice($ids($lineup->bench), 0, 15),
+                'bench' => array_slice(array_values(array_diff($ids($lineup->bench), $starters)), 0, 15),
                 'formation' => $lineup->formation && LineupBuilder::isValidFormation($lineup->formation)
                     ? $lineup->formation
                     : $this->guessFormation($starters),
@@ -351,6 +377,23 @@ class FeedSynchronizer
         return now()->subSeconds(max(0, $minute - $base - 1) * 60);
     }
 
+    /**
+     * Lineups in their own savepoint: if they can't be saved, the score,
+     * events and stats of this update still are.
+     *
+     * @param  array{home: Team, away: Team}  $teams
+     */
+    private function syncLineupsSafely(GameFeed $feed, Game $game, MatchSnapshot $snapshot, array $teams): bool
+    {
+        try {
+            return DB::transaction(fn () => $this->syncLineups($feed, $game, $snapshot, $teams));
+        } catch (Throwable $e) {
+            report($e);
+
+            return false;
+        }
+    }
+
     private function nextSync(GameFeed $feed, Game $game, MatchSnapshot $snapshot): CarbonImmutable
     {
         // A few seconds early, so a feed on a 60-second interval is due on every scheduler tick.
@@ -381,7 +424,7 @@ class FeedSynchronizer
 
         $feed->forceFill([
             'failures' => $failures,
-            'last_error' => mb_substr($e instanceof FeedException ? $e->getMessage() : 'Erro inesperado: '.$e->getMessage(), 0, 500),
+            'last_error' => mb_substr($e instanceof FeedException ? $e->getMessage() : self::UNEXPECTED, 0, 500),
             'next_sync_at' => now()->addSeconds($backoff),
             'enabled' => $feed->enabled && $failures < (int) config('feeds.max_failures', 10),
         ])->save();

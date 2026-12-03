@@ -13,6 +13,19 @@ return [
     'analytics' => (bool) env('ANALYTICS_ENABLED', true),
 
     /*
+    | Background work run by the site's own traffic, after the response is
+    | sent: a short turn of the match update queue every few seconds (at most
+    | `max` matches or `seconds` per turn, one turn at a time) and the online
+    | count. For hosts whose cron can't run every minute; harmless with one.
+    */
+    'background_work' => [
+        'enabled' => (bool) env('BACKGROUND_WORK', true),
+        'every_seconds' => (int) env('BACKGROUND_WORK_EVERY', 15),
+        'max' => (int) env('BACKGROUND_WORK_MAX', 4),
+        'seconds' => (int) env('BACKGROUND_WORK_SECONDS', 20),
+    ],
+
+    /*
     | Formations offered in the match form. Each must add up to 10 outfield players.
     */
     'formations' => ['4-3-3', '4-4-2', '4-2-3-1', '3-5-2', '3-4-3', '5-3-2', '4-1-4-1', '4-5-1'],

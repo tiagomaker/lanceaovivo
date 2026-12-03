@@ -23,4 +23,4 @@ Schedule::call(fn () => app(Recorder::class)->snapshotOnline())
 
 Schedule::call(fn () => app(Recorder::class)->prune())
     ->name('analytics:prune')
-    ->dailyAt('04:15');
+    ->daily();

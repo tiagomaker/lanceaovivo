@@ -4,8 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- A match whose source listed the same player twice failed every update with a database error (no score, no lances). Each player now counts once, a lineup that can't be saved no longer blocks the rest of the update, and the narrator sees a plain message instead of the database error.
+
 ### Added
 
+- Match updates run through a queue, one match at a time, and the site's traffic gives it a short turn every few seconds (after the response is sent), so feeds keep moving when the host's cron runs only every 15 to 30 minutes. The search list imports several clicked matches one after the other ("Na fila").
 - **Analytics** page for the site master: people online now and on which page, today's peak, views per hour and visitors per day, top pages, traffic sources and devices, and per match the audience, poll split, man-of-the-match ranking, reactions and goal alerts. Refreshed at most once a minute; robots, link previews and logged-in users are not counted, and visitors are stored only as an anonymous hash.
 - "Importar" on the search list imports in the background, several at a time; each button turns into "Já importado: narrar".
 - Terra as a source for automatic narration: paste a match's "ao vivo" link (`terra.com.br/…/ao-vivo/…/12345/`) to import it and keep it in sync. Score, period, goals, cards, subs and the minute-by-minute narration come from the page; lineups, stats, venue and referee from the data Terra loads with it, when the page names the match there.

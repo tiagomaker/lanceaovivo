@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\EventType;
 use App\Enums\GameStatus;
 use App\Feeds\CrestDownloader;
+use App\Feeds\FeedQueue;
 use App\Feeds\FeedSynchronizer;
 use App\Jobs\SendGoalNotification;
 use App\Models\Game;
@@ -12,8 +13,13 @@ use App\Models\GameFeed;
 use App\Models\PushSubscription;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\LineupBuilder;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -148,6 +154,83 @@ class GameFeedTest extends TestCase
 
         $this->assertSame(1, Game::count());
         $this->assertSame(2, Team::count());
+    }
+
+    public function test_a_lineup_that_cannot_be_saved_never_stops_the_score_and_lances(): void
+    {
+        $game = $this->import();
+        $game->events()->delete();
+        $game->feed->forceFill(['lineup_hash' => null, 'dismissed' => []])->save();
+
+        // Any failure while writing the lineup (here, the database refusing it).
+        DB::statement("create trigger refuse_lineups before insert on game_lineups begin select raise(abort, 'refused'); end");
+        Exceptions::fake();
+
+        $this->artisan('feeds:sync', ['--game' => $game->id])->assertSuccessful();
+
+        Exceptions::assertReported(fn (QueryException $e) => str_contains($e->getMessage(), 'refused'));
+
+        $feed = $game->feed->fresh();
+        $this->assertNull($feed->last_error);
+        $this->assertSame(0, $feed->failures);
+        $this->assertGreaterThan(0, $game->events()->count());
+    }
+
+    public function test_each_player_is_saved_once_even_when_listed_twice(): void
+    {
+        $game = $this->import();
+        $players = $game->homeTeam->players()->orderBy('id')->pluck('id')->all();
+        $starters = array_slice($players, 0, 11);
+
+        LineupBuilder::save($game, $game->home_team_id, [...$starters, $starters[0]], [$players[11], $players[11], $starters[1]]);
+
+        $this->assertSame(11, $game->lineups()->where('team_id', $game->home_team_id)->where('is_starter', true)->count());
+        $this->assertSame([$players[11]], $game->lineups()->where('team_id', $game->home_team_id)->where('is_starter', false)->pluck('player_id')->all());
+    }
+
+    public function test_due_matches_are_updated_one_at_a_time_by_the_queue(): void
+    {
+        $game = $this->import();
+        $game->feed->forceFill(['next_sync_at' => now()->subMinute(), 'last_synced_at' => null])->save();
+
+        // Another worker has the queue: this one leaves it alone.
+        $lock = Cache::lock('feeds:queue', 60);
+        $lock->get();
+        $this->assertNull(app(FeedQueue::class)->work(4, 20));
+        $lock->release();
+
+        $this->assertSame(1, app(FeedQueue::class)->work(4, 20));
+        $this->assertNotNull($game->feed->fresh()->last_synced_at);
+        $this->assertTrue($game->feed->fresh()->next_sync_at->isFuture());
+
+        // Nothing due any more.
+        $this->assertSame(0, app(FeedQueue::class)->work(4, 20));
+    }
+
+    public function test_the_same_match_is_never_updated_twice_at_once(): void
+    {
+        $game = $this->import();
+        $lock = Cache::lock("feeds:sync:{$game->feed->id}", 60);
+        $lock->get();
+
+        $this->artisan('feeds:sync', ['--game' => $game->id])
+            ->expectsOutputToContain('já está sendo atualizada')
+            ->assertSuccessful();
+        $this->assertSame(0, $game->feed->fresh()->failures);
+
+        $lock->release();
+    }
+
+    public function test_the_sites_traffic_gives_the_queue_a_turn_when_cron_is_slow(): void
+    {
+        $game = $this->import();
+        auth()->logout();
+        $game->feed->forceFill(['next_sync_at' => now()->subMinute(), 'last_synced_at' => null])->save();
+        config(['lanceaovivo.background_work.enabled' => true]);
+
+        $this->get(route('home'))->assertOk();
+
+        $this->assertNotNull($game->feed->fresh()->last_synced_at);
     }
 
     public function test_the_narrator_keeps_their_own_lances_edits_and_deletions(): void

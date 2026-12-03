@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
-import { CloudDownload, Link2, Radio, Search } from '@lucide/vue';
+import { Clock, CloudDownload, Link2, Radio, Search } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import { toast } from 'vue-sonner';
 import AlertError from '@/components/AlertError.vue';
@@ -97,19 +97,48 @@ const groups = computed(() => [
     },
 ]);
 
-// Imports run side by side as plain requests: each button shows its own
-// progress and turns into "Já importado: narrar" when its match is in.
-const importing = ref(new Set<string>());
+// Click as many as you like: they wait in line and are imported one at a
+// time, so the server never takes several imports at once. Each button
+// shows "Na fila", then "Importando…", then "Já importado: narrar".
+const queue = ref<MatchListing[]>([]);
+const importing = ref<string | null>(null);
 const importedNow = ref<Record<string, number>>({});
 const importErrors = ref<Record<string, string>>({});
 
 const gameIdOf = (match: MatchListing) =>
     match.game_id ?? importedNow.value[match.external_id] ?? null;
+const queued = (match: MatchListing) =>
+    queue.value.some((m) => m.external_id === match.external_id);
+const busy = (match: MatchListing) =>
+    importing.value === match.external_id || queued(match);
 
-async function importMatch(match: MatchListing) {
+function importMatch(match: MatchListing) {
+    if (busy(match) || gameIdOf(match)) {
+        return;
+    }
+
+    delete importErrors.value[match.external_id];
+    queue.value = [...queue.value, match];
+    void runQueue();
+}
+
+async function runQueue() {
+    if (importing.value !== null) {
+        return;
+    }
+
+    while (queue.value.length) {
+        const [match, ...rest] = queue.value;
+        queue.value = rest;
+        importing.value = match.external_id;
+        await importOne(match);
+    }
+
+    importing.value = null;
+}
+
+async function importOne(match: MatchListing) {
     const id = match.external_id;
-    importing.value = new Set(importing.value).add(id);
-    delete importErrors.value[id];
 
     try {
         const result = await jsonRequest<ImportResult>(
@@ -130,10 +159,6 @@ async function importMatch(match: MatchListing) {
                     ? error.message
                     : 'Não foi possível importar esse jogo agora.',
         };
-    } finally {
-        const next = new Set(importing.value);
-        next.delete(id);
-        importing.value = next;
     }
 }
 
@@ -394,18 +419,25 @@ const crestOf = (team: MatchListing['home']) => ({
                             <Button
                                 v-else
                                 size="sm"
-                                :disabled="importing.has(match.external_id)"
+                                :variant="queued(match) ? 'outline' : 'default'"
+                                :disabled="busy(match)"
                                 :data-test="`import-${match.external_id}`"
                                 @click="importMatch(match)"
                             >
                                 <Spinner
-                                    v-if="importing.has(match.external_id)"
+                                    v-if="importing === match.external_id"
+                                />
+                                <Clock
+                                    v-else-if="queued(match)"
+                                    class="size-4"
                                 />
                                 <CloudDownload v-else class="size-4" />
                                 {{
-                                    importing.has(match.external_id)
+                                    importing === match.external_id
                                         ? 'Importando…'
-                                        : 'Importar'
+                                        : queued(match)
+                                          ? 'Na fila'
+                                          : 'Importar'
                                 }}
                             </Button>
                             <p

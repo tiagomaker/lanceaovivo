@@ -5,6 +5,7 @@ use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\RecordVisit;
 use App\Http\Middleware\RedirectToCanonicalHost;
+use App\Http\Middleware\RunDueWork;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -30,6 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
             RecordVisit::class,
+            RunDueWork::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
