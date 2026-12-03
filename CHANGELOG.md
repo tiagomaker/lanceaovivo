@@ -10,6 +10,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- **Importação automática** for the site master: tick competitions (Brazilian, main European leagues, national teams, with a **Seleção Brasileira** option that follows Brazil in every competition) and the site imports their matches for today and the next days by itself, with automatic narration on. A few matches per turn, each one only once; deleted matches don't come back. **Buscar agora** searches right away.
+- Eliminatórias Sul-Americanas, Copa América and international friendlies on the "Buscar jogos" list.
 - Match updates run through a queue, one match at a time, and the site's traffic gives it a short turn every few seconds (after the response is sent), so feeds keep moving when the host's cron runs only every 15 to 30 minutes. The search list imports several clicked matches one after the other ("Na fila").
 - **Analytics** page for the site master: people online now and on which page, today's peak, views per hour and visitors per day, top pages, traffic sources and devices, and per match the audience, poll split, man-of-the-match ranking, reactions and goal alerts. Refreshed at most once a minute; robots, link previews and logged-in users are not counted, and visitors are stored only as an anonymous hash.
 - "Importar" on the search list imports in the background, several at a time; each button turns into "Já importado: narrar".

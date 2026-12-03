@@ -15,6 +15,12 @@ Schedule::command('feeds:sync')
     ->withoutOverlapping(5)
     ->runInBackground();
 
+// Automatic import of the competitions the master picked (does nothing while switched off).
+Schedule::command('games:auto-import')
+    ->everyFifteenMinutes()
+    ->withoutOverlapping(10)
+    ->runInBackground();
+
 // Analytics: who is online, every minute (for the peak and the chart), and old detail pruned nightly.
 Schedule::call(fn () => app(Recorder::class)->snapshotOnline())
     ->name('analytics:online')

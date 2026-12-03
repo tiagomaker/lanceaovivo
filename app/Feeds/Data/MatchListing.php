@@ -24,7 +24,23 @@ final readonly class MatchListing
         public ?string $venue = null,
     ) {}
 
-    /** @return array<string, mixed> */
+    /** @param  array{provider: string, external_id: string, league: string, kickoff_at: string, state: 'pre'|'in'|'post', status_label: string, home: array{id: string, name: string, short_name: string, logo: string|null, score: int|null}, away: array{id: string, name: string, short_name: string, logo: string|null, score: int|null}, venue: string|null}  $data */
+    public static function fromArray(array $data): self
+    {
+        return new self(
+            provider: $data['provider'],
+            externalId: $data['external_id'],
+            league: $data['league'],
+            kickoffAt: CarbonImmutable::parse($data['kickoff_at']),
+            state: $data['state'],
+            statusLabel: $data['status_label'],
+            home: $data['home'],
+            away: $data['away'],
+            venue: $data['venue'],
+        );
+    }
+
+    /** @return array{provider: string, external_id: string, league: string, kickoff_at: string, state: 'pre'|'in'|'post', status_label: string, home: array{id: string, name: string, short_name: string, logo: string|null, score: int|null}, away: array{id: string, name: string, short_name: string, logo: string|null, score: int|null}, venue: string|null} */
     public function toArray(): array
     {
         return [

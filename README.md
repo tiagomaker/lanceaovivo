@@ -151,6 +151,15 @@ How it behaves:
 
 `php artisan feeds:sync --game=ID` updates one match on demand. `FEEDS_ENABLED=false` switches every feed off.
 
+### Automatic import
+
+The main site's master can let the site find and import matches by itself under **Importação automática**: tick the competitions (Brazilian, the main European leagues, the national teams and more; **Seleção Brasileira** follows Brazil in friendlies, qualifiers, Copa América and the World Cup), choose how far ahead to look (today, today and tomorrow, or the next 3 days) and switch it on. Each match found is imported into the main site with automatic narration on, exactly as **Importar** does.
+
+- The search runs every 15 minutes, driven by the site's traffic like the update queue, and by `php artisan games:auto-import` in the scheduler. Each turn imports at most 3 matches for up to 40 seconds, soonest kickoff first; when matches are left over, the next turn comes a minute later (`AUTO_IMPORT_*` in `.env`). Fixture lists are cached for 20 minutes.
+- A match is imported once (`auto_imports` table): a match the master deletes doesn't come back, and one imported by hand is left alone. A failed import is tried again after 10 minutes, 3 times in all.
+- **Buscar agora** runs a search right away. The screen lists the last search and the matches imported automatically, with a link to narrate each one.
+- Matches waiting for kickoff poll only every 10 to 30 minutes and finished matches stop polling, so importing a few days ahead adds little load.
+
 None of these sources offers an official public API, so a site change can break a source until its reader is updated. The narration text belongs to each site. Check their terms before you republish it on a public site, or switch **Narração lance a lance** off and keep only the facts: score, events, lineups and stats.
 
 ## Polls, reactions and goal alerts

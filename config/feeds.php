@@ -84,7 +84,51 @@ return [
         'por.1' => 'Primeira Liga (Portugal)',
         'arg.1' => 'Liga Profissional (Argentina)',
         'fifa.world' => 'Copa do Mundo',
+        'fifa.worldq.conmebol' => 'Eliminatórias Sul-Americanas',
+        'conmebol.america' => 'Copa América',
+        'fifa.friendly' => 'Amistosos de seleções',
         'fifa.cwc' => 'Mundial de Clubes',
+    ],
+
+    /*
+    | Automatic import: the master picks competitions in the panel and the
+    | site imports their matches by itself, with automatic narration on.
+    | `groups` is how they are offered; `teams` are one team's matches in
+    | several competitions (the Brazil national team in friendlies,
+    | qualifiers, Copa América and the World Cup).
+    */
+    'auto_import' => [
+        'groups' => [
+            'Brasil' => ['bra.1', 'bra.2', 'bra.copa_do_brazil', 'conmebol.libertadores', 'conmebol.sudamericana', 'bra.camp.paulista', 'bra.camp.carioca', 'bra.camp.mineiro', 'bra.camp.gaucho'],
+            'Europa' => ['uefa.champions', 'uefa.europa', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'por.1'],
+            'Seleções' => ['selecao', 'fifa.world', 'conmebol.america', 'fifa.worldq.conmebol'],
+            'Outros' => ['arg.1', 'fifa.cwc'],
+        ],
+
+        'teams' => [
+            'selecao' => [
+                'label' => 'Seleção Brasileira (todos os jogos)',
+                'team' => '205',
+                'leagues' => ['fifa.friendly', 'fifa.worldq.conmebol', 'conmebol.america', 'fifa.world'],
+            ],
+        ],
+
+        // Checked when the master first opens the screen.
+        'defaults' => ['bra.1', 'bra.2', 'bra.copa_do_brazil', 'conmebol.libertadores', 'conmebol.sudamericana', 'uefa.champions', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'selecao'],
+
+        // How far ahead to look: 0 = today only, 1 = today and tomorrow...
+        'days' => [0 => 'Só os jogos de hoje', 1 => 'Hoje e amanhã', 2 => 'Hoje e os próximos 2 dias'],
+
+        // A search every `every_minutes`, driven by the site's traffic like the
+        // match queue: at most `max` imports or `seconds` per turn; the rest
+        // come in on the next turns. Fixture lists are cached for `listing_ttl`.
+        'every_minutes' => (int) env('AUTO_IMPORT_EVERY', 15),
+        'max' => (int) env('AUTO_IMPORT_MAX', 3),
+        'seconds' => (int) env('AUTO_IMPORT_SECONDS', 40),
+        'listing_ttl' => 1200,
+
+        // A match that fails to import is tried again later, this many times in all.
+        'attempts' => 3,
     ],
 
 ];

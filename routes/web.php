@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AnalyticsController;
+use App\Http\Controllers\Admin\AutoImportController;
 use App\Http\Controllers\Admin\ChannelController as AdminChannelController;
 use App\Http\Controllers\Admin\GameController as AdminGameController;
 use App\Http\Controllers\Admin\GameEventController;
@@ -105,6 +106,9 @@ Route::middleware(['auth', 'verified', EnsureChannelAccess::class])->group(funct
 
         Route::middleware('can:manage_channels')->group(function () {
             Route::get('analytics', AnalyticsController::class)->name('analytics');
+            Route::get('importacao-automatica', [AutoImportController::class, 'index'])->name('auto-import.index');
+            Route::put('importacao-automatica', [AutoImportController::class, 'update'])->name('auto-import.update');
+            Route::post('importacao-automatica/buscar', [AutoImportController::class, 'run'])->name('auto-import.run');
             Route::get('canais', [AdminChannelController::class, 'index'])->name('channels.index');
             Route::get('canais/{channel}', [AdminChannelController::class, 'show'])->name('channels.show');
             Route::put('canais/{channel}/suspender', [AdminChannelController::class, 'suspend'])->name('channels.suspend');
