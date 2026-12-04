@@ -82,6 +82,21 @@ class LiveCacheTest extends TestCase
                 ->where("interactions.reactions.{$event->id}.fire", 1));
     }
 
+    public function test_shared_copies_tell_the_current_time(): void
+    {
+        $game = Game::factory()->live()->create();
+
+        $this->get($game->publicUrl())->assertOk();
+        $this->get(route('home'))->assertOk();
+
+        // The page's clock counts from server_time: an old one makes it run late.
+        $this->travel(12)->seconds();
+        $now = now()->toIso8601String();
+
+        $this->get($game->publicUrl())->assertInertia(fn (Assert $page) => $page->where('game.server_time', $now));
+        $this->get(route('home'))->assertInertia(fn (Assert $page) => $page->where('live.0.server_time', $now));
+    }
+
     public function test_games_lists_follow_the_score(): void
     {
         $game = Game::factory()->live()->create(['home_score' => 0]);

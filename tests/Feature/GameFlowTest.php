@@ -115,6 +115,71 @@ class GameFlowTest extends TestCase
         $this->assertStringContainsString($game->homeTeam->name, $event->text);
     }
 
+    public function test_a_typed_minute_puts_the_lance_in_the_half_it_happened(): void
+    {
+        $game = Game::factory()->live()->create();
+        $this->actingAs(User::factory()->create());
+        $goal = fn (int $minute) => $this
+            ->post(route('admin.games.events.store', $game), ['type' => 'goal', 'team_id' => $game->home_team_id, 'minute' => $minute])
+            ->assertSessionHasNoErrors();
+
+        // A goal the narrator only logs at the interval is still a first-half goal, not an "Int" lance.
+        $this->put(route('admin.games.status', $game), ['status' => 'half_time']);
+        $goal(30);
+        $this->assertSame(GameStatus::FirstHalf, $game->events()->where('minute', 30)->sole()->period);
+
+        // Without a minute, a lance at the interval keeps belonging to the interval.
+        $this->post(route('admin.games.events.store', $game), ['type' => 'comment', 'text' => 'Times no vestiário.']);
+        $interval = $game->events()->where('type', EventType::Comment)->sole();
+        $this->assertSame(GameStatus::HalfTime, $interval->period);
+
+        // Typing its minute afterwards moves it into the half.
+        $this->put(route('admin.games.events.update', [$game, $interval]), ['type' => 'comment', 'text' => 'Times no vestiário.', 'minute' => 44])
+            ->assertSessionHasNoErrors();
+        $this->assertSame(GameStatus::FirstHalf, $interval->refresh()->period);
+
+        $this->put(route('admin.games.status', $game), ['status' => 'second_half']);
+        $goal(60);
+        $this->travel(47)->minutes();
+        $this->put(route('admin.games.status', $game), ['status' => 'finished']);
+
+        // Forgotten goals typed after the final whistle go to their own minute, below the whistle.
+        $goal(67);
+        $goal(12);
+        $this->assertSame(GameStatus::SecondHalf, $game->events()->where('minute', 67)->sole()->period);
+        $this->assertSame(GameStatus::FirstHalf, $game->events()->where('minute', 12)->sole()->period);
+
+        $goals = collect($game->fresh()->toPayload()['events'])->where('type', 'goal')->pluck('minute')->all();
+        $this->assertSame([67, 60, 30, 12], $goals);
+        $this->assertStringStartsWith('Fim de jogo!', $game->fresh()->toPayload()['events'][0]['text']);
+    }
+
+    public function test_a_scheduler_without_the_narrate_permission_goes_back_to_the_list(): void
+    {
+        $home = Team::factory()->create();
+        $away = Team::factory()->create();
+        $this->squad($home);
+        $this->squad($away);
+        $form = [
+            'home_team_id' => $home->id,
+            'away_team_id' => $away->id,
+            'competition' => 'Copa Serra Gaúcha',
+            'kickoff_local' => '2026-12-06T16:00',
+            'home_formation' => '4-3-3',
+            'away_formation' => '4-4-2',
+        ];
+
+        // The live screen is the narrator's: sending a scheduler there ends on a 403 page.
+        $this->actingAs(User::factory()->withPermissions(['manage_games'])->create());
+        $this->post(route('admin.games.store'), $form)->assertRedirect(route('admin.games.index'));
+        $game = Game::query()->sole();
+        $this->put(route('admin.games.update', $game), [...$form, 'round' => 'Final'])->assertRedirect(route('admin.games.index'));
+        $this->assertSame('Final', $game->refresh()->round);
+
+        $this->actingAs(User::factory()->withPermissions(['manage_games', 'narrate'])->create());
+        $this->put(route('admin.games.update', $game), $form)->assertRedirect(route('admin.games.live', $game));
+    }
+
     public function test_event_validation_rejects_incomplete_or_foreign_data(): void
     {
         $game = Game::factory()->live()->create();

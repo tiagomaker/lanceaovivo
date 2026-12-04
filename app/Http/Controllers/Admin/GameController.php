@@ -54,7 +54,7 @@ class GameController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Jogo criado com escalações sugeridas. Revise antes do apito.']);
 
-        return to_route('admin.games.live', $game);
+        return $this->afterSave($request, $game);
     }
 
     public function edit(Request $request, Game $game): Response
@@ -93,7 +93,7 @@ class GameController extends Controller
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Jogo atualizado.']);
 
-        return to_route('admin.games.live', $game);
+        return $this->afterSave($request, $game);
     }
 
     public function destroy(Request $request, Game $game): RedirectResponse
@@ -105,6 +105,12 @@ class GameController extends Controller
 
         // The site master deleting a channel's game stays on that channel's page.
         return $game->channel_id !== $request->user()->channel_id ? back() : to_route('admin.games.index');
+    }
+
+    /** The live screen needs the narrate permission; whoever only schedules games goes back to the list. */
+    private function afterSave(Request $request, Game $game): RedirectResponse
+    {
+        return $request->user()->can('narrate') ? to_route('admin.games.live', $game) : to_route('admin.games.index');
     }
 
     /** @return array<string, mixed> */

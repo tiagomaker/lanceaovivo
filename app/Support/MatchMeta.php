@@ -155,7 +155,7 @@ final class MatchMeta
             ->filter(fn (GameEvent $e) => $e->type->isGoal() && $e->team_id)
             ->sortBy(fn (GameEvent $e) => sprintf(
                 '%d-%03d-%03d-%010d',
-                $e->period === GameStatus::SecondHalf ? 1 : 0,
+                in_array($e->period, [GameStatus::SecondHalf, GameStatus::Finished], true) ? 1 : 0,
                 $e->minute,
                 $e->extra_minute ?? 0,
                 $e->id,

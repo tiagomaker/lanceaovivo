@@ -24,12 +24,13 @@ class GameEventController extends Controller
 
         if ($data['minute'] === null) {
             [$data['minute'], $data['extra_minute']] = $game->currentMinute();
+            $data['period'] ??= $game->status->value;
         }
-        $data['period'] ??= $game->status->value;
+        $data['period'] ??= $this->periodOf($game, (int) $data['minute'])->value;
         $data['text'] = filled($data['text']) ? $data['text'] : $this->defaultText($game, $data);
 
         $event = $game->events()->create($data);
-        $this->afterChange($game);
+        $this->afterChange($game, $event->type->isGoal());
 
         if ($event->type->isGoal() && $game->status->isLive()) {
             SendGoalNotification::dispatch($event->id);
@@ -44,12 +45,16 @@ class GameEventController extends Controller
 
         $data = $this->validated($request, $game, $event);
         $data['minute'] ??= $event->minute;
-        $data['period'] ??= $event->period?->value;
+        // A corrected minute may move the lance to the other half.
+        $data['period'] ??= (int) $data['minute'] === $event->minute
+            ? $event->period?->value
+            : $this->periodOf($game, (int) $data['minute'])->value;
         $data['text'] = filled($data['text']) ? $data['text'] : $this->defaultText($game, $data);
+        $wasGoal = $event->type->isGoal();
 
         // An imported lance the narrator corrected stays corrected: the feed stops overwriting it.
         $event->update([...$data, 'locked' => $event->source !== null]);
-        $this->afterChange($game);
+        $this->afterChange($game, $wasGoal || $event->type->isGoal());
 
         return back();
     }
@@ -64,15 +69,35 @@ class GameEventController extends Controller
         }
 
         $event->delete();
-        $this->afterChange($game);
+        $this->afterChange($game, $event->type->isGoal());
 
         return back();
     }
 
-    private function afterChange(Game $game): void
+    /**
+     * Only a goal moves the score. Any other lance leaves it as it is, so a
+     * score kept by an online source survives what the narrator types.
+     */
+    private function afterChange(Game $game, bool $goal): void
     {
-        $game->recalculateScore();
+        if ($goal) {
+            $game->recalculateScore();
+        }
+
         $game->broadcastChange();
+    }
+
+    /**
+     * The half a typed minute belongs to. A lance logged at the interval or
+     * after the final whistle still happened during play.
+     */
+    private function periodOf(Game $game, int $minute): GameStatus
+    {
+        return match ($game->status) {
+            GameStatus::Scheduled, GameStatus::FirstHalf => $game->status,
+            GameStatus::HalfTime => GameStatus::FirstHalf,
+            GameStatus::SecondHalf, GameStatus::Finished => $minute > 45 ? GameStatus::SecondHalf : GameStatus::FirstHalf,
+        };
     }
 
     /** @return array<string, mixed> */

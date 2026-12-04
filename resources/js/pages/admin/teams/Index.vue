@@ -42,7 +42,7 @@ defineProps<{ teams: Team[] }>();
             para montar uma partida.
         </div>
 
-        <ul v-else class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ul v-else class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <li v-for="team in teams" :key="team.id">
                 <Link
                     :href="edit(team.id)"

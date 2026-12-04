@@ -207,7 +207,7 @@ const status = computed(
             <li
                 v-for="key in STAT_KEYS"
                 :key="key"
-                class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-2"
+                class="grid grid-cols-2 items-center gap-2 px-4 py-2 min-[400px]:grid-cols-[1fr_auto_1fr]"
             >
                 <div
                     v-for="side in ['home', 'away'] as const"
@@ -255,7 +255,7 @@ const status = computed(
                     </button>
                 </div>
                 <span
-                    class="order-2 min-w-24 text-center text-xs text-muted-foreground"
+                    class="order-first col-span-2 min-w-24 text-center text-xs text-muted-foreground min-[400px]:order-2 min-[400px]:col-span-1"
                 >
                     {{ STAT_LABELS[key]
                     }}<template v-if="key === 'possession'"> (%)</template>
