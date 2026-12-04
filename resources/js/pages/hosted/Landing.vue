@@ -130,7 +130,7 @@ const features = [
                     <span class="live-dot size-2.5 rounded-full bg-card-red" />
                     Ao vivo nos canais
                 </h2>
-                <ul class="grid gap-3 lg:grid-cols-2">
+                <ul class="grid grid-cols-1 gap-3 lg:grid-cols-2">
                     <li v-for="game in props.live" :key="game.id">
                         <p
                             v-if="game.channel_name"

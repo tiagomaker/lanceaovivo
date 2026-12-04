@@ -10,6 +10,15 @@ Each entry starts with a short **bold title**: the "What's new" section of the R
 
 - **Dependencies up to date**: PHPUnit 13, VueUse 15, vue-input-otp 0.4 and the Rollup binaries. TypeScript 7 and the Node.js 26 types wait: the type check doesn't run on TypeScript 7 yet, and the project runs on Node.js 22.
 
+### Fixed
+
+- **A source's score survives typed lances**: on a match with automatic narration, every lance typed in the panel recounted the score from the goal lances. With the feed keeping the score but not the lances, a typed comment or card set the scoreboard to 0–0 until the next update. Only adding, editing or deleting a goal recounts now.
+- **A typed minute puts the lance in its half**: a goal logged at the interval or after the final whistle with its minute typed was stored as an interval or post-match lance, so the page showed "Int" in place of the minute or put the goal above the final whistle. It now goes to the half the minute belongs to, also when the minute is corrected later, and link previews list a goal logged after the whistle last.
+- **Schedulers no longer land on a 403**: creating or editing a match with `manage_games` but without `narrate` sent the account to the live screen, which it can't open. It goes back to the match list.
+- **Match clock on time**: the shared copies of the match page and of the games lists carried the time they were made, so the clock on the public pages could run up to 30 seconds late.
+- **Phone layouts**: the narration screen was cut off on the right on screens narrower than 380 px (the stats card was wider than the screen), a long competition name made the home page scroll sideways, and long team names or a long word in a lance did the same to the teams list, the lineup editor and the match page.
+- **Live updates in local development**: `.env.example` left the Reverb credentials empty, so after `composer setup` Reverb refused every connection and broadcast, and the pages fell back to reloading every 15 seconds. It now carries the demo credentials Docker uses.
+
 ## [1.3.0] - 2026-12-03
 
 ### Added

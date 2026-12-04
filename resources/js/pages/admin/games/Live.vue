@@ -415,7 +415,7 @@ const TYPE_DOT: Partial<Record<EventTypeCode, string>> = {
             </div>
         </div>
 
-        <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
             <div class="space-y-6">
                 <div ref="composerAnchor" class="scroll-mt-20">
                     <EventComposer
@@ -506,7 +506,9 @@ const TYPE_DOT: Partial<Record<EventTypeCode, string>> = {
                                         >
                                     </span>
                                 </p>
-                                <p class="mt-1 text-sm leading-relaxed">
+                                <p
+                                    class="mt-1 text-sm leading-relaxed wrap-anywhere"
+                                >
                                     {{ event.text }}
                                 </p>
                             </div>
@@ -585,7 +587,7 @@ const TYPE_DOT: Partial<Record<EventTypeCode, string>> = {
                     aparece no site.
                 </p>
             </div>
-            <div class="grid gap-6 lg:grid-cols-2">
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <LineupEditor
                     v-for="side in ['home', 'away'] as const"
                     :key="side"

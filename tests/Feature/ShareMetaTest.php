@@ -84,6 +84,17 @@ class ShareMetaTest extends TestCase
             ->assertSee('Acompanhe a narração lance a lance');
     }
 
+    public function test_a_goal_logged_after_the_final_whistle_is_listed_last(): void
+    {
+        $game = $this->game(['home_score' => 2], fn ($f) => $f->finished());
+        $goal = ['type' => EventType::Goal, 'team_id' => $game->home_team_id];
+        $game->events()->create([...$goal, 'period' => GameStatus::SecondHalf, 'minute' => 60]);
+        // Logged without a minute once the match was over: stamped 90', period "finished".
+        $game->events()->create([...$goal, 'period' => GameStatus::Finished, 'minute' => 90]);
+
+        $this->get($game->publicUrl())->assertSee("Gols de Juventude: Gol 60', Gol 90'.");
+    }
+
     public function test_a_finished_match_shows_the_result(): void
     {
         $game = $this->game(['home_score' => 3, 'away_score' => 1], fn ($f) => $f->finished());

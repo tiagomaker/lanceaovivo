@@ -5,6 +5,8 @@ namespace Tests\Feature;
 use App\Enums\EventType;
 use App\Enums\GameStatus;
 use App\Feeds\CrestDownloader;
+use App\Feeds\Data\MatchSnapshot;
+use App\Feeds\Data\TeamData;
 use App\Feeds\FeedQueue;
 use App\Feeds\FeedSynchronizer;
 use App\Jobs\SendGoalNotification;
@@ -377,6 +379,38 @@ class GameFeedTest extends TestCase
 
         $this->put(route('admin.games.feed.update', $game), ['interval_seconds' => 45])
             ->assertSessionHasErrors('interval_seconds');
+    }
+
+    public function test_a_lance_the_narrator_types_leaves_the_sources_score_alone(): void
+    {
+        // The feed keeps the score but not the lances: the narrator writes those.
+        $game = Game::factory()->create();
+        $feed = $game->feed()->create([
+            'provider' => 'espn', 'external_id' => '9001', 'options' => ['events' => false, 'narration' => false],
+        ]);
+
+        app(FeedSynchronizer::class)->sync($feed, new MatchSnapshot(
+            externalId: '9001',
+            home: new TeamData('h', $game->homeTeam->name, $game->homeTeam->short_name),
+            away: new TeamData('a', $game->awayTeam->name, $game->awayTeam->short_name),
+            status: GameStatus::FirstHalf,
+            minute: 30,
+            homeScore: 2,
+            awayScore: 1,
+        ));
+        $this->assertSame([2, 1], [$game->refresh()->home_score, $game->away_score]);
+
+        $this->actingAs(User::factory()->create());
+        $this->post(route('admin.games.events.store', $game), ['type' => 'comment', 'text' => 'Bola na trave!'])
+            ->assertSessionHasNoErrors();
+        $this->post(route('admin.games.events.store', $game), ['type' => 'yellow_card', 'team_id' => $game->home_team_id])
+            ->assertSessionHasNoErrors();
+        $card = $game->events()->where('type', EventType::YellowCard)->sole();
+        $this->put(route('admin.games.events.update', [$game, $card]), ['type' => 'red_card', 'team_id' => $game->home_team_id])
+            ->assertSessionHasNoErrors();
+        $this->delete(route('admin.games.events.destroy', [$game, $card]))->assertSessionHasNoErrors();
+
+        $this->assertSame([2, 1], [$game->refresh()->home_score, $game->away_score]);
     }
 
     public function test_the_scheduler_only_pulls_feeds_that_are_due(): void

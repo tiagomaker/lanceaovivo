@@ -110,7 +110,7 @@ const nothingYet = computed(() => all.value.length === 0);
                     </h2>
                     <TransitionGroup
                         tag="ul"
-                        class="grid gap-3 lg:grid-cols-2"
+                        class="grid grid-cols-1 gap-3 lg:grid-cols-2"
                         move-class="transition-transform duration-500"
                     >
                         <li v-for="game in live" :key="game.id">

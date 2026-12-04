@@ -33,6 +33,7 @@ The interface is in Brazilian Portuguese. Code, docs and commit history are in E
 **[Unreleased](CHANGELOG.md#unreleased)** · on `main`, not released yet
 
 - Changed: Dependencies up to date
+- Fixed: A source's score survives typed lances · A typed minute puts the lance in its half · Schedulers no longer land on a 403 · Match clock on time · Phone layouts · Live updates in local development
 
 **[1.3.0](CHANGELOG.md#130---2026-12-03)** · 3 Dec 2026
 

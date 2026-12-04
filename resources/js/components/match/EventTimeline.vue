@@ -211,7 +211,7 @@ function iconFor(event: GameEvent) {
                         </p>
                         <p
                             v-if="event.text"
-                            class="mt-1 text-pretty text-chalk/85"
+                            class="mt-1 text-pretty wrap-anywhere text-chalk/85"
                         >
                             {{ event.text }}
                         </p>
@@ -312,7 +312,7 @@ function iconFor(event: GameEvent) {
 
                         <p
                             v-if="event.text"
-                            class="text-pretty text-chalk/85"
+                            class="text-pretty wrap-anywhere text-chalk/85"
                             :class="{ 'mt-1': event.type !== 'comment' }"
                         >
                             {{ event.text }}

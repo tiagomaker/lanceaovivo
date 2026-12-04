@@ -32,7 +32,7 @@ class LiveCache
     /** @return array<string, mixed> */
     public static function game(Game $game): array
     {
-        return Cache::remember(self::gameKey($game->id), self::GAME_SECONDS, fn () => $game->toPayload());
+        return self::stamped(Cache::remember(self::gameKey($game->id), self::GAME_SECONDS, fn () => $game->toPayload()));
     }
 
     /** @return array<string, mixed> */
@@ -71,9 +71,9 @@ class LiveCache
         ));
 
         return [
-            'live' => collect($lists['live']),
-            'upcoming' => collect($lists['upcoming']),
-            'finished' => collect($lists['finished']),
+            'live' => collect($lists['live'])->map(self::stamped(...)),
+            'upcoming' => collect($lists['upcoming'])->map(self::stamped(...)),
+            'finished' => collect($lists['finished'])->map(self::stamped(...)),
         ];
     }
 
@@ -85,7 +85,7 @@ class LiveCache
      */
     public static function channelsLive(Closure $build): array
     {
-        return Cache::remember('live:channels-live', self::LISTS_SECONDS, $build);
+        return array_map(self::stamped(...), Cache::remember('live:channels-live', self::LISTS_SECONDS, $build));
     }
 
     /** The match changed: its page and the lists showing it rebuild on the next visit. */
@@ -98,6 +98,18 @@ class LiveCache
         if ($game->channel_id !== null) {
             Cache::forget('live:channels-live');
         }
+    }
+
+    /**
+     * The page's clock counts from server_time, so a shared copy says what
+     * time it is now, not when the copy was made.
+     *
+     * @param  array<string, mixed>  $game
+     * @return array<string, mixed>
+     */
+    private static function stamped(array $game): array
+    {
+        return [...$game, 'server_time' => now()->toIso8601String()];
     }
 
     private static function gameKey(int $id): string
