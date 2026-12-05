@@ -108,8 +108,10 @@ class GameImportController extends Controller
             return response()->json(['game_id' => $game->id, 'created' => $created, 'toast' => $toast]);
         }
 
-        Inertia::flash('toast', $created ? $toast : ['type' => 'success', 'message' => 'Esse jogo já estava importado. Abrindo a narração.']);
+        // The live screen needs the narrate permission; whoever only schedules games goes back to the list.
+        $narrates = $request->user()->can('narrate');
+        Inertia::flash('toast', $created || ! $narrates ? $toast : ['type' => 'success', 'message' => 'Esse jogo já estava importado. Abrindo a narração.']);
 
-        return to_route('admin.games.live', $game);
+        return $narrates ? to_route('admin.games.live', $game) : to_route('admin.games.index');
     }
 }

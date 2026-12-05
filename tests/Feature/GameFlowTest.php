@@ -154,6 +154,41 @@ class GameFlowTest extends TestCase
         $this->assertStringStartsWith('Fim de jogo!', $game->fresh()->toPayload()['events'][0]['text']);
     }
 
+    public function test_stoppage_time_typed_afterwards_moves_the_lance_too(): void
+    {
+        $game = Game::factory()->live()->create();
+        $this->actingAs(User::factory()->create());
+        $lance = ['type' => 'goal', 'team_id' => $game->home_team_id];
+
+        // A goal tapped at the interval, with no minute, is an interval lance at 45'.
+        $this->put(route('admin.games.status', $game), ['status' => 'half_time']);
+        $this->post(route('admin.games.events.store', $game), $lance)->assertSessionHasNoErrors();
+        $goal = $game->events()->where('type', EventType::Goal)->sole();
+        $this->assertSame([45, GameStatus::HalfTime], [$goal->minute, $goal->period]);
+
+        // Saving it again as it is leaves it there.
+        $this->put(route('admin.games.events.update', [$game, $goal]), [...$lance, 'minute' => 45])->assertSessionHasNoErrors();
+        $this->assertSame(GameStatus::HalfTime, $goal->refresh()->period);
+
+        // Typing only the stoppage minute, 45+2, files it under the first half.
+        $this->put(route('admin.games.events.update', [$game, $goal]), [...$lance, 'minute' => 45, 'extra_minute' => 2])->assertSessionHasNoErrors();
+        $this->assertSame([2, GameStatus::FirstHalf], [$goal->refresh()->extra_minute, $goal->period]);
+    }
+
+    public function test_a_minute_corrected_with_the_match_back_at_pre_game_keeps_the_lances_half(): void
+    {
+        $game = Game::factory()->live()->create();
+        $this->actingAs(User::factory()->create());
+        $lance = ['type' => 'goal', 'team_id' => $game->home_team_id];
+        $this->post(route('admin.games.events.store', $game), [...$lance, 'minute' => 10])->assertSessionHasNoErrors();
+        $goal = $game->events()->where('type', EventType::Goal)->sole();
+
+        // "Corrigir período" can set a match back to pre-game; a lance edited then is not a "Pré" lance.
+        $game->update(['status' => GameStatus::Scheduled]);
+        $this->put(route('admin.games.events.update', [$game, $goal]), [...$lance, 'minute' => 12])->assertSessionHasNoErrors();
+        $this->assertSame([12, GameStatus::FirstHalf], [$goal->refresh()->minute, $goal->period]);
+    }
+
     public function test_a_scheduler_without_the_narrate_permission_goes_back_to_the_list(): void
     {
         $home = Team::factory()->create();

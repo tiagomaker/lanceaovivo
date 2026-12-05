@@ -567,6 +567,21 @@ class GameFeedTest extends TestCase
         $this->actingAs($scheduler)->post(route('admin.games.feed.sync', $game))->assertForbidden();
     }
 
+    public function test_importing_sends_a_scheduler_back_to_the_list(): void
+    {
+        $import = fn () => $this->post(route('admin.games.import.store'), ['external_id' => '9001', 'league' => 'bra.1']);
+
+        // The live screen is the narrator's: sending a scheduler there ends on a 403 page.
+        $this->actingAs(User::factory()->withPermissions(['manage_games'])->create());
+        $import()->assertRedirect(route('admin.games.index'));
+        $game = Game::query()->sole();
+        // Importing the same match again finds it and lands in the same place.
+        $import()->assertRedirect(route('admin.games.index'));
+
+        $this->actingAs(User::factory()->withPermissions(['manage_games', 'narrate'])->create());
+        $import()->assertRedirect(route('admin.games.live', $game));
+    }
+
     private function import(): Game
     {
         $this->actingAs(User::factory()->create())

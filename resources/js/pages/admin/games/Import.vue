@@ -173,6 +173,7 @@ function notify(message: { type: 'success' | 'error'; message: string }) {
 // Failed imports come back as validation errors on the page.
 const page = usePage();
 const errors = computed(() => page.props.errors as Record<string, string>);
+const can = computed(() => page.props.auth.can);
 
 const linkUrl = ref('');
 const linking = ref(false);
@@ -406,7 +407,7 @@ const crestOf = (team: MatchListing['home']) => ({
                             class="flex flex-col items-center gap-1 sm:items-end"
                         >
                             <Button
-                                v-if="gameIdOf(match)"
+                                v-if="gameIdOf(match) && can.narrate"
                                 as-child
                                 variant="outline"
                                 size="sm"
@@ -416,6 +417,11 @@ const crestOf = (team: MatchListing['home']) => ({
                                     Já importado: narrar
                                 </Link>
                             </Button>
+                            <Badge
+                                v-else-if="gameIdOf(match)"
+                                variant="secondary"
+                                >Já importado</Badge
+                            >
                             <Button
                                 v-else
                                 size="sm"
