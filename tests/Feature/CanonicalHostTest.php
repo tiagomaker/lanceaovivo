@@ -19,13 +19,13 @@ class CanonicalHostTest extends TestCase
 
     public function test_old_addresses_and_www_move_to_the_main_address(): void
     {
-        $this->get('https://lanceaovivo.consultor.dev.br/5/gremio-x-mirassol?aba=tabela')
+        $this->get('https://old.lanceaovivo.example/5/gremio-x-mirassol?aba=tabela')
             ->assertRedirect('https://lanceaovivo.com.br/5/gremio-x-mirassol?aba=tabela')
             ->assertStatus(301);
         $this->get('http://www.lanceaovivo.com.br/')->assertRedirect('https://lanceaovivo.com.br/')->assertStatus(301);
 
         // A form keeps its method.
-        $this->post('https://lanceaovivo.consultor.dev.br/login')->assertStatus(308);
+        $this->post('https://old.lanceaovivo.example/login')->assertStatus(308);
     }
 
     public function test_plain_http_moves_to_https_on_the_same_host(): void

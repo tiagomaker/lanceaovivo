@@ -45,10 +45,13 @@ class GameEventController extends Controller
 
         $data = $this->validated($request, $game, $event);
         $data['minute'] ??= $event->minute;
-        // A corrected minute may move the lance to the other half.
-        $data['period'] ??= (int) $data['minute'] === $event->minute
-            ? $event->period?->value
-            : $this->periodOf($game, (int) $data['minute'])->value;
+        // A corrected minute, or stoppage time typed in afterwards, may move the lance to the other half.
+        $corrected = (int) $data['minute'] !== $event->minute
+            || ($data['extra_minute'] !== null && (int) $data['extra_minute'] !== (int) $event->extra_minute);
+        // With the match set back to "Pré-jogo" there is no half to move it to: it keeps its own.
+        $data['period'] ??= $corrected && $game->status !== GameStatus::Scheduled
+            ? $this->periodOf($game, (int) $data['minute'])->value
+            : $event->period?->value;
         $data['text'] = filled($data['text']) ? $data['text'] : $this->defaultText($game, $data);
         $wasGoal = $event->type->isGoal();
 
