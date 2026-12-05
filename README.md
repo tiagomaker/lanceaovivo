@@ -30,7 +30,7 @@ The interface is in Brazilian Portuguese. Code, docs and commit history are in E
 
 <!-- changelog:start generated from CHANGELOG.md by `php artisan changelog:readme`: edit the changelog, not this list -->
 
-**[Unreleased](CHANGELOG.md#unreleased)** · on `main`, not released yet
+**[1.5.0](CHANGELOG.md#150---2026-12-05)** · 5 Dec 2026
 
 - Added: Menu at the top
 
