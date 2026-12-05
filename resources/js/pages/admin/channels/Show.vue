@@ -11,6 +11,8 @@ import {
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
 import ConfirmDelete from '@/components/admin/ConfirmDelete.vue';
+import ListPagination from '@/components/admin/ListPagination.vue';
+import ListSearch from '@/components/admin/ListSearch.vue';
 import Heading from '@/components/Heading.vue';
 import TeamCrest from '@/components/match/TeamCrest.vue';
 import { Badge } from '@/components/ui/badge';
@@ -32,6 +34,7 @@ import { destroy as destroyUser, edit as editUser } from '@/routes/admin/users';
 import type {
     ChannelSummary,
     GameSummary,
+    Pagination,
     Permission,
     PermissionOption,
     Team,
@@ -51,6 +54,8 @@ const props = defineProps<{
     users: Member[];
     teams: (Team & { players_count: number })[];
     games: (GameSummary & { public_url: string })[];
+    gamesPagination: Pagination;
+    search: string;
     permissions: PermissionOption[];
 }>();
 
@@ -272,14 +277,26 @@ function toggle() {
         </section>
 
         <section aria-labelledby="jogos" class="space-y-3">
-            <h2 id="jogos" class="text-lg font-semibold">
-                Jogos ({{ games.length }})
-            </h2>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <h2 id="jogos" class="text-lg font-semibold">
+                    Jogos ({{ gamesPagination.total }})
+                </h2>
+                <ListSearch
+                    v-if="gamesPagination.total > 0 || search"
+                    :search="search"
+                    placeholder="Buscar por time ou campeonato"
+                    label="Buscar jogos do canal"
+                />
+            </div>
             <p
                 v-if="games.length === 0"
                 class="rounded-xl border bg-card p-4 text-sm text-muted-foreground"
             >
-                Nenhum jogo cadastrado.
+                {{
+                    search
+                        ? `Nenhum jogo encontrado para “${search}”.`
+                        : 'Nenhum jogo cadastrado.'
+                }}
             </p>
             <ul v-else class="divide-y rounded-xl border bg-card">
                 <li
@@ -347,6 +364,11 @@ function toggle() {
                     </ConfirmDelete>
                 </li>
             </ul>
+            <ListPagination
+                :pagination="gamesPagination"
+                :noun="['jogo', 'jogos']"
+                preserve-scroll
+            />
         </section>
     </div>
 </template>

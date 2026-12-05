@@ -3,11 +3,13 @@ import { Head, Link, usePage } from '@inertiajs/vue3';
 import { Crown, Pencil, Trash2, UserPlus } from '@lucide/vue';
 import { computed } from 'vue';
 import ConfirmDelete from '@/components/admin/ConfirmDelete.vue';
+import ListPagination from '@/components/admin/ListPagination.vue';
+import ListSearch from '@/components/admin/ListSearch.vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { create, destroy, edit, index } from '@/routes/admin/users';
-import type { Permission, PermissionOption } from '@/types';
+import type { Pagination, Permission, PermissionOption } from '@/types';
 
 type PanelUser = {
     id: number;
@@ -20,6 +22,8 @@ type PanelUser = {
 
 const props = defineProps<{
     users: PanelUser[];
+    pagination: Pagination;
+    search: string;
     permissions: PermissionOption[];
 }>();
 
@@ -63,7 +67,20 @@ function canDelete(user: PanelUser): boolean {
             </Button>
         </div>
 
-        <ul class="divide-y rounded-xl border bg-card">
+        <ListSearch
+            :search="search"
+            placeholder="Buscar por nome ou e-mail"
+            label="Buscar usuários"
+        />
+
+        <p
+            v-if="users.length === 0"
+            class="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"
+        >
+            Nenhum usuário encontrado para “{{ search }}”.
+        </p>
+
+        <ul v-else class="divide-y rounded-xl border bg-card">
             <li
                 v-for="user in users"
                 :key="user.id"
@@ -143,5 +160,10 @@ function canDelete(user: PanelUser): boolean {
                 </div>
             </li>
         </ul>
+
+        <ListPagination
+            :pagination="pagination"
+            :noun="['usuário', 'usuários']"
+        />
     </div>
 </template>

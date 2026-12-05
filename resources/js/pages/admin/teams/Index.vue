@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { Plus } from '@lucide/vue';
+import ListPagination from '@/components/admin/ListPagination.vue';
+import ListSearch from '@/components/admin/ListSearch.vue';
 import Heading from '@/components/Heading.vue';
 import TeamCrest from '@/components/match/TeamCrest.vue';
 import { Button } from '@/components/ui/button';
 import { create, edit, index } from '@/routes/admin/teams';
-import type { Team } from '@/types';
+import type { Pagination, Team } from '@/types';
 
 defineOptions({ layout: { breadcrumbs: [{ title: 'Times', href: index() }] } });
 
-defineProps<{ teams: Team[] }>();
+defineProps<{ teams: Team[]; pagination: Pagination; search: string }>();
 </script>
 
 <template>
@@ -29,8 +31,22 @@ defineProps<{ teams: Team[] }>();
             </Button>
         </div>
 
+        <ListSearch
+            v-if="pagination.total > 0 || search"
+            :search="search"
+            placeholder="Buscar por nome, sigla ou cidade"
+            label="Buscar times"
+        />
+
+        <p
+            v-if="teams.length === 0 && search"
+            class="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"
+        >
+            Nenhum time encontrado para “{{ search }}”.
+        </p>
+
         <div
-            v-if="teams.length === 0"
+            v-else-if="teams.length === 0"
             class="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"
         >
             Nenhum time cadastrado.
@@ -95,5 +111,7 @@ defineProps<{ teams: Team[] }>();
                 </Link>
             </li>
         </ul>
+
+        <ListPagination :pagination="pagination" :noun="['time', 'times']" />
     </div>
 </template>

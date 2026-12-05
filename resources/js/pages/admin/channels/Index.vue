@@ -3,6 +3,8 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import { ExternalLink, Pause, Play, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
 import ConfirmDelete from '@/components/admin/ConfirmDelete.vue';
+import ListPagination from '@/components/admin/ListPagination.vue';
+import ListSearch from '@/components/admin/ListSearch.vue';
 import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,7 +15,7 @@ import {
     show,
     suspend,
 } from '@/routes/admin/channels';
-import type { ChannelSummary } from '@/types';
+import type { ChannelSummary, Pagination } from '@/types';
 
 type ChannelRow = ChannelSummary & {
     owner: { name: string; email: string; verified: boolean } | null;
@@ -24,7 +26,11 @@ type ChannelRow = ChannelSummary & {
     created_at: string | null;
 };
 
-defineProps<{ channels: ChannelRow[] }>();
+defineProps<{
+    channels: ChannelRow[];
+    pagination: Pagination;
+    search: string;
+}>();
 
 defineOptions({
     layout: { breadcrumbs: [{ title: 'Canais', href: index() }] },
@@ -67,8 +73,22 @@ const created = (iso: string | null) =>
             description="Transmissões que as pessoas criaram pelo cadastro público. Abra um canal para editar ou excluir as contas, os times e os jogos dele. Suspender tira a página do ar e impede a equipe de entrar; excluir apaga o canal com tudo o que há nele."
         />
 
+        <ListSearch
+            v-if="pagination.total > 0 || search"
+            :search="search"
+            placeholder="Buscar por nome, endereço ou dono"
+            label="Buscar canais"
+        />
+
         <p
-            v-if="channels.length === 0"
+            v-if="channels.length === 0 && search"
+            class="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground"
+        >
+            Nenhum canal encontrado para “{{ search }}”.
+        </p>
+
+        <p
+            v-else-if="channels.length === 0"
             class="rounded-xl border bg-card p-6 text-sm text-muted-foreground"
         >
             Ninguém criou um canal ainda.
@@ -167,5 +187,7 @@ const created = (iso: string | null) =>
                 </div>
             </li>
         </ul>
+
+        <ListPagination :pagination="pagination" :noun="['canal', 'canais']" />
     </div>
 </template>

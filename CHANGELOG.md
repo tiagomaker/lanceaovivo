@@ -6,6 +6,10 @@ Each entry starts with a short **bold title**: the "What's new" section of the R
 
 ## [Unreleased]
 
+### Added
+
+- **Search and pages in the panel**: the lists of matches, teams, users, channels and a channel's matches show 20 to 30 at a time, with page links and a search box that ignores accents and case ("gremio" finds Grêmio). Matches are split into "Próximos e ao vivo" (live first, then the next kickoffs) and "Encerrados" (newest first), each with its count.
+
 ## [1.5.0] - 2026-12-05
 
 ### Added

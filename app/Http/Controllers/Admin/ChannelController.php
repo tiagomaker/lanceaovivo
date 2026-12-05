@@ -7,40 +7,54 @@ use App\Models\Channel;
 use App\Models\Game;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\Listing;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
 
 /** The main site's master oversees the channels people signed up. */
 class ChannelController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request): Response
     {
+        $search = Listing::search($request);
+        $query = Listing::filter(Channel::query(), $search, ['name', 'slug'], ['owner' => ['name', 'email']])
+            ->with('owner')
+            ->withCount(['games', 'teams', 'users'])
+            ->latest();
+        $page = Listing::page($query, $request, 25, fn (Channel $channel) => [
+            ...$channel->toSummary(),
+            'owner' => $channel->owner ? [
+                'name' => $channel->owner->name,
+                'email' => $channel->owner->email,
+                'verified' => $channel->owner->email_verified_at !== null,
+            ] : null,
+            'games_count' => $channel->games_count,
+            'teams_count' => $channel->teams_count,
+            'users_count' => $channel->users_count,
+            'suspended' => $channel->isSuspended(),
+            'created_at' => $channel->created_at?->toIso8601String(),
+        ]);
+
         return Inertia::render('admin/channels/Index', [
-            'channels' => Channel::query()
-                ->with('owner')
-                ->withCount(['games', 'teams', 'users'])
-                ->latest()
-                ->get()
-                ->map(fn (Channel $channel) => [
-                    ...$channel->toSummary(),
-                    'owner' => $channel->owner ? [
-                        'name' => $channel->owner->name,
-                        'email' => $channel->owner->email,
-                        'verified' => $channel->owner->email_verified_at !== null,
-                    ] : null,
-                    'games_count' => $channel->games_count,
-                    'teams_count' => $channel->teams_count,
-                    'users_count' => $channel->users_count,
-                    'suspended' => $channel->isSuspended(),
-                    'created_at' => $channel->created_at?->toIso8601String(),
-                ]),
+            'channels' => $page['items'],
+            'pagination' => $page['pagination'],
+            'search' => $search,
         ]);
     }
 
     /** Everything in one channel, for the site master to change or remove. */
-    public function show(Channel $channel): Response
+    public function show(Request $request, Channel $channel): Response
     {
+        $search = Listing::search($request);
+        $games = Listing::page(
+            GameController::search($channel->games()->getQuery(), $search)->with('homeTeam', 'awayTeam', 'channel')->orderByDesc('kickoff_at'),
+            $request,
+            20,
+            fn (Game $game) => [...$game->toSummary(), 'public_url' => $game->publicUrl()],
+        );
+
         return Inertia::render('admin/channels/Show', [
             'channel' => [
                 ...$channel->toSummary(),
@@ -58,8 +72,9 @@ class ChannelController extends Controller
                 ]),
             'teams' => $channel->teams()->withCount('players')->orderBy('name')->get()
                 ->map(fn (Team $team) => [...$team->toSummary(), 'players_count' => $team->players_count]),
-            'games' => $channel->games()->with('homeTeam', 'awayTeam', 'channel')->orderByDesc('kickoff_at')->get()
-                ->map(fn (Game $game) => [...$game->toSummary(), 'public_url' => $game->publicUrl()]),
+            'games' => $games['items'],
+            'gamesPagination' => $games['pagination'],
+            'search' => $search,
             'permissions' => User::permissionOptions(),
         ]);
     }

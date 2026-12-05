@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Game;
 use App\Models\Team;
 use App\Support\ChannelLimits;
+use App\Support\Listing;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -20,9 +21,16 @@ class TeamController extends Controller
 {
     public function index(Request $request): Response
     {
+        $search = Listing::search($request);
+        $query = Listing::filter(Team::query()->inChannel($request->user()->channel_id), $search, ['name', 'short_name', 'city'])
+            ->withCount('players')
+            ->orderBy('name');
+        $page = Listing::page($query, $request, 30, fn (Team $team) => [...$team->toSummary(), 'players_count' => $team->players_count]);
+
         return Inertia::render('admin/teams/Index', [
-            'teams' => Team::query()->inChannel($request->user()->channel_id)->withCount('players')->orderBy('name')->get()
-                ->map(fn (Team $team) => [...$team->toSummary(), 'players_count' => $team->players_count]),
+            'teams' => $page['items'],
+            'pagination' => $page['pagination'],
+            'search' => $search,
         ]);
     }
 

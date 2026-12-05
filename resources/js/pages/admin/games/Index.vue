@@ -11,6 +11,8 @@ import {
 } from '@lucide/vue';
 import { computed, defineComponent, ref, watch } from 'vue';
 import ConfirmDelete from '@/components/admin/ConfirmDelete.vue';
+import ListPagination from '@/components/admin/ListPagination.vue';
+import ListSearch from '@/components/admin/ListSearch.vue';
 import Heading from '@/components/Heading.vue';
 import TeamCrest from '@/components/match/TeamCrest.vue';
 import { Badge } from '@/components/ui/badge';
@@ -25,15 +27,49 @@ import {
     index,
     live,
 } from '@/routes/admin/games';
-import type { GameSummary } from '@/types';
+import type { GameSummary, Pagination } from '@/types';
 
 defineOptions({ layout: { breadcrumbs: [{ title: 'Jogos', href: index() }] } });
 
-const props = defineProps<{ games: GameSummary[] }>();
+type Tab = 'upcoming' | 'finished';
+
+const props = defineProps<{
+    games: GameSummary[];
+    pagination: Pagination;
+    search: string;
+    /** Upcoming lists live matches first, then the next kickoffs. */
+    tab: Tab;
+    counts: Record<Tab, number>;
+}>();
 
 const games = ref<GameSummary[]>(props.games);
 
-const can = computed(() => usePage().props.auth.can);
+const page = usePage();
+const can = computed(() => page.props.auth.can);
+
+const tabs = computed(() => [
+    { id: 'upcoming' as const, label: 'Próximos e ao vivo' },
+    { id: 'finished' as const, label: 'Encerrados' },
+]);
+
+/** The other tab keeps the search and starts on its first page. */
+function tabUrl(tab: Tab): string {
+    const url = new URL(page.url, window.location.origin);
+
+    url.searchParams.delete('pagina');
+
+    if (tab === 'finished') {
+        url.searchParams.set('situacao', 'encerrados');
+    } else {
+        url.searchParams.delete('situacao');
+    }
+
+    return url.pathname + url.search;
+}
+
+const nothingAtAll = computed(
+    () => !props.search && props.counts.upcoming + props.counts.finished === 0,
+);
 
 watch(
     () => props.games,
@@ -54,7 +90,7 @@ const groups = computed(() => [
     {
         id: 'scheduled',
         title: 'Agendados',
-        games: games.value.filter((g) => g.status === 'scheduled').reverse(),
+        games: games.value.filter((g) => g.status === 'scheduled'),
     },
     {
         id: 'finished',
@@ -98,8 +134,60 @@ const LiveClock = defineComponent({
             </div>
         </div>
 
+        <div
+            v-if="!nothingAtAll"
+            class="flex flex-wrap items-center justify-between gap-3"
+        >
+            <nav
+                aria-label="Situação dos jogos"
+                class="inline-flex rounded-lg bg-muted p-1"
+            >
+                <Link
+                    v-for="t in tabs"
+                    :key="t.id"
+                    :href="tabUrl(t.id)"
+                    preserve-state
+                    :aria-current="tab === t.id ? 'page' : undefined"
+                    class="rounded-md px-3 py-1.5 text-sm font-medium transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+                    :class="
+                        tab === t.id
+                            ? 'bg-background text-foreground shadow-sm'
+                            : 'text-muted-foreground hover:text-foreground'
+                    "
+                >
+                    {{ t.label }}
+                    <span class="ml-1 text-xs tabular-nums opacity-70">{{
+                        counts[t.id]
+                    }}</span>
+                </Link>
+            </nav>
+            <ListSearch
+                :search="search"
+                placeholder="Buscar por time, campeonato ou estádio"
+                label="Buscar jogos"
+            />
+        </div>
+
         <p
-            v-if="games.length === 0"
+            v-if="!nothingAtAll && games.length === 0"
+            class="rounded-lg border border-dashed p-8 text-center text-muted-foreground"
+        >
+            <template v-if="search"
+                >Nenhum jogo
+                {{ tab === 'finished' ? 'encerrado' : 'próximo' }} encontrado
+                para “{{ search }}”.</template
+            >
+            <template v-else-if="tab === 'finished'"
+                >Nenhum jogo encerrado ainda.</template
+            >
+            <template v-else
+                >Nenhum jogo na agenda. Os encerrados estão na outra
+                aba.</template
+            >
+        </p>
+
+        <p
+            v-if="nothingAtAll"
             class="rounded-lg border border-dashed p-8 text-center text-muted-foreground"
         >
             <template v-if="can.manage_games"
@@ -126,7 +214,6 @@ const LiveClock = defineComponent({
                         class="live-dot size-2 rounded-full bg-card-red"
                     />
                     {{ group.title }}
-                    <span class="font-normal">({{ group.games.length }})</span>
                 </h2>
 
                 <ul class="divide-y overflow-hidden rounded-xl border bg-card">
@@ -268,5 +355,7 @@ const LiveClock = defineComponent({
                 </ul>
             </section>
         </template>
+
+        <ListPagination :pagination="pagination" :noun="['jogo', 'jogos']" />
     </div>
 </template>

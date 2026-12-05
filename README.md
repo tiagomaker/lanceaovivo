@@ -30,6 +30,10 @@ The interface is in Brazilian Portuguese. Code, docs and commit history are in E
 
 <!-- changelog:start generated from CHANGELOG.md by `php artisan changelog:readme`: edit the changelog, not this list -->
 
+**[Unreleased](CHANGELOG.md#unreleased)** · on `main`, not released yet
+
+- Added: Search and pages in the panel
+
 **[1.5.0](CHANGELOG.md#150---2026-12-05)** · 5 Dec 2026
 
 - Added: Menu at the top
@@ -39,11 +43,6 @@ The interface is in Brazilian Portuguese. Code, docs and commit history are in E
 - Added: Football news · Contact form
 - Changed: Dependencies up to date
 - Fixed: A source's score survives typed lances · A typed minute puts the lance in its half · Schedulers no longer land on a 403 · Match clock on time · Phone layouts · Live updates in local development
-
-**[1.3.0](CHANGELOG.md#130---2026-12-03)** · 3 Dec 2026
-
-- Added: Error pages in the site's look · Account e-mails with the site's identity · Especial Grenal · Importação automática · More competitions on "Buscar jogos"
-- Fixed: Importing during the automatic import · No technical errors on screen · Odd input answered with a message
 
 Every version, with the details, is in [CHANGELOG.md](CHANGELOG.md).
 <!-- changelog:end -->

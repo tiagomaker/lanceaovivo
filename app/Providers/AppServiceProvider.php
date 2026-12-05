@@ -6,13 +6,18 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use PDO;
+use Pdo\Sqlite;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -32,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configurePermissions();
         $this->configureAccountEmails();
+        $this->configureSearch();
 
         // `composer dev` also runs the scheduler, which drives the automatic match feeds.
         if ($this->app->runningInConsole()) {
@@ -96,6 +102,22 @@ class AppServiceProvider extends ServiceProvider
                 ->action('Criar nova senha', $url)
                 ->line('O link vale por '.config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60).' minutos.')
                 ->line('Se não foi você que pediu, ignore esta mensagem: sua senha continua a mesma.');
+        });
+    }
+
+    /**
+     * fold(text) in SQLite: lower case without accents, so the panel's search
+     * finds "Grêmio" when someone types "gremio" (App\Support\Listing).
+     */
+    protected function configureSearch(): void
+    {
+        Event::listen(function (ConnectionEstablished $event) {
+            $pdo = $event->connection->getPdo();
+            $fold = fn (mixed $value): ?string => $value === null ? null : Str::lower(Str::ascii((string) $value));
+
+            if ($pdo instanceof Sqlite) {
+                $pdo->createFunction('fold', $fold, 1, PDO::SQLITE_DETERMINISTIC);
+            }
         });
     }
 

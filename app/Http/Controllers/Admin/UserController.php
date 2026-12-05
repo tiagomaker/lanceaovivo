@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Support\ChannelLimits;
+use App\Support\Listing;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -17,13 +18,16 @@ class UserController extends Controller
 {
     public function index(Request $request): Response
     {
+        $search = Listing::search($request);
+        $query = Listing::filter(User::query()->inChannel($request->user()->channel_id), $search, ['name', 'email'])
+            ->orderByDesc('is_master')
+            ->orderBy('name');
+        $page = Listing::page($query, $request, 25, fn (User $user) => $this->summary($user));
+
         return Inertia::render('admin/users/Index', [
-            'users' => User::query()
-                ->inChannel($request->user()->channel_id)
-                ->orderByDesc('is_master')
-                ->orderBy('name')
-                ->get()
-                ->map(fn (User $user) => $this->summary($user)),
+            'users' => $page['items'],
+            'pagination' => $page['pagination'],
+            'search' => $search,
             'permissions' => User::permissionOptions(),
         ]);
     }

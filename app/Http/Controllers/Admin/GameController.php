@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\GameStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Game;
 use App\Models\Team;
 use App\Support\ChannelLimits;
 use App\Support\LineupBuilder;
+use App\Support\Listing;
 use App\Support\LiveCache;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -16,11 +19,43 @@ use Inertia\Response;
 
 class GameController extends Controller
 {
+    /** Upcoming matches (live ones first) or finished ones, a page at a time, with a search. */
     public function index(Request $request): Response
     {
+        $search = Listing::search($request);
+        $finished = $request->query('situacao') === 'encerrados';
+        $matches = fn (bool $done): Builder => self::search(Game::query()->inChannel($request->user()->channel_id), $search)
+            ->where('status', $done ? '=' : '!=', GameStatus::Finished->value);
+
+        $query = $finished
+            ? $matches(true)->orderByDesc('kickoff_at')
+            : $matches(false)->orderByRaw("case when status = 'scheduled' then 1 else 0 end")->orderBy('kickoff_at');
+
+        $page = Listing::page($query->with('homeTeam', 'awayTeam', 'channel'), $request, 20, fn (Game $game) => $game->toSummary());
+
         return Inertia::render('admin/games/Index', [
-            'games' => Game::query()->inChannel($request->user()->channel_id)->with('homeTeam', 'awayTeam', 'channel')->orderByDesc('kickoff_at')->get()
-                ->map(fn (Game $game) => $game->toSummary()),
+            'games' => $page['items'],
+            'pagination' => $page['pagination'],
+            'search' => $search,
+            'tab' => $finished ? 'finished' : 'upcoming',
+            'counts' => [
+                'upcoming' => $matches(false)->count(),
+                'finished' => $matches(true)->count(),
+            ],
+        ]);
+    }
+
+    /**
+     * Matches whose teams, competition or venue contain the search.
+     *
+     * @param  Builder<Game>  $query
+     * @return Builder<Game>
+     */
+    public static function search(Builder $query, string $search): Builder
+    {
+        return Listing::filter($query, $search, ['competition', 'venue'], [
+            'homeTeam' => ['name', 'short_name'],
+            'awayTeam' => ['name', 'short_name'],
         ]);
     }
 
