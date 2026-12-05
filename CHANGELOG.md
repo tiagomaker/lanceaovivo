@@ -6,6 +6,8 @@ Each entry starts with a short **bold title**: the "What's new" section of the R
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-05
+
 ### Added
 
 - **Search and pages in the panel**: the lists of matches, teams, users, channels and a channel's matches show 20 to 30 at a time, with page links and a search box that ignores accents and case ("gremio" finds Grêmio). Matches are split into "Próximos e ao vivo" (live first, then the next kickoffs) and "Encerrados" (newest first), each with its count.
@@ -96,7 +98,8 @@ Each entry starts with a short **bold title**: the "What's new" section of the R
 - **Docker Compose** setup with FrankenPHP and Reverb, SQLite in a volume, and demo data on first boot.
 - **CI** that runs lint, type checks, static analysis and the test suite.
 
-[Unreleased]: https://github.com/tiagomaker/lanceaovivo/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/tiagomaker/lanceaovivo/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/tiagomaker/lanceaovivo/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/tiagomaker/lanceaovivo/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/tiagomaker/lanceaovivo/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/tiagomaker/lanceaovivo/compare/v1.2.0...v1.3.0
