@@ -21,6 +21,7 @@ void createInertiaApp({
         switch (true) {
             case name === 'Home' ||
                 name === 'Grenal' ||
+                name === 'News' ||
                 name.startsWith('games/') ||
                 name === 'hosted/Landing':
                 return null;

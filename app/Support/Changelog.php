@@ -47,7 +47,8 @@ class Changelog
                 $section = null;
             } elseif ($current !== null && preg_match('/^### (.+)$/', $line, $m)) {
                 $section = trim($m[1]);
-                $current['sections'][$section] = [];
+                // A heading that repeats in one version adds to its list.
+                $current['sections'][$section] ??= [];
             } elseif ($current !== null && $section !== null && str_starts_with($line, '- ')) {
                 $current['sections'][$section][] = substr($line, 2);
             }

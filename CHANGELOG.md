@@ -6,6 +6,11 @@ Each entry starts with a short **bold title**: the "What's new" section of the R
 
 ## [Unreleased]
 
+### Added
+
+- **Football news**: the home page shows the latest headlines of Brazilian and world football, read from public feeds (ge, ESPN, Google Notícias and one ge feed per Série A club), with a link to `/noticias`. There, the crests of the 20 Série A clubs filter the headlines by club, a page at a time. Headlines only link to the source.
+- **Contact form** at the bottom of the home page: name, e-mail and message, mailed to the address in `CONTACT_EMAIL` with the sender as reply-to. Limited to 5 messages per 10 minutes, with a hidden field that stops bots.
+
 ### Changed
 
 - **Dependencies up to date**: PHPUnit 13, VueUse 15, vue-input-otp 0.4 and the Rollup binaries. TypeScript 7 and the Node.js 26 types wait: the type check doesn't run on TypeScript 7 yet, and the project runs on Node.js 22.

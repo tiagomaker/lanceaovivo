@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\HomeController as AdminHomeController;
 use App\Http\Controllers\Admin\PlayerController;
 use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\ContactController;
 use App\Http\Controllers\FanController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\GameShareImageController;
@@ -22,6 +23,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Hosted\ChannelController;
 use App\Http\Controllers\Hosted\LandingController;
 use App\Http\Controllers\Hosted\RegisterController;
+use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Middleware\EnsureChannelAccess;
 use App\Models\Channel;
@@ -42,6 +44,8 @@ Route::domain(Hosted::domain())->group(function () {
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('grenal', GrenalController::class)->name('grenal');
+Route::get('noticias', NewsController::class)->name('news');
+Route::post('contato', ContactController::class)->middleware('throttle:5,10')->name('contact');
 // Old address of the match page; links shared before the readable URLs keep working.
 Route::get('jogos/{game}', [GameController::class, 'legacy'])->name('games.legacy');
 Route::get('jogos/{game}/imagem.png', GameShareImageController::class)

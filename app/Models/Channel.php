@@ -37,7 +37,7 @@ class Channel extends Model
     private const RESERVED = [
         'admin', 'api', 'app', 'ajuda', 'broadcasting', 'build', 'cadastro', 'canal', 'canais', 'conta',
         'contato', 'dashboard', 'email', 'entrar', 'favicon', 'forgot-password', 'grenal', 'jogo', 'jogos', 'lance',
-        'lanceaovivo', 'login', 'logout', 'master', 'meu', 'painel', 'privacidade', 'register', 'reset-password',
+        'lanceaovivo', 'login', 'logout', 'master', 'meu', 'noticias', 'painel', 'privacidade', 'register', 'reset-password',
         'robots', 'sair', 'settings', 'sobre', 'storage', 'suporte', 'sw', 'termos', 'two-factor-challenge',
         'up', 'user', 'usuarios', 'www',
     ];

@@ -32,6 +32,7 @@ The interface is in Brazilian Portuguese. Code, docs and commit history are in E
 
 **[Unreleased](CHANGELOG.md#unreleased)** · on `main`, not released yet
 
+- Added: Football news · Contact form
 - Changed: Dependencies up to date
 - Fixed: A source's score survives typed lances · A typed minute puts the lance in its half · Schedulers no longer land on a 403 · Match clock on time · Phone layouts · Live updates in local development
 

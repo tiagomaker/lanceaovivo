@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import { Head, Link } from '@inertiajs/vue3';
+import { Deferred, Head, Link } from '@inertiajs/vue3';
+import { ArrowRight, Newspaper } from '@lucide/vue';
 import { useEchoPublic } from '@laravel/echo-vue';
 import { computed, ref, watch } from 'vue';
+import ContactForm from '@/components/ContactForm.vue';
 import LiveStrip from '@/components/match/LiveStrip.vue';
 import PublicShell from '@/components/match/PublicShell.vue';
 import TeamCrest from '@/components/match/TeamCrest.vue';
+import NewsCard from '@/components/news/NewsCard.vue';
 import { useLiveFallback } from '@/composables/useLiveFallback';
 import { formatKickoff, matchUrl } from '@/lib/match';
-import type { ChannelSummary, GameSummary } from '@/types';
+import { news as newsPage } from '@/routes';
+import type { ChannelSummary, GameSummary, NewsItem } from '@/types';
 
 const props = defineProps<{
     live: GameSummary[];
@@ -15,6 +19,8 @@ const props = defineProps<{
     finished: GameSummary[];
     /** A channel's page lists only its games; null is the main site. */
     channel: ChannelSummary | null;
+    /** Main site only, deferred: the latest football headlines. */
+    news?: NewsItem[];
 }>();
 
 /*
@@ -275,5 +281,66 @@ const nothingYet = computed(() => all.value.length === 0);
                 </p>
             </div>
         </div>
+
+        <template v-if="!channel">
+            <section
+                aria-labelledby="noticias"
+                class="border-t border-white/[0.08]"
+            >
+                <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+                    <div class="flex flex-wrap items-end justify-between gap-3">
+                        <h2
+                            id="noticias"
+                            class="flex items-center gap-2.5 font-display text-2xl font-bold"
+                        >
+                            <Newspaper
+                                class="size-5 text-flood"
+                                aria-hidden="true"
+                            />
+                            Notícias do futebol
+                        </h2>
+                        <Link
+                            :href="newsPage()"
+                            class="group flex items-center gap-1.5 rounded-md text-sm font-semibold text-flood hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flood"
+                        >
+                            Todas as notícias e por time
+                            <ArrowRight
+                                class="size-4 transition-transform group-hover:translate-x-0.5"
+                                aria-hidden="true"
+                            />
+                        </Link>
+                    </div>
+
+                    <Deferred data="news">
+                        <template #fallback>
+                            <ul
+                                class="mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-3"
+                                aria-hidden="true"
+                            >
+                                <li
+                                    v-for="n in 6"
+                                    :key="n"
+                                    class="h-[6.5rem] animate-pulse rounded-xl bg-white/[0.04]"
+                                />
+                            </ul>
+                        </template>
+
+                        <ul
+                            v-if="news?.length"
+                            class="mt-6 grid gap-3 md:grid-cols-2 lg:grid-cols-3"
+                        >
+                            <li v-for="item in news" :key="item.url">
+                                <NewsCard :item="item" />
+                            </li>
+                        </ul>
+                        <p v-else class="mt-6 text-chalk/60">
+                            As notícias estão chegando. Volte em alguns minutos.
+                        </p>
+                    </Deferred>
+                </div>
+            </section>
+
+            <ContactForm />
+        </template>
     </PublicShell>
 </template>
