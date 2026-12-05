@@ -6,6 +6,8 @@ Each entry starts with a short **bold title**: the "What's new" section of the R
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-05
+
 ### Added
 
 - **Football news**: the home page shows the latest headlines of Brazilian and world football, read from public feeds (ge, ESPN, Google Notícias and one ge feed per Série A club), with a link to `/noticias`. There, the crests of the 20 Série A clubs filter the headlines by club, a page at a time. Headlines only link to the source.
@@ -84,7 +86,8 @@ Each entry starts with a short **bold title**: the "What's new" section of the R
 - **Docker Compose** setup with FrankenPHP and Reverb, SQLite in a volume, and demo data on first boot.
 - **CI** that runs lint, type checks, static analysis and the test suite.
 
-[Unreleased]: https://github.com/tiagomaker/lanceaovivo/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/tiagomaker/lanceaovivo/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/tiagomaker/lanceaovivo/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/tiagomaker/lanceaovivo/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/tiagomaker/lanceaovivo/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/tiagomaker/lanceaovivo/compare/v1.0.0...v1.1.0
