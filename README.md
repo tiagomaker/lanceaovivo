@@ -30,6 +30,10 @@ The interface is in Brazilian Portuguese. Code, docs and commit history are in E
 
 <!-- changelog:start generated from CHANGELOG.md by `php artisan changelog:readme`: edit the changelog, not this list -->
 
+**[Unreleased](CHANGELOG.md#unreleased)** · on `main`, not released yet
+
+- Added: Menu at the top
+
 **[1.4.0](CHANGELOG.md#140---2026-12-05)** · 5 Dec 2026
 
 - Added: Football news · Contact form
@@ -40,11 +44,6 @@ The interface is in Brazilian Portuguese. Code, docs and commit history are in E
 
 - Added: Error pages in the site's look · Account e-mails with the site's identity · Especial Grenal · Importação automática · More competitions on "Buscar jogos"
 - Fixed: Importing during the automatic import · No technical errors on screen · Odd input answered with a message
-
-**[1.2.0](CHANGELOG.md#120---2026-12-02)** · 2 Dec 2026
-
-- Added: Channels · Caching for heavy traffic · One address for the site · Terra as a source · Import several matches at once · Analytics · Match updates without a per-minute cron
-- Fixed: ESPN from hosting servers · Repeated player in a source's lineup
 
 Every version, with the details, is in [CHANGELOG.md](CHANGELOG.md).
 <!-- changelog:end -->

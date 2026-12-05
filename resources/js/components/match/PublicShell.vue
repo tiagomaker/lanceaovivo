@@ -3,14 +3,39 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import ConnectionPill from '@/components/match/ConnectionPill.vue';
-import { dashboard, home, login } from '@/routes';
+import { dashboard, home, login, news } from '@/routes';
 import type { ChannelSummary } from '@/types';
 
 // A channel's pages carry its name; the logo then leads to the channel.
-defineProps<{ channel?: ChannelSummary | null }>();
 
 const page = usePage();
 const signedIn = computed(() => Boolean(page.props.auth?.user));
+
+// The main site's sections. Channel pages and the hosted domain have their own.
+const props = defineProps<{ channel?: ChannelSummary | null }>();
+const showMenu = computed(() => !props.channel && !page.props.hosted?.active);
+const path = computed(() => page.url.split(/[?#]/)[0]);
+const menu = computed(() => [
+    {
+        label: 'Jogos',
+        href: home().url,
+        active: path.value === '/',
+        anchor: false,
+    },
+    {
+        label: 'Notícias',
+        href: news().url,
+        active: path.value.startsWith('/noticias'),
+        anchor: false,
+    },
+    // A plain link: on the home page the browser just scrolls to the form.
+    {
+        label: 'Contato',
+        href: `${home().url}#contato`,
+        active: false,
+        anchor: true,
+    },
+]);
 </script>
 
 <template>
@@ -49,6 +74,28 @@ const signedIn = computed(() => Boolean(page.props.auth?.user));
                     </span>
                 </Link>
 
+                <nav
+                    v-if="showMenu"
+                    aria-label="Seções do site"
+                    class="ml-4 hidden items-center gap-1 sm:flex"
+                >
+                    <component
+                        :is="item.anchor ? 'a' : Link"
+                        v-for="item in menu"
+                        :key="item.label"
+                        :href="item.href"
+                        :aria-current="item.active ? 'page' : undefined"
+                        class="rounded-md px-3 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-flood"
+                        :class="
+                            item.active
+                                ? 'text-flood'
+                                : 'text-chalk/75 hover:bg-white/5 hover:text-chalk'
+                        "
+                    >
+                        {{ item.label }}
+                    </component>
+                </nav>
+
                 <div class="ml-auto flex items-center gap-3">
                     <div class="hidden sm:block"><ConnectionPill /></div>
                     <Link
@@ -59,6 +106,29 @@ const signedIn = computed(() => Boolean(page.props.auth?.user));
                     </Link>
                 </div>
             </div>
+
+            <!-- On phones the sections get a row of their own under the logo. -->
+            <nav
+                v-if="showMenu"
+                aria-label="Seções do site"
+                class="flex border-t border-white/[0.06] px-2 sm:hidden"
+            >
+                <component
+                    :is="item.anchor ? 'a' : Link"
+                    v-for="item in menu"
+                    :key="item.label"
+                    :href="item.href"
+                    :aria-current="item.active ? 'page' : undefined"
+                    class="flex-1 border-b-2 py-2.5 text-center text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-flood"
+                    :class="
+                        item.active
+                            ? 'border-flood text-flood'
+                            : 'border-transparent text-chalk/70 hover:text-chalk'
+                    "
+                >
+                    {{ item.label }}
+                </component>
+            </nav>
         </header>
 
         <main id="conteudo" class="flex-1">

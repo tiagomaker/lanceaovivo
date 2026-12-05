@@ -13,7 +13,7 @@ import { contact } from '@/routes';
     <section
         id="contato"
         aria-labelledby="contato-titulo"
-        class="auth-pitch border-t border-white/[0.08] bg-pitch"
+        class="auth-pitch scroll-mt-28 border-t border-white/[0.08] bg-pitch"
     >
         <div
             class="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_1.4fr] lg:gap-16"

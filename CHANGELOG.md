@@ -6,6 +6,10 @@ Each entry starts with a short **bold title**: the "What's new" section of the R
 
 ## [Unreleased]
 
+### Added
+
+- **Menu at the top**: Jogos, Notícias and Contato in the header of the main site's pages, in a row of their own under the logo on phones. Channel pages keep their own header.
+
 ## [1.4.0] - 2026-12-05
 
 ### Added
