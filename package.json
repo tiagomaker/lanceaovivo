@@ -36,7 +36,7 @@
         "@vitejs/plugin-vue": "^6.1.1",
         "concurrently": "^10.1.0",
         "typescript": "^5.2.2",
-        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
         "vite-plus": "1.9.0",
         "vue-tsc": "^3.3.13"
     },
@@ -50,6 +50,6 @@
         "lightningcss-win32-x64-msvc": "^1.29.1"
     },
     "overrides": {
-        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"
     }
 }
