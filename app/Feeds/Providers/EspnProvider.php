@@ -158,6 +158,7 @@ class EspnProvider implements FeedProvider
         $events = [...$events, ...$this->commentary($data['commentary'] ?? [], $keyIds, $teamIds, $teamNames)];
 
         $officials = $data['gameInfo']['officials'] ?? [];
+        $league = $data['header']['league']['slug'] ?? $league;
 
         return new MatchSnapshot(
             externalId: $externalId,
@@ -169,8 +170,10 @@ class EspnProvider implements FeedProvider
             minute: $this->clockMinute($competition['status']['displayClock'] ?? null),
             homeScore: $state === 'pre' ? null : (int) ($sides['home']['score'] ?? 0),
             awayScore: $state === 'pre' ? null : (int) ($sides['away']['score'] ?? 0),
-            league: $data['header']['league']['slug'] ?? $league,
-            competition: $data['header']['league']['name'] ?? null,
+            league: $league,
+            competition: $league === 'fifa.intercontinental_cup'
+                ? config('feeds.leagues')[$league]
+                : ($data['header']['league']['name'] ?? null),
             round: null,
             venue: $data['gameInfo']['venue']['fullName'] ?? null,
             referee: $officials[0]['displayName'] ?? ($officials[0]['fullName'] ?? null),

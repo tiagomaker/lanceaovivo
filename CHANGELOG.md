@@ -6,6 +6,14 @@ Each entry starts with a short **bold title**: the "What's new" section of the R
 
 ## [Unreleased]
 
+### Added
+
+- **FIFA Intercontinental Cup** matches are available in the match search and automatic import screens.
+
+### Fixed
+
+- **Failed source lookups are reported**: when a source could not be read for some championships, **Buscar agora** on the automatic import screen showed only the match counts, in red, without saying why. The message now says how many lookups failed.
+
 ## [1.6.0] - 2026-12-05
 
 ### Added
