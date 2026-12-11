@@ -98,6 +98,13 @@ class AutoImportController extends Controller
             ],
         };
 
+        if ($result !== null && $result['errors']) {
+            $count = count($result['errors']);
+            $toast['message'] .= $count === 1
+                ? ' 1 item com falha na consulta à fonte.'
+                : " {$count} itens com falha na consulta à fonte.";
+        }
+
         Inertia::flash('toast', $toast);
 
         return back();

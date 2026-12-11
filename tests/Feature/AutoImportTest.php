@@ -257,6 +257,19 @@ class AutoImportTest extends TestCase
         $this->actingAs($this->master())->post(route('admin.auto-import.run'))->assertSessionHasErrors('run');
     }
 
+    public function test_search_now_reports_failed_source_lookups(): void
+    {
+        $this->enable(['bra.1']);
+        $this->mock(AutoImporter::class)->shouldReceive('run')->once()->andReturn([
+            'found' => 0, 'imported' => 0, 'failed' => 0, 'pending' => 0,
+            'errors' => ['bra.1' => 'Timeout'],
+        ]);
+
+        $this->actingAs($this->master())->post(route('admin.auto-import.run'))
+            ->assertSessionHas('inertia.flash_data.toast.type', 'error')
+            ->assertSessionHas('inertia.flash_data.toast.message', fn (string $message) => str_contains($message, '1 item com falha na consulta à fonte'));
+    }
+
     public function test_search_now_and_the_command_import_right_away(): void
     {
         $this->fixtures['bra.1'] = [$this->event('501', 'Alvorada FC', 'Porto Sul')];
