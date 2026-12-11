@@ -116,6 +116,17 @@ class GameFeedTest extends TestCase
         $this->assertNull($game->feed->last_error);
     }
 
+    public function test_an_intercontinental_cup_match_keeps_the_cups_name_in_portuguese(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $this->summary['header']['league'] = ['slug' => 'fifa.intercontinental_cup', 'name' => 'FIFA Intercontinental Cup'];
+
+        $this->post(route('admin.games.import.store'), ['external_id' => '9001', 'league' => 'fifa.intercontinental_cup'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('Copa Intercontinental', Game::query()->sole()->competition);
+    }
+
     public function test_the_search_list_imports_in_place_and_several_at_once(): void
     {
         $this->actingAs(User::factory()->create());

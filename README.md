@@ -30,6 +30,11 @@ The interface is in Brazilian Portuguese. Code, docs and commit history are in E
 
 <!-- changelog:start generated from CHANGELOG.md by `php artisan changelog:readme`: edit the changelog, not this list -->
 
+**[Unreleased](CHANGELOG.md#unreleased)** · on `main`, not released yet
+
+- Added: FIFA Intercontinental Cup
+- Fixed: Failed source lookups are reported
+
 **[1.6.0](CHANGELOG.md#160---2026-12-05)** · 5 Dec 2026
 
 - Added: Search and pages in the panel
@@ -37,12 +42,6 @@ The interface is in Brazilian Portuguese. Code, docs and commit history are in E
 **[1.5.0](CHANGELOG.md#150---2026-12-05)** · 5 Dec 2026
 
 - Added: Menu at the top
-
-**[1.4.0](CHANGELOG.md#140---2026-12-05)** · 5 Dec 2026
-
-- Added: Football news · Contact form
-- Changed: Dependencies up to date
-- Fixed: A source's score survives typed lances · A typed minute puts the lance in its half · Schedulers no longer land on a 403 · Match clock on time · Phone layouts · Live updates in local development
 
 Every version, with the details, is in [CHANGELOG.md](CHANGELOG.md).
 <!-- changelog:end -->

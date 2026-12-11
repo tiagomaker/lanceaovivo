@@ -88,6 +88,7 @@ return [
         'conmebol.america' => 'Copa América',
         'fifa.friendly' => 'Amistosos de seleções',
         'fifa.cwc' => 'Mundial de Clubes',
+        'fifa.intercontinental_cup' => 'Copa Intercontinental',
     ],
 
     /*
@@ -102,7 +103,7 @@ return [
             'Brasil' => ['bra.1', 'bra.2', 'bra.copa_do_brazil', 'conmebol.libertadores', 'conmebol.sudamericana', 'bra.camp.paulista', 'bra.camp.carioca', 'bra.camp.mineiro', 'bra.camp.gaucho'],
             'Europa' => ['uefa.champions', 'uefa.europa', 'eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'por.1'],
             'Seleções' => ['selecao', 'fifa.world', 'conmebol.america', 'fifa.worldq.conmebol'],
-            'Outros' => ['arg.1', 'fifa.cwc'],
+            'Outros' => ['arg.1', 'fifa.cwc', 'fifa.intercontinental_cup'],
         ],
 
         'teams' => [
