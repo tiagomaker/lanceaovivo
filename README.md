@@ -30,7 +30,7 @@ The interface is in Brazilian Portuguese. Code, docs and commit history are in E
 
 <!-- changelog:start generated from CHANGELOG.md by `php artisan changelog:readme`: edit the changelog, not this list -->
 
-**[Unreleased](CHANGELOG.md#unreleased)** · on `main`, not released yet
+**[1.7.0](CHANGELOG.md#170---2026-12-22)** · 22 Dec 2026
 
 - Added: FIFA Intercontinental Cup
 - Fixed: Failed source lookups are reported · `composer setup` works on a fresh clone · League tables keep the official order

@@ -6,6 +6,8 @@ Each entry starts with a short **bold title**: the "What's new" section of the R
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-22
+
 ### Added
 
 - **FIFA Intercontinental Cup** matches are available in the match search and automatic import screens.
@@ -112,7 +114,8 @@ Each entry starts with a short **bold title**: the "What's new" section of the R
 - **Docker Compose** setup with FrankenPHP and Reverb, SQLite in a volume, and demo data on first boot.
 - **CI** that runs lint, type checks, static analysis and the test suite.
 
-[Unreleased]: https://github.com/tiagomaker/lanceaovivo/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/tiagomaker/lanceaovivo/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/tiagomaker/lanceaovivo/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/tiagomaker/lanceaovivo/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/tiagomaker/lanceaovivo/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/tiagomaker/lanceaovivo/compare/v1.3.0...v1.4.0
