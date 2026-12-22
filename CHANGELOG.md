@@ -14,6 +14,7 @@ Each entry starts with a short **bold title**: the "What's new" section of the R
 
 - **Failed source lookups are reported**: when a source could not be read for some championships, **Buscar agora** on the automatic import screen showed only the match counts, in red, without saying why. The message now says how many lookups failed.
 - **`composer setup` works on a fresh clone**: it stopped at the first step with "Database file does not exist", because the application opens the SQLite database while Composer finishes. The file is now created first.
+- **League tables keep the official order**: teams level on points were sorted again by goal difference even when they were not playing, so leagues with other tie-breaks, such as La Liga and Serie A, showed them in the wrong places with false "subiu" and "caiu" arrows. Teams that are not playing now keep the official order among themselves.
 
 ### Security
 

@@ -192,7 +192,7 @@ class Standings
     }
 
     /**
-     * Applies live scores to the official table and sorts it again.
+     * Applies live scores to the official table and moves the teams that are playing.
      *
      * @param  array{name: string, season: string|null, groups: list<array{name: string|null, rows: list<array<string, mixed>>}>}  $raw
      * @param  list<array<string, mixed>>  $live
@@ -236,8 +236,16 @@ class Standings
                 $rows[] = $row;
             }
 
+            $idle = array_values(array_filter($rows, fn (array $row) => ! $row['live']));
+
             usort($rows, fn (array $a, array $b) => [$b['points'], $winsFirst ? $b['wins'] : 0, $b['goal_diff'], $b['goals_for'], $a['official_rank']]
                 <=> [$a['points'], $winsFirst ? $a['wins'] : 0, $a['goal_diff'], $a['goals_for'], $b['official_rank']]);
+
+            // Teams that are not playing keep the official order among themselves: it
+            // uses tie-breaks the table does not have, such as head-to-head.
+            foreach ($rows as $i => $row) {
+                $rows[$i] = $row['live'] ? $row : array_shift($idle);
+            }
 
             foreach ($rows as $i => $row) {
                 $rows[$i]['rank'] = $i + 1;

@@ -79,6 +79,28 @@ class StandingsTest extends TestCase
         $this->assertSame(19, $rows[0]['played']);
     }
 
+    public function test_teams_level_on_points_keep_the_official_order_unless_they_are_playing(): void
+    {
+        // La Liga puts Alvorada first on head-to-head, although Porto Sul has the better goal difference.
+        Http::fake(['site.web.api.espn.com/apis/v2/sports/soccer/esp.1/standings*' => Http::response($this->table([
+            ['1', 'Alvorada FC', 'ALV', 42, 18, -14],
+            ['2', 'Porto Sul', 'POR', 42, 18, -10],
+            ['3', 'Cidade Nova', 'CNV', 41, 17, -20],
+            ['4', 'Vila Rica', 'VRI', 30, 17, -25],
+        ]))]);
+
+        $rows = app(Standings::class)->table('esp.1')['groups'][0]['rows'];
+        $this->assertSame(['ALV', 'POR', 'CNV', 'VRI'], array_column($rows, 'short_name'));
+        $this->assertSame([0, 0, 0, 0], array_column($rows, 'change'));
+
+        // Cidade Nova draws and joins them on 42: the two that are not playing stay as they were.
+        $this->live = [$this->event('3', 'CNV', 0, '4', 'VRI', 0, "30'")];
+        Cache::flush();
+        $rows = app(Standings::class)->table('esp.1')['groups'][0]['rows'];
+        $this->assertSame(['ALV', 'POR', 'CNV', 'VRI'], array_column($rows, 'short_name'));
+        $this->assertSame([42, 42, 42, 31], array_column($rows, 'points'));
+    }
+
     public function test_the_match_page_loads_the_table_after_the_page(): void
     {
         $game = $this->game('Alvorada FC', 'Porto Sul', 'Brasileirão Série A');
