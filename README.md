@@ -33,7 +33,8 @@ The interface is in Brazilian Portuguese. Code, docs and commit history are in E
 **[Unreleased](CHANGELOG.md#unreleased)** · on `main`, not released yet
 
 - Added: FIFA Intercontinental Cup
-- Fixed: Failed source lookups are reported
+- Fixed: Failed source lookups are reported · `composer setup` works on a fresh clone
+- Security: Dependencies updated
 
 **[1.6.0](CHANGELOG.md#160---2026-12-05)** · 5 Dec 2026
 

@@ -33,9 +33,7 @@ jobs:
           node-version: '22'
 
       - name: Setup Application
-        run: |
-          touch database/database.sqlite
-          composer setup
+        run: composer setup
 
       - name: Run CI Checks
         run: composer ci:check

@@ -13,6 +13,11 @@ Each entry starts with a short **bold title**: the "What's new" section of the R
 ### Fixed
 
 - **Failed source lookups are reported**: when a source could not be read for some championships, **Buscar agora** on the automatic import screen showed only the match counts, in red, without saying why. The message now says how many lookups failed.
+- **`composer setup` works on a fresh clone**: it stopped at the first step with "Database file does not exist", because the application opens the SQLite database while Composer finishes. The file is now created first.
+
+### Security
+
+- **Dependencies updated**: Laravel, Symfony, Guzzle, CommonMark, Carbon, Fortify and the passkey libraries were moved to versions without known vulnerabilities (`composer audit` reported advisories in 15 packages).
 
 ## [1.6.0] - 2026-12-05
 
